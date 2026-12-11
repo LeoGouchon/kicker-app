@@ -1,3 +1,16 @@
+// Codes the UI can display, in the order of the current catalogue
+export const ACHIEVEMENT_CODES = [
+    'MATCHES_PLAYED',
+    'WINS',
+    'DISTINCT_PARTNERS',
+    'ELO_PEAK',
+    'SEASON_CHAMPION',
+    'SEASON_TOP_TWO',
+    'SEASON_TOP_THREE',
+] as const;
+
+export type AchievementCode = (typeof ACHIEVEMENT_CODES)[number];
+
 export type AchievementLevel = {
     level: number;
     threshold: number;

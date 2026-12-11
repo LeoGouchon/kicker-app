@@ -1,0 +1,177 @@
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import {
+    faBullseye,
+    faChessQueen,
+    faChessRook,
+    faCrown,
+    faFutbol,
+    faHandshake,
+    faRocket,
+} from '@fortawesome/free-solid-svg-icons';
+
+import type { AchievementCode, AchievementLevel, PlayerAchievement } from '../../../../types/PlayerAchievement.type.ts';
+
+export type AchievementMedal = 'gold' | 'silver' | 'bronze';
+
+export type AchievementUnit = { one: string; other: string };
+
+export type AchievementDefinition = {
+    name: string;
+    label: string;
+    description: string;
+    icon: IconDefinition;
+    unit: AchievementUnit | null;
+    medal: AchievementMedal | null;
+};
+
+const SEASON_UNIT: AchievementUnit = { one: 'saison', other: 'saisons' };
+
+export const ACHIEVEMENT_CATALOG: Record<AchievementCode, AchievementDefinition> = {
+    MATCHES_PLAYED: {
+        name: 'Habitué',
+        label: 'Matchs joués',
+        description: 'Jouer des matchs, en 1 contre 1 ou en 2 contre 2.',
+        icon: faFutbol,
+        unit: { one: 'match', other: 'matchs' },
+        medal: null,
+    },
+    WINS: {
+        name: 'Cible à abattre',
+        label: 'Victoires',
+        description: 'Gagner des matchs, en 1 contre 1 ou en 2 contre 2.',
+        icon: faBullseye,
+        unit: { one: 'victoire', other: 'victoires' },
+        medal: null,
+    },
+    DISTINCT_PARTNERS: {
+        name: 'Libertin',
+        label: 'Partenaires différents',
+        description: 'Jouer en 2 contre 2 avec des partenaires différents ; un match ensemble suffit, gagné ou perdu.',
+        icon: faHandshake,
+        unit: { one: 'partenaire', other: 'partenaires' },
+        medal: null,
+    },
+    ELO_PEAK: {
+        name: "Vers l'infini…",
+        label: "Sommet d'ELO",
+        description: 'Atteindre un ELO global élevé ; la valeur est le plus haut ELO global atteint.',
+        icon: faRocket,
+        unit: null,
+        medal: null,
+    },
+    SEASON_CHAMPION: {
+        name: 'Sur le trône',
+        label: 'Champion de saison',
+        description: "Finir 1er du classement d'une saison terminée ; des ex æquo partagent la place.",
+        icon: faCrown,
+        unit: SEASON_UNIT,
+        medal: 'gold',
+    },
+    SEASON_TOP_TWO: {
+        name: 'Famille royale',
+        label: 'Top 2 de saison',
+        description:
+            'Finir une saison terminée à la 2e place ou mieux : un titre de champion compte aussi ; des ex æquo partagent la place.',
+        icon: faChessQueen,
+        unit: SEASON_UNIT,
+        medal: 'silver',
+    },
+    SEASON_TOP_THREE: {
+        name: 'À la cour',
+        label: 'Top 3 de saison',
+        description:
+            'Finir une saison terminée à la 3e place ou mieux : un titre de champion ou une 2e place compte aussi ; des ex æquo partagent la place.',
+        icon: faChessRook,
+        unit: SEASON_UNIT,
+        medal: 'bronze',
+    },
+};
+
+export type AchievementLevelView = { level: number; threshold: string; unlockedAt: string | null };
+
+export type AchievementView = {
+    code: AchievementCode;
+    definition: AchievementDefinition;
+    level: number;
+    levelCount: number;
+    unlockedAt: string | null;
+    isMaxLevel: boolean;
+    value: string | null;
+    progress: string | null;
+    percent: number | null;
+    levels: AchievementLevelView[];
+};
+
+const numberFormat = new Intl.NumberFormat('fr-FR');
+
+const dateFormat = new Intl.DateTimeFormat('fr-FR', {
+    timeZone: 'Europe/Paris',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+});
+
+export const formatQuantity = (value: number, unit: AchievementUnit | null): string => {
+    const quantity = numberFormat.format(value);
+    if (!unit) return quantity;
+
+    return `${quantity} ${Math.abs(value) < 2 ? unit.one : unit.other}`;
+};
+
+export const formatAchievementDate = (instant: string): string => {
+    // The API may send microseconds, and ECMAScript only guarantees parsing milliseconds
+    const date = new Date(instant.replace(/(\.\d{3})\d+/, '$1'));
+    // An unreadable instant shows no date rather than breaking the render
+    if (Number.isNaN(date.getTime())) return '';
+
+    return dateFormat.format(date);
+};
+
+const formatUnlockedAt = (unlockedAt: string | null): string | null =>
+    unlockedAt === null ? null : formatAchievementDate(unlockedAt);
+
+const isKnownCode = (code: string): code is AchievementCode => Object.hasOwn(ACHIEVEMENT_CATALOG, code);
+
+const getPercent = (value: number, start: number, next: number): number =>
+    Math.min(100, Math.max(0, Math.round(((value - start) / (next - start)) * 100)));
+
+const toAchievementView = (achievement: PlayerAchievement & { code: AchievementCode }): AchievementView => {
+    const { code, level, currentValue, levels } = achievement;
+    const definition = ACHIEVEMENT_CATALOG[code];
+    const nextIndex = levels.findIndex(({ unlockedAt }) => unlockedAt === null);
+    const nextLevel: AchievementLevel | undefined = levels[nextIndex];
+    const startThreshold = levels[nextIndex - 1]?.threshold ?? 0;
+    const reachedLevel = levels.find((candidate) => candidate.level === level);
+    // At level 0, a bar starting from 0 would look almost full for the ELO peak
+    const hasBar = currentValue !== null && nextLevel !== undefined && !(code === 'ELO_PEAK' && level === 0);
+
+    return {
+        code,
+        definition,
+        level,
+        levelCount: levels.length,
+        unlockedAt: level === 0 ? null : formatUnlockedAt(reachedLevel?.unlockedAt ?? null),
+        isMaxLevel: nextLevel === undefined,
+        value: currentValue === null ? null : formatQuantity(currentValue, definition.unit),
+        progress:
+            currentValue === null || nextLevel === undefined
+                ? null
+                : `${formatQuantity(currentValue, null)} / ${formatQuantity(nextLevel.threshold, definition.unit)}`,
+        percent: hasBar ? getPercent(currentValue, startThreshold, nextLevel.threshold) : null,
+        levels: levels.map((item) => ({
+            level: item.level,
+            threshold: formatQuantity(item.threshold, null),
+            unlockedAt: formatUnlockedAt(item.unlockedAt),
+        })),
+    };
+};
+
+export const toAchievementViews = (achievements: PlayerAchievement[]): AchievementView[] =>
+    achievements
+        .filter((achievement): achievement is PlayerAchievement & { code: AchievementCode } =>
+            isKnownCode(achievement.code)
+        )
+        .map(toAchievementView);
+
+export const isNoneObtained = (views: AchievementView[]): boolean =>
+    views.length > 0 && views.every(({ level }) => level === 0);
