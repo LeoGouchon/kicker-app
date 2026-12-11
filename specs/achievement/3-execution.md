@@ -43,6 +43,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 11** : faite. Commit `feat(achievement): match progress colour, enlarge icon and align date`.
   Vérification : `npx vitest run src/modules/player/components/achievement-section` (63 tests), lint (0 erreur),
   build, `npm test` ok.
+- **Tâche 12** : faite. Commit `feat(achievement): fade background icon and add icon badge`. Vérification :
+  `npx vitest run src/modules/player/components/achievement-section` (63 tests), lint (0 erreur), build,
+  `npm test` ok.
 
 ## Décisions
 
@@ -82,6 +85,9 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 11** (troisième retour de test) : « mettre l'icône en + devant » est lu comme « plus en avant » : opacité
   portée de 0,25 à 0,4, l'icône restant derrière le texte pour ne pas gêner la lecture du nom et de la date. La barre
   d'un succès au niveau 0 est en gris neutre (`--ant-color-text-tertiary`), comme la carte atténuée.
+- **Tâche 12** (quatrième retour de test) : le filigrane est flouté de 2 px, demandé pendant la tâche. Le badge reprend la même icône que le filigrane, dans un carré aux coins
+  légèrement arrondis (`--ant-border-radius-sm`, demandé pendant la tâche), de la taille d'un contrôle antd. Le nom et le libellé lui laissent la place à droite ; la ligne du niveau et de la date,
+  plus bas, garde toute la largeur.
 
 ## Raccourcis
 

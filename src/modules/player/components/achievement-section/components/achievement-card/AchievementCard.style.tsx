@@ -42,13 +42,36 @@ export const AchievementCardIcon = styled(FontAwesomeIcon, {
         height: calc(var(--ant-control-height) * 4);
         font-size: calc(var(--ant-control-height) * 4);
         color: ${({ rarityColor }) => rarityColor ?? 'var(--ant-color-text-quaternary)'};
-        opacity: 0.4;
+        opacity: 0.15;
+        filter: blur(2px);
     }
 `;
 
-// Name and label read as one heading
+// Small badge of the same icon, in front of everything, in the top-right corner
+export const AchievementCardBadge = styled('span', {
+    shouldForwardProp: (prop) => prop !== 'rarityColor',
+})<RarityProps>`
+    position: absolute;
+    top: var(--ant-padding-xs);
+    right: var(--ant-padding-xs);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--ant-control-height);
+    height: var(--ant-control-height);
+    border-radius: var(--ant-border-radius-sm);
+    font-size: var(--ant-font-size-lg);
+    color: ${({ rarityColor }) => rarityColor ?? 'var(--ant-color-text-quaternary)'};
+    background-color: ${({ rarityColor }) =>
+        rarityColor
+            ? `color-mix(in srgb, ${rarityColor} 15%, var(--ant-color-bg-container))`
+            : 'var(--ant-color-fill-tertiary)'};
+`;
+
+// Name and label read as one heading, kept clear of the badge
 export const AchievementCardHeading = styled(Typography.Text)`
     && {
+        margin-inline-end: calc(var(--ant-control-height) + var(--ant-margin-xs));
         line-height: 1.3;
     }
 `;

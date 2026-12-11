@@ -1,9 +1,11 @@
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Flex, Progress, Typography } from 'antd';
 import type { KeyboardEvent } from 'react';
 
 import type { AchievementCode } from '../../../../../../types/PlayerAchievement.type.ts';
 import type { AchievementView } from '../../AchievementSection.utils.tsx';
 import {
+    AchievementCardBadge,
     AchievementCardContent,
     AchievementCardHeading,
     AchievementCardIcon,
@@ -40,6 +42,9 @@ export const AchievementCard = ({ achievement, onOpen }: AchievementCardProps) =
             onKeyDown={handleKeyDown}
         >
             <AchievementCardIcon icon={definition.icon} rarityColor={rarityColor} />
+            <AchievementCardBadge rarityColor={rarityColor}>
+                <FontAwesomeIcon icon={definition.icon} />
+            </AchievementCardBadge>
             <AchievementCardContent vertical>
                 <AchievementCardHeading strong type={isObtained ? undefined : 'secondary'}>
                     {definition.name}

@@ -33,8 +33,10 @@ est enregistré ou corrigé.
     - **couleur de rareté** du niveau atteint, sur la bordure, un fond léger et l'icône : niveau 1 gris, 2 vert,
       3 bleu, 4 violet, 5 magenta, 6 rouge, 7 or, et or au-delà. Une seule couleur par carte, sans dégradé. Le niveau 0
       garde son style atténué. Les succès les plus avancés se repèrent d'un coup d'œil ;
-    - **icône en filigrane**, en haut à droite, grande (quatre fois la hauteur d'un contrôle antd) et coupée au quart
-      par les bords de la carte : le texte passe devant, et l'icône ne prend plus de place ;
+    - **icône en filigrane**, en haut à droite, grande (quatre fois la hauteur d'un contrôle antd), très atténuée,
+      légèrement floutée et coupée au quart par les bords de la carte : le texte passe devant ;
+    - **badge** de la même icône, petit et carré aux coins légèrement arrondis, au premier plan dans le coin en haut à droite, dans la couleur de
+      rareté ; le nom et le libellé ne passent jamais dessous ;
     - nom et libellé resserrés en un seul bloc (retours du test du 2026-12-11).
 - **Fenêtre de détail**, ouverte au clic ou au clavier : nom ludique, libellé, description d'une ligne, valeur
   actuelle, puis tous les niveaux avec leur seuil et leur date, ou « Non obtenu » (Q8).

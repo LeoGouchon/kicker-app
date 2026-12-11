@@ -2,7 +2,7 @@
 
 - **Statut** : validé (cycle des statuts : `specs/README.md`)
 - **Brief** : [1-brief.md](1-brief.md)
-- **Exécution** : dans la conversation (11 tâches)
+- **Exécution** : dans la conversation (12 tâches)
 
 **Objectif** : afficher sur la fiche joueur une section « Succès » en lecture seule (catalogue complet, niveau, date,
 progression, détail), et fiabiliser la fiche là où la feature la touche.
@@ -596,3 +596,23 @@ Ajoutée après le troisième retour de test du 2026-12-11.
 - [ ] **Étape 4** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
       preuves.
 - [ ] **Étape 5** : commit `feat(achievement): match progress colour, enlarge icon and align date`.
+
+### Tâche 12 : Filigrane atténué et badge d'icône
+
+Ajoutée après le quatrième retour de test du 2026-12-11.
+
+**Fichiers** :
+
+- Modifier : `achievement-section/components/achievement-card/AchievementCard.tsx`, `AchievementCard.style.tsx`
+
+- [ ] **Étape 1** : opacité de `AchievementCardIcon` à 0,15, et léger flou (`filter: blur(2px)`).
+- [ ] **Étape 2** : `AchievementCardBadge` (`styled('span')`, `rarityColor` filtré) : position absolue à
+      `--ant-padding-xs` du haut et de la droite, carré de `--ant-control-height` aux coins en
+      `--ant-border-radius-sm`, icône en `--ant-font-size-lg` dans la
+      couleur de rareté, fond à 15 % de cette couleur dans `--ant-color-bg-container` ; au niveau 0,
+      `--ant-color-text-quaternary` sur `--ant-color-fill-tertiary`.
+- [ ] **Étape 3** : `AchievementCardHeading` réserve `--ant-control-height` + `--ant-margin-xs` à droite, pour que le
+      nom et le libellé ne passent pas sous le badge.
+- [ ] **Étape 4** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
+      preuves.
+- [ ] **Étape 5** : commit `feat(achievement): fade background icon and add icon badge`.
