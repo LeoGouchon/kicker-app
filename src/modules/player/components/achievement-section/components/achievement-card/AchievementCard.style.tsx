@@ -59,11 +59,11 @@ export const AchievementCardBadge = styled(AchievementSectionRarityBadge)`
     font-size: var(--ant-font-size-lg);
 `;
 
-// Name and label read as one heading, kept clear of the badge
+// Name and label read as one heading: tight lines, kept clear of the badge
 export const AchievementCardHeading = styled(Typography.Text)`
     && {
         margin-inline-end: calc(var(--ant-control-height) + var(--ant-margin-xs));
-        line-height: 1.3;
+        line-height: 1.15;
     }
 `;
 

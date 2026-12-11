@@ -55,6 +55,9 @@ export const MatchCardScoreTag = styled(Tag)`…`; // habille un composant antd 
 - **En JavaScript** (options chart.js…) : `const { token } = theme.useToken();`.
 - **Espacements** : préférer les props antd (`gap="small" | "middle" | "large"`, `Flex vertical`) ou les tokens
   (`var(--ant-margin-sm)`) aux valeurs en pixels.
+- **Proximité** : ce qui va ensemble est plus proche que ce qui est séparé. Un titre et son sous-titre sont serrés
+  (interligne réduit, pas d'écart) ; un écart plus grand les sépare du groupe suivant. En pratique : un `Flex vertical`
+  par groupe, et le `gap` du parent entre les groupes. Exemple : `AchievementCard.tsx`.
 
 ## Surcharger antd
 

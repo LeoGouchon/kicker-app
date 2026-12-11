@@ -2,7 +2,7 @@
 
 - **Statut** : validé (cycle des statuts : `specs/README.md`)
 - **Brief** : [1-brief.md](1-brief.md)
-- **Exécution** : dans la conversation (13 tâches)
+- **Exécution** : dans la conversation (14 tâches)
 
 **Objectif** : afficher sur la fiche joueur une section « Succès » en lecture seule (catalogue complet, niveau, date,
 progression, détail), et fiabiliser la fiche là où la feature la touche.
@@ -644,3 +644,19 @@ Ajoutée après le cinquième retour de test du 2026-12-11 (« revoit le design 
 - [ ] **Étape 5** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
       preuves.
 - [ ] **Étape 6** : commit `feat(achievement): redesign the achievement detail dialog`.
+
+### Tâche 14 : Groupes de la carte par proximité
+
+Ajoutée après le sixième retour de test du 2026-12-11.
+
+**Fichiers** :
+
+- Modifier : `achievement-card/AchievementCard.tsx`, `AchievementCard.style.tsx`, `docs/conventions/styling.md`
+
+- [ ] **Étape 1** : interligne de `AchievementCardHeading` à 1,15.
+- [ ] **Étape 2** : `AchievementCardContent` en `gap="small"`, avec deux `Flex vertical` sans écart : le nom et le
+      libellé, puis le niveau, la date, la barre et la progression (ou le niveau maximal).
+- [ ] **Étape 3** : règle « Proximité » dans `docs/conventions/styling.md`.
+- [ ] **Étape 4** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
+      preuves.
+- [ ] **Étape 5** : commit `feat(achievement): group card texts by proximity`.

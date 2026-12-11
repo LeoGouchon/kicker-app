@@ -49,6 +49,8 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 13** : faite. Commit `feat(achievement): redesign the achievement detail dialog`. Vérification :
   `npx vitest run src/modules/player/components/achievement-section` (65 tests), lint (0 erreur), build,
   `npm test` ok.
+- **Tâche 14** : faite. Commit `feat(achievement): group card texts by proximity`. Vérification :
+  `npx vitest run src/modules/player/components/achievement-section` (65 tests), lint (0 erreur), build, `npm test` ok.
 
 ## Décisions
 
@@ -95,6 +97,9 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   teinte, barre de rareté). Ajouts : l'objectif suivant en clair, et une couleur de rareté par niveau atteint dans la
   liste, pour montrer l'échelle. « Valeur actuelle : … » devient une valeur en grand avec sa légende. Le badge carré
   est mis en commun dans `AchievementSection.style.tsx`, utilisé par la carte et le détail.
+- **Tâche 14** (sixième retour de test) : l'utilisateur demande de respecter la loi de proximité. Elle n'était
+  écrite nulle part : ajoutée aux conventions de style, avec la carte comme exemple. Interligne du titre à 1,15, écart
+  `small` (8 px) entre les deux groupes.
 
 ## Raccourcis
 

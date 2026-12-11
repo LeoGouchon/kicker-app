@@ -45,36 +45,41 @@ export const AchievementCard = ({ achievement, onOpen }: AchievementCardProps) =
             <AchievementCardBadge rarityColor={rarityColor}>
                 <FontAwesomeIcon icon={definition.icon} />
             </AchievementCardBadge>
-            <AchievementCardContent vertical>
-                <AchievementCardHeading strong type={isObtained ? undefined : 'secondary'}>
-                    {definition.name}
-                </AchievementCardHeading>
-                <AchievementCardHeading type="secondary">{definition.label}</AchievementCardHeading>
-                <Flex justify="space-between" gap="small" wrap>
-                    <Text>{isObtained ? `Niveau ${level} / ${levelCount}` : 'Non obtenu'}</Text>
-                    {isObtained && unlockedAt && <Text>{unlockedAt}</Text>}
+            {/* Two groups, closer inside than between them: the heading, then the level and its progress */}
+            <AchievementCardContent vertical gap="small">
+                <Flex vertical>
+                    <AchievementCardHeading strong type={isObtained ? undefined : 'secondary'}>
+                        {definition.name}
+                    </AchievementCardHeading>
+                    <AchievementCardHeading type="secondary">{definition.label}</AchievementCardHeading>
                 </Flex>
-                {isMaxLevel ? (
-                    <>
-                        <Text>Niveau maximal</Text>
-                        {value !== null && <Text>{value}</Text>}
-                    </>
-                ) : (
-                    progress !== null && (
+                <Flex vertical>
+                    <Flex justify="space-between" gap="small" wrap>
+                        <Text>{isObtained ? `Niveau ${level} / ${levelCount}` : 'Non obtenu'}</Text>
+                        {isObtained && unlockedAt && <Text>{unlockedAt}</Text>}
+                    </Flex>
+                    {isMaxLevel ? (
                         <>
-                            {percent !== null && (
-                                <Progress
-                                    percent={percent}
-                                    showInfo={false}
-                                    size="small"
-                                    // Neutral at level 0, like the card
-                                    strokeColor={rarityColor ?? 'var(--ant-color-text-tertiary)'}
-                                />
-                            )}
-                            <Text>{progress}</Text>
+                            <Text>Niveau maximal</Text>
+                            {value !== null && <Text>{value}</Text>}
                         </>
-                    )
-                )}
+                    ) : (
+                        progress !== null && (
+                            <>
+                                {percent !== null && (
+                                    <Progress
+                                        percent={percent}
+                                        showInfo={false}
+                                        size="small"
+                                        // Neutral at level 0, like the card
+                                        strokeColor={rarityColor ?? 'var(--ant-color-text-tertiary)'}
+                                    />
+                                )}
+                                <Text>{progress}</Text>
+                            </>
+                        )
+                    )}
+                </Flex>
             </AchievementCardContent>
         </AchievementCardWrapper>
     );
