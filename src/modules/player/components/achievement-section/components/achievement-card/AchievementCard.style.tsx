@@ -1,16 +1,31 @@
 import styled from '@emotion/styled';
-import { Card, Flex, Tag } from 'antd';
+import { Card, Flex, Tag, Typography } from 'antd';
 
 import type { AchievementMedal } from '../../AchievementSection.utils.tsx';
 
-type AchievementCardWrapperProps = { isObtained: boolean };
+type AchievementCardWrapperProps = { levelRatio: number };
+
+// Share of the primary colour, from the first level to the maximum level
+const getPrimaryShare = (levelRatio: number, first: number, max: number) =>
+    Math.round(first + (max - first) * levelRatio);
+
+const getLevelColors = ({ levelRatio }: AchievementCardWrapperProps) =>
+    levelRatio === 0
+        ? 'background-color: var(--ant-color-fill-quaternary);'
+        : `
+            border-color: color-mix(in srgb, var(--ant-color-primary) ${getPrimaryShare(levelRatio, 25, 100)}%, var(--ant-color-border-secondary));
+            background-color: color-mix(in srgb, var(--ant-color-primary) ${getPrimaryShare(levelRatio, 4, 20)}%, var(--ant-color-bg-container));
+        `;
 
 export const AchievementCardWrapper = styled(Card, {
-    shouldForwardProp: (prop) => prop !== 'isObtained',
+    shouldForwardProp: (prop) => prop !== 'levelRatio',
 })<AchievementCardWrapperProps>`
     height: 100%;
     cursor: pointer;
-    ${({ isObtained }) => (isObtained ? '' : 'background-color: var(--ant-color-fill-quaternary);')}
+
+    && {
+        ${getLevelColors}
+    }
 
     &:focus-visible {
         outline: var(--ant-line-width-focus) solid var(--ant-color-primary);
@@ -46,6 +61,13 @@ export const AchievementCardIconTag = styled(Tag, {
         font-size: var(--ant-font-size-lg);
         background-color: ${getIconBackground};
         color: ${getIconColor};
+    }
+`;
+
+// Name and label read as one heading
+export const AchievementCardHeading = styled(Typography.Text)`
+    && {
+        line-height: 1.3;
     }
 `;
 

@@ -2,7 +2,7 @@
 
 - **Statut** : validé (cycle des statuts : `specs/README.md`)
 - **Brief** : [1-brief.md](1-brief.md)
-- **Exécution** : dans la conversation (8 tâches)
+- **Exécution** : dans la conversation (9 tâches)
 
 **Objectif** : afficher sur la fiche joueur une section « Succès » en lecture seule (catalogue complet, niveau, date,
 progression, détail), et fiabiliser la fiche là où la feature la touche.
@@ -520,3 +520,29 @@ legacy reste dans `src/modules/player/`, et les nouveaux fichiers suivent la str
 - [ ] **Étape 5** : vérifier : les trois preuves. Relecture : aucun appel à l'API avant `isPlayerId`, et
       `key={playerId}` est présent.
 - [ ] **Étape 6** : commit `feat(achievement): show achievements on the player page`.
+
+### Tâche 9 : Retours du test utilisateur (couleur par niveau, interligne)
+
+Ajoutée après le test de l'utilisateur du 2026-12-11, avant la validation du journal.
+
+**Fichiers** :
+
+- Modifier : `achievement-section/AchievementSection.utils.tsx`,
+  `achievement-section/components/achievement-card/AchievementCard.tsx`, `AchievementCard.style.tsx`
+- Tester : `achievement-section/AchievementSection.utils.test.tsx`
+
+**Interfaces** :
+
+- Fournit : `levelRatio` dans `AchievementView` (`level / levels.length`, 0 sans niveau).
+
+- [ ] **Étape 1** : `levelRatio` dans la vue, testé : 2 / 3 pour `WINS` au niveau 2 sur 3, 0 au niveau 0, 1 au niveau
+      maximal.
+- [ ] **Étape 2** : `AchievementCardWrapper` reçoit `levelRatio` (filtré). Niveau 0 : fond
+      `var(--ant-color-fill-quaternary)`, comme avant. Sinon, `color-mix` de `var(--ant-color-primary)` : de 4 % à
+      20 % dans `var(--ant-color-bg-container)` pour le fond, de 25 % à 100 % dans
+      `var(--ant-color-border-secondary)` pour la bordure, proportionnellement à `levelRatio`. L'icône garde ses
+      couleurs (médailles comprises).
+- [ ] **Étape 3** : nom et libellé dans `AchievementCardHeading` (`styled(Typography.Text)`, `line-height: 1.3`).
+- [ ] **Étape 4** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
+      preuves.
+- [ ] **Étape 5** : commit `feat(achievement): tint achievement cards by level reached`.

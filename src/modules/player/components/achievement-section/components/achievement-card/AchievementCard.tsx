@@ -4,7 +4,12 @@ import type { KeyboardEvent } from 'react';
 
 import type { AchievementCode } from '../../../../../../types/PlayerAchievement.type.ts';
 import type { AchievementView } from '../../AchievementSection.utils.tsx';
-import { AchievementCardContent, AchievementCardIconTag, AchievementCardWrapper } from './AchievementCard.style.tsx';
+import {
+    AchievementCardContent,
+    AchievementCardHeading,
+    AchievementCardIconTag,
+    AchievementCardWrapper,
+} from './AchievementCard.style.tsx';
 
 const { Text } = Typography;
 
@@ -30,7 +35,7 @@ export const AchievementCard = ({ achievement, onOpen }: AchievementCardProps) =
             role="button"
             tabIndex={0}
             aria-haspopup="dialog"
-            isObtained={isObtained}
+            levelRatio={achievement.levelRatio}
             onClick={() => onOpen(code)}
             onKeyDown={handleKeyDown}
         >
@@ -39,10 +44,10 @@ export const AchievementCard = ({ achievement, onOpen }: AchievementCardProps) =
                     <FontAwesomeIcon icon={definition.icon} />
                 </AchievementCardIconTag>
                 <AchievementCardContent vertical>
-                    <Text strong type={isObtained ? undefined : 'secondary'}>
+                    <AchievementCardHeading strong type={isObtained ? undefined : 'secondary'}>
                         {definition.name}
-                    </Text>
-                    <Text type="secondary">{definition.label}</Text>
+                    </AchievementCardHeading>
+                    <AchievementCardHeading type="secondary">{definition.label}</AchievementCardHeading>
                     <Text>
                         {isObtained
                             ? `Niveau ${level} / ${levelCount}${unlockedAt ? ` · ${unlockedAt}` : ''}`

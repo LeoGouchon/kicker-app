@@ -28,7 +28,10 @@ est enregistré ou corrigé.
     - date d'obtention du niveau atteint ;
     - valeur actuelle face au prochain seuil (« 37 / 50 ») et barre de progression depuis le dernier seuil atteint ;
     - niveau 0 : carte atténuée, icône comprise, « Non obtenu » écrit, objectif visible (« 0 / 10 ») (Q1) ;
-    - niveau maximal : « Niveau maximal » à la place de la progression, avec la valeur actuelle.
+    - niveau maximal : « Niveau maximal » à la place de la progression, avec la valeur actuelle ;
+    - couleur de la carte (fond et bordure) de plus en plus marquée avec la part des niveaux atteints (niveau / nombre
+      de niveaux), pleine au niveau maximal : les succès les plus avancés se repèrent d'un coup d'œil. Nom et libellé
+      sont resserrés en un seul bloc (retour du test du 2026-12-11).
 - **Fenêtre de détail**, ouverte au clic ou au clavier : nom ludique, libellé, description d'une ligne, valeur
   actuelle, puis tous les niveaux avec leur seuil et leur date, ou « Non obtenu » (Q8).
 - **Catalogue affiché** (Q4, Q22, Q30, Q31). Icônes de FontAwesome, la bibliothèque du projet, jamais d'emoji. Les
@@ -248,6 +251,7 @@ leurs propres instants et des **seuils différents du catalogue actuel**.
     - Sommet d'ELO : valeur vide → « Non obtenu » sans valeur ni barre ; niveau 0 avec valeur → sans barre ; niveau 1
       → barre ;
     - « aucun succès obtenu » vrai seulement si tous les succès affichés sont au niveau 0 ;
+    - part des niveaux atteints : 0 au niveau 0, 2 / 3 au niveau 2 sur 3, 1 au niveau maximal ;
     - dates : lecture avec 0, 3 et 6 décimales ; format `jj/mm/aaaa` en `Europe/Paris` aux instants qui changent de
       jour, en heure d'été et d'hiver (`2026-07-01T00:00:00Z` → 01/07/2026, `2026-12-31T23:30:00Z` → 01/01/2027) ;
     - tri des erreurs de lecture : `401` et `404` → masquer sans nouvelle tentative ; `400`, `500`, `503`, erreur

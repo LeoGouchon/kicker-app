@@ -34,6 +34,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   ok (174 tests). Relecture : les deux lectures de la fiche reçoivent `playerId`, `undefined` tant que `isPlayerId`
   n'a pas validé l'URL, avec `enabled: Boolean(playerId)` ; `key={playerId}` présent ; aucun `style={{}}`, couleur en
   dur, `export default`, `enum`, `React.*`, `interface`, `any` ni `console.log` dans le nouveau code.
+- **Tâche 9** : faite. Commit `feat(achievement): tint achievement cards by level reached`. Vérification :
+  `npx vitest run src/modules/player/components/achievement-section` (54 tests), lint (0 erreur), build, `npm test`
+  ok (174 tests).
 
 ## Décisions
 
@@ -59,6 +62,11 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   `ConfigProvider theme={{ token: { motion: false } }}`. Sous jsdom, l'animation de sortie d'antd ne se termine
   jamais, faute de `transitionend`, et la fenêtre resterait dans le DOM. Le helper partagé `renderWithProviders`
   n'est pas modifié. À proposer dans `docs/conventions/testing.md` si d'autres tests ferment des fenêtres antd.
+- **Tâche 9** (retour du test utilisateur) : le « dégradé selon le niveau » est lu comme une teinte de la couleur
+  primaire, sur le fond et la bordure de la carte, proportionnelle à la part des niveaux atteints (niveau / nombre de
+  niveaux), et non au niveau brut : le nombre de niveaux varie d'un succès à l'autre. L'icône garde ses couleurs de
+  médaille. Si l'utilisateur préfère une autre lecture (niveau brut, vrai dégradé CSS, échelle de teintes), seuls
+  `levelRatio` et `getLevelColors` changent.
 
 ## Raccourcis
 

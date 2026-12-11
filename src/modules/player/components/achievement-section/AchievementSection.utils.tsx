@@ -94,6 +94,8 @@ export type AchievementView = {
     definition: AchievementDefinition;
     level: number;
     levelCount: number;
+    // Share of levels reached, from 0 to 1: the card colour deepens with it
+    levelRatio: number;
     unlockedAt: string | null;
     isMaxLevel: boolean;
     value: string | null;
@@ -150,6 +152,7 @@ const toAchievementView = (achievement: PlayerAchievement & { code: AchievementC
         definition,
         level,
         levelCount: levels.length,
+        levelRatio: levels.length === 0 ? 0 : level / levels.length,
         unlockedAt: level === 0 ? null : formatUnlockedAt(reachedLevel?.unlockedAt ?? null),
         isMaxLevel: nextLevel === undefined,
         value: currentValue === null ? null : formatQuantity(currentValue, definition.unit),

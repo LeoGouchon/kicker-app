@@ -83,6 +83,7 @@ describe('toAchievementViews', () => {
             definition: ACHIEVEMENT_CATALOG.WINS,
             level: 2,
             levelCount: 3,
+            levelRatio: 2 / 3,
             unlockedAt: '18/06/2025',
             isMaxLevel: false,
             value: '37 victoires',
@@ -115,6 +116,7 @@ describe('toAchievementViews', () => {
         });
 
         expect(view.unlockedAt).toBeNull();
+        expect(view.levelRatio).toBe(0);
         expect(view.progress).toBe('3 / 8 matchs');
         expect(view.percent).toBe(38);
     });
@@ -131,6 +133,7 @@ describe('toAchievementViews', () => {
         });
 
         expect(view.isMaxLevel).toBe(true);
+        expect(view.levelRatio).toBe(1);
         expect(view.progress).toBeNull();
         expect(view.percent).toBeNull();
         expect(view.value).toBe('5\u202f120 matchs');
