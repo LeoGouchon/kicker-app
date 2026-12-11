@@ -34,8 +34,9 @@ export type PlayerStats = {
         eloHistory: EloHistory[];
     }[];
     allTimeStats: {
-        wins: number;
-        losses: number;
+        // null for a player without any match
+        wins: number | null;
+        losses: number | null;
         rank: number;
         eloHistory: EloHistory[];
     };

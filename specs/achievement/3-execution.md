@@ -18,6 +18,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 4** : faite. Commit `fix(feedback): report ELO recalculation outcome and align texts`. Vérification :
   `grep -rni "succès" src` sans résultat, lint (0 erreur ; 2 avertissements `quotes` ajoutés sur les chaînes avec
   apostrophe de `Logged.tsx`, conflit ESLint/Prettier déjà en dette « Outillage »), build, `npm test` ok.
+- **Tâche 5** : faite. Commit `fix(player): validate player id and handle stats errors and empty players`.
+  Vérification : `npx vitest run src/modules/player` (14 tests), lint (0 erreur), build, `npm test` ok ; aucun nouveau
+  `style={{}}` dans `Player.tsx` (8 avant, 8 après).
 
 ## Décisions
 

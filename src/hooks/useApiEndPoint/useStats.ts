@@ -63,13 +63,14 @@ export const useGetSeasonsStats = () => {
     });
 };
 
-export const useGetPlayerStats = ({ playerId }: { playerId: string }) => {
+export const useGetPlayerStats = ({ playerId }: { playerId: string | undefined }) => {
     return useQuery({
         queryKey: statsKeys.player(playerId),
         queryFn: async (): Promise<PlayerStats> => {
             const res = await api.get(`/kicker/stats/player/${playerId}`);
             return res.data;
         },
+        enabled: Boolean(playerId),
     });
 };
 

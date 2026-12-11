@@ -48,12 +48,12 @@ if (matches.length === 0) return <Empty description="Aucun match dans l'historiq
 return matches.map((match) => <MatchCard key={match.id} match={match} />);
 ```
 
-| État       | Composant antd                                                                                                    | Règle                                                                                                |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Erreur     | `Result status="error"` + bouton « Réessayer » (`refetch`)                                                        | **Obligatoire** : jamais de spinner infini. ⚠️ `Player.tsx` tourne indéfiniment si la requête échoue |
-| Chargement | `Skeleton` (ou `.skeleton.tsx`) pour du contenu, `Spin` pour une attente courte, prop `loading` de `Table`/`Card` | La mise en page ne doit pas sauter                                                                   |
-| Vide       | `Empty description="…"`                                                                                           | Texte explicite, pas un tableau vide muet                                                            |
-| Données    | Le rendu normal                                                                                                   | —                                                                                                    |
+| État       | Composant antd                                                                                                    | Règle                                       |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Erreur     | `Result status="error"` + bouton « Réessayer » (`refetch`)                                                        | **Obligatoire** : jamais de spinner infini. |
+| Chargement | `Skeleton` (ou `.skeleton.tsx`) pour du contenu, `Spin` pour une attente courte, prop `loading` de `Table`/`Card` | La mise en page ne doit pas sauter          |
+| Vide       | `Empty description="…"`                                                                                           | Texte explicite, pas un tableau vide muet   |
+| Données    | Le rendu normal                                                                                                   | —                                           |
 
 Avec `placeholderData: keepPreviousData`, on garde l'ancien rendu pendant le chargement de la page suivante.
 
