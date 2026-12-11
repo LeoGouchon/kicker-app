@@ -15,10 +15,17 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 3** : faite. Commit `fix(api): invalidate stats and achievements after match mutations`. Vérification :
   `grep "queryKey: \['"` sur `useStats.ts` et `useMatch.ts` sans résultat, lint (0 erreur), build, `npm test` ok
   (`SeasonStats.test.tsx` vert).
+- **Tâche 4** : faite. Commit `fix(feedback): report ELO recalculation outcome and align texts`. Vérification :
+  `grep -rni "succès" src` sans résultat, lint (0 erreur ; 2 avertissements `quotes` ajoutés sur les chaînes avec
+  apostrophe de `Logged.tsx`, conflit ESLint/Prettier déjà en dette « Outillage »), build, `npm test` ok.
 
 ## Décisions
 
 Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
+
+- **Tâche 4** : sous-titre de `PartnerList` écrit en interpolation JSX (`Au moins {MINIMUM_GAME_WITH_PLAYER} matchs…`)
+  plutôt qu'en gabarit de chaîne ; Prettier coupait le gabarit sur trois lignes, et le texte rendu est identique ;
+  aucun coût.
 
 ## Raccourcis
 

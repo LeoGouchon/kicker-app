@@ -20,7 +20,7 @@ export const CreatePlayer = () => {
                     form.resetFields();
                     messageApi.open({
                         type: 'success',
-                        content: 'Joueur créé avec succès !',
+                        content: 'Joueur créé',
                     });
                 },
                 onError: () => {
