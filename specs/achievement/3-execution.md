@@ -10,6 +10,8 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 1** : faite. Commit `feat(season): add shared UTC current season helper`. Vérification :
   `npx vitest run src/utils/currentSeason.test.ts` (11 tests, dont le contrôle du fuseau `Europe/Paris`), lint
   (0 erreur), build, `npm test` ok.
+- **Tâche 2** : faite. Commit `feat(achievement): add player achievements query`. Vérification :
+  `npx vitest run src/utils/apiError.test.ts` (8 tests), lint (0 erreur), build, `npm test` ok.
 
 ## Décisions
 

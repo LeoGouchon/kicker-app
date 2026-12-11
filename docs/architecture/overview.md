@@ -47,17 +47,17 @@ Stack, assemblage de l'application au démarrage et rôle de chaque dossier de `
 
 ## Rôle des dossiers de `src/`
 
-| Dossier         | Contenu                                                                                        |
-| --------------- | ---------------------------------------------------------------------------------------------- |
-| `auth/`         | Client OIDC, instance axios et intercepteurs, configuration d'environnement                    |
-| `components/`   | Composants partagés entre pages (Header, Sider, Breadcrumb, `LinkPlayer`, `MatchLine`…)        |
-| `context/`      | Contextes React globaux : thème (`ThemeProvider`), utilisateur (`UserContext`)                 |
-| `hooks/`        | Hooks partagés. `useApiEndPoint/` regroupe les hooks TanStack Query (un fichier par ressource) |
-| `modules/`      | Une page routée par dossier, avec ses sous-composants (cible : `pages/`, voir conventions)     |
-| `routes/`       | `ROUTES` (chemins) et table des routes avec leur breadcrumb                                    |
-| `types/`        | Types des DTO de l'API (`<Name>.type.ts`)                                                      |
-| `utils/`        | Fonctions pures partagées (rôles, graphiques, saisons) et mode mock                            |
-| `App.style.tsx` | Styles du layout et primitive partagée `FlexFullWidth`                                         |
+| Dossier         | Contenu                                                                                                                                   |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth/`         | Client OIDC, instance axios et intercepteurs, configuration d'environnement                                                               |
+| `components/`   | Composants partagés entre pages (Header, Sider, Breadcrumb, `LinkPlayer`, `MatchLine`…)                                                   |
+| `context/`      | Contextes React globaux : thème (`ThemeProvider`), utilisateur (`UserContext`)                                                            |
+| `hooks/`        | Hooks partagés. Hooks TanStack Query, un fichier par ressource : `useApiEndPoint/` (existant) et `api/` (nouveaux hooks, structure cible) |
+| `modules/`      | Une page routée par dossier, avec ses sous-composants (cible : `pages/`, voir conventions)                                                |
+| `routes/`       | `ROUTES` (chemins) et table des routes avec leur breadcrumb                                                                               |
+| `types/`        | Types des DTO de l'API (`<Name>.type.ts`)                                                                                                 |
+| `utils/`        | Fonctions pures partagées (rôles, graphiques, saisons) et mode mock                                                                       |
+| `App.style.tsx` | Styles du layout et primitive partagée `FlexFullWidth`                                                                                    |
 
 ## Flux d'une donnée
 

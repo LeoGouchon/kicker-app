@@ -8,7 +8,7 @@ Comment un composant obtient ou modifie des données de l'API : client axios, in
 - `src/utils/api.ts` : ré-export de `api`, le point d'import pour tous les hooks.
 - `src/main.tsx` : `new QueryClient()` (options par défaut).
 - `src/hooks/useApiEndPoint/use<Resource>.ts` : un fichier de hooks par ressource (`useMatch`, `usePlayer`,
-  `useStats`, `useKickerMatchAccessCode`…).
+  `useStats`, `useKickerMatchAccessCode`…). Les nouveaux hooks vont dans `src/hooks/api/` (`usePlayerAchievement`).
 - `src/types/<Name>.type.ts` : types des réponses et payloads.
 
 ## Client HTTP
@@ -22,7 +22,8 @@ Une seule instance axios, `realApi`, avec `baseURL: import.meta.env.VITE_API_URL
     - ce refresh est partagé : des 401 simultanés attendent le même `signinSilent()` ;
     - si le refresh échoue, `logout()` redirige vers l'identity server.
     - L'option `skipAuthRefresh: true` désactive ce comportement, par exemple pour la création de match publique
-      (`useCreatePublicMatch`).
+      (`useCreatePublicMatch`) ou la lecture des succès d'un joueur (`useGetPlayerAchievements`). Cette lecture ne
+      fait en plus aucune nouvelle tentative sur `401` / `404` (`isMissingResourceError`, `src/utils/apiError.ts`).
 - Options personnalisées déclarées par augmentation de module :
   `declare module 'axios' { interface AxiosRequestConfig { skipAuthRefresh?; skipAuth?; _authRetry? } }`.
 
