@@ -1,6 +1,6 @@
 # Journal d'exécution : Succès sur la fiche joueur
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -53,7 +53,7 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   liste virtualisée, disproportionnée pour 3 à 7 lignes. Si c'est faux, le rendu de la liste change, pas son contenu.
 - **Tâche 7** : les tests qui cherchent un nombre groupé (« 5 120 ») passent un normaliseur qui ne fusionne pas les
   espaces. Le normaliseur par défaut de Testing Library change U+202F en espace simple côté DOM, mais pas dans le
-  texte cherché. Dans le même commit, les U+202F bruts des tests de la tâche 6 deviennent l'échappement ` `, plus
+  texte cherché. Dans le même commit, les U+202F bruts des tests de la tâche 6 deviennent l'échappement `\u202f`, plus
   lisible ; aucun coût.
 - **Tâche 8** : le test qui ferme la fenêtre enveloppe la section dans
   `ConfigProvider theme={{ token: { motion: false } }}`. Sous jsdom, l'animation de sortie d'antd ne se termine
@@ -64,7 +64,26 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 
 Chaque commentaire `shortcut:` laissé dans le code :
 
+- Aucun.
+
 ## Bilan
 
-À remplir quand toutes les tâches sont faites : ce qui a été construit en trois lignes, et ce que la vérification doit
-regarder en priorité.
+**Construit** : la fiche joueur montre une section « Succès » en lecture seule (catalogue complet, niveau, date en
+`Europe/Paris`, progression depuis le dernier seuil, détail dans une fenêtre), alimentée par une lecture publique sans
+renouvellement de session et masquée sur `401` / `404`. La fiche valide l'UUID avant tout appel, affiche une erreur
+avec « Réessayer », supporte un joueur sans match et lit la saison en cours (UTC). Les mutations de match et le
+recalcul de l'ELO invalident les succès et les données dérivées par des fabriques de clés.
+
+**À regarder en priorité à la vérification** :
+
+1. **En conditions réelles** (rien n'a encore tourné dans un navigateur) : rendu de la section en thème clair et
+   sombre (icônes or, argent et bronze sur leurs `Tag`, cartes atténuées du niveau 0, focus visible), grille et
+   fenêtre sous 768 px, squelette sans saut de mise en page, retour du focus sur la carte à la fermeture.
+2. **Section masquée sur `401` en anonyme**, sans redirection vers l'identity server (`skipAuthRefresh`, `retry` du
+   hook).
+3. **Invalidations** de `useMatch.ts` et `useStats.ts` : couverture des classements, stats joueur, duos et succès
+   (relecture seulement, pas de test de hook).
+4. **Avertissements de lint ajoutés** (0 erreur) : `quotes` sur les chaînes avec apostrophe et `no-unused-vars` sur
+   des noms de paramètres de types de fonction ; le second n'est pas encore dans `docs/tech-debt.md`.
+5. **Décisions** à valider : codes de succès dans le fichier de types, liste native de la fenêtre de détail,
+   animation coupée dans un test.
