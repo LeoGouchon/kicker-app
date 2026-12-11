@@ -12,6 +12,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   (0 erreur), build, `npm test` ok.
 - **Tâche 2** : faite. Commit `feat(achievement): add player achievements query`. Vérification :
   `npx vitest run src/utils/apiError.test.ts` (8 tests), lint (0 erreur), build, `npm test` ok.
+- **Tâche 3** : faite. Commit `fix(api): invalidate stats and achievements after match mutations`. Vérification :
+  `grep "queryKey: \['"` sur `useStats.ts` et `useMatch.ts` sans résultat, lint (0 erreur), build, `npm test` ok
+  (`SeasonStats.test.tsx` vert).
 
 ## Décisions
 

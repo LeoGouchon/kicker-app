@@ -35,8 +35,9 @@ export const matchKeys = {
 };
 ```
 
-- **Pas de clé écrite à la main** dans un composant ou un autre hook : on passe par la fabrique. ⚠️ Les clés
-  actuelles sont des tableaux inline. `useGetInfiniteMatches` oublie `playerFilter`.
+- **Pas de clé écrite à la main** dans un composant ou un autre hook : on passe par la fabrique. ⚠️ Hors `statsKeys`,
+  `matchKeys` et `playerAchievementKeys`, les clés sont des tableaux inline, et les clés de matchs gardent des
+  paramètres positionnels. `useGetInfiniteMatches` oublie `playerFilter`.
 - **Paramètres** : un objet dans la clé (`matchKeys.list(params)`) plutôt qu'une suite positionnelle.
 
 ## Query
@@ -95,7 +96,7 @@ export const useDeleteMatch = () => {
   refetch (voir
   [Invalidations from Mutations](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations)).
 - **Données dérivées** : invalider aussi ce qui dépend de la donnée modifiée. Un match créé ou supprimé change les
-  stats et les ELO. ⚠️ Aujourd'hui, seules les clés `matches` sont invalidées.
+  stats et les ELO.
 - **Feedback UI** (message, reset de formulaire, navigation) : dans le **composant**, via
   `mutate(variables, { onSuccess, onError })`. Voir [ui-feedback.md](ui-feedback.md).
 - **`setQueryData`** (mise à jour manuelle du cache) : seulement si un refetch est coûteux, avec un commentaire.

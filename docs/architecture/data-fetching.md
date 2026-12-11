@@ -42,13 +42,23 @@ export const api = import.meta.env.VITE_MOCK_API === 'true' ? mockApi : realApi;
     - la matrice de score a `staleTime` 1 h.
 - **Hooks** : `useGet<X>` (lecture), `useCreate<X>` / `useDelete<X>` / `useRevoke<X>` (mutations), plus
   `useGetInfiniteMatches` (`useInfiniteQuery`).
-- **Query keys** : tableaux plats commençant par le nom de la ressource en kebab-case (`['matches', page, size, …]`,
-  `['player-stats', playerId]`). Seul `useKickerMatchAccessCode.ts` partage une constante
-  (`['admin', 'kicker-match-codes']`). La convention cible est décrite dans
-  [../conventions/api-hooks.md](../conventions/api-hooks.md).
-- **Invalidation** : dans le `onSuccess` du hook de mutation. Par exemple, créer ou supprimer un match invalide
-  `['matches']`. Le feedback utilisateur (message, reset du formulaire) se fait dans le composant via
-  `mutate(vars, { onSuccess, onError })`.
+- **Query keys** : trois fabriques, préfixées par le nom de la ressource en kebab-case :
+    - `statsKeys` (`useStats.ts`) : `['stats']`, puis `global`, `seasons`, `player` et `duo` ;
+    - `matchKeys` (`useMatch.ts`) : `['matches']`, suivi des paramètres positionnels (`[...matchKeys.all, page, size, …]`) ;
+    - `playerAchievementKeys` (`usePlayerAchievement.ts`) : `['player-achievements', playerId]`.
+
+    Les autres hooks gardent des tableaux inline ; `useKickerMatchAccessCode.ts` partage une constante
+    (`['admin', 'kicker-match-codes']`). La convention cible est décrite dans
+    [../conventions/api-hooks.md](../conventions/api-hooks.md).
+
+- **Invalidation** : dans le `onSuccess` du hook de mutation, qui renvoie sa promesse :
+    - créer un match (connecté ou par code d'accès) invalide `matchKeys.all`, `statsKeys.all` et les succès des
+      joueurs du match ;
+    - supprimer un match ou recalculer l'ELO invalide `statsKeys.all` et les succès de tous les joueurs
+      (`playerAchievementKeys.all`), plus `matchKeys.all` pour la suppression.
+
+    Le feedback utilisateur (message, reset du formulaire) se fait dans le composant via
+    `mutate(vars, { onSuccess, onError })`.
 
 ### Parcours d'un GET (carte « Historique » du dashboard)
 

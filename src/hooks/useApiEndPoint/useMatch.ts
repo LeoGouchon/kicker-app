@@ -1,4 +1,11 @@
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+    keepPreviousData,
+    type QueryClient,
+    useInfiniteQuery,
+    useMutation,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query';
 import type { SortOrder } from 'antd/es/table/interface';
 
 import type { Match } from '../../types/Match.type.ts';
@@ -6,6 +13,8 @@ import type { Pagination } from '../../types/Pagination.type.ts';
 import type { PlayerFilter } from '../../types/PlayerFilter.type.ts';
 import { api } from '../../utils/api.ts';
 import { constructComplexPlayerFilter } from '../../utils/apiConstruct/constructComplexPlayerFilter.ts';
+import { playerAchievementKeys } from '../api/usePlayerAchievement.ts';
+import { statsKeys } from './useStats.ts';
 
 type CreateMatchPayload = {
     scoreA: number;
@@ -14,6 +23,25 @@ type CreateMatchPayload = {
     player2AId?: string;
     player1BId: string;
     player2BId?: string;
+};
+
+export const matchKeys = {
+    all: ['matches'] as const,
+};
+
+// A new match changes the derived stats and the achievements of the players who played it
+const invalidateAfterMatchCreated = (queryClient: QueryClient, match: CreateMatchPayload): Promise<unknown> => {
+    const playerIds = [match.player1AId, match.player2AId, match.player1BId, match.player2BId].filter(
+        (playerId): playerId is string => Boolean(playerId)
+    );
+
+    return Promise.all([
+        queryClient.invalidateQueries({ queryKey: matchKeys.all }),
+        queryClient.invalidateQueries({ queryKey: statsKeys.all }),
+        ...playerIds.map((playerId) =>
+            queryClient.invalidateQueries({ queryKey: playerAchievementKeys.detail(playerId) })
+        ),
+    ]);
 };
 
 type UseGetMatchesParams = {
@@ -39,7 +67,7 @@ export const useGetMatches = ({
     const formattedDate = date ? `&date=${date}` : '';
 
     return useQuery<Pagination<Match>>({
-        queryKey: ['matches', page, size, dateOrder, date, playerIds, playerFilter],
+        queryKey: [...matchKeys.all, page, size, dateOrder, date, playerIds, playerFilter],
         queryFn: async () => {
             const res = await api.get(
                 `/kicker/matches?page=${page}&size=${size}${formattedDate}${formattedDateOrder}${formattedPlayerIds}${formattedPlayerFilter}`
@@ -67,7 +95,7 @@ export const useGetInfiniteMatches = ({
     const formattedPlayerFilter = constructComplexPlayerFilter(playerFilter);
 
     return useInfiniteQuery({
-        queryKey: ['matches', size, dateOrder, playerIds],
+        queryKey: [...matchKeys.all, size, dateOrder, playerIds],
         queryFn: async ({ pageParam = 0 }: { pageParam: number }): Promise<Pagination<Match>> => {
             const res = await api.get(
                 `/kicker/matches?page=${pageParam}&size=${size}${formattedDateOrder}${formattedPlayerIds}${formattedPlayerFilter}`
@@ -95,9 +123,7 @@ export const useCreateMatch = () => {
                 throw error;
             }
         },
-        onSuccess: () => {
-            return queryClient.invalidateQueries({ queryKey: ['matches'], exact: false });
-        },
+        onSuccess: (_, match) => invalidateAfterMatchCreated(queryClient, match),
     });
 };
 
@@ -115,9 +141,7 @@ export const useCreatePublicMatch = () => {
                 throw error;
             }
         },
-        onSuccess: () => {
-            return queryClient.invalidateQueries({ queryKey: ['matches'], exact: false });
-        },
+        onSuccess: (_, { match }) => invalidateAfterMatchCreated(queryClient, match),
     });
 };
 
@@ -128,8 +152,12 @@ export const useDeleteMatch = () => {
         mutationFn: async (id: string): Promise<void> => {
             await api.delete(`/kicker/matches/${id}`);
         },
-        onSuccess: () => {
-            return queryClient.invalidateQueries({ queryKey: ['matches'], exact: false });
-        },
+        // A deletion re-evaluates every player's achievements, so all of them are refreshed
+        onSuccess: () =>
+            Promise.all([
+                queryClient.invalidateQueries({ queryKey: matchKeys.all }),
+                queryClient.invalidateQueries({ queryKey: statsKeys.all }),
+                queryClient.invalidateQueries({ queryKey: playerAchievementKeys.all }),
+            ]),
     });
 };
