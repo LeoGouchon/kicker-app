@@ -73,5 +73,5 @@ Les règles à suivre (nommage, interdiction du style inline, couleurs) sont dan
 
 - **Affichage** : surtout l'API native, `toLocaleDateString('fr-FR')` et `Intl.DateTimeFormat('fr-FR')`.
 - **`dayjs`** : utilisé uniquement là où antd l'impose (`DatePicker` de `KickerMatchCodes`).
-- **Saisons** : le calcul année/trimestre (« saison ») est réimplémenté à plusieurs endroits
-  (voir [../tech-debt.md](../tech-debt.md)).
+- **Saisons** : `getCurrentSeason` (`src/utils/currentSeason.ts`) donne la saison en cours (année, trimestre), en
+  UTC comme hubscore. Le calcul est encore réimplémenté à plusieurs endroits (voir [../tech-debt.md](../tech-debt.md)).
