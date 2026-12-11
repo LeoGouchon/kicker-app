@@ -401,8 +401,10 @@ actuelle (construite le 2026-12-11).
 - **Q29 a, Q32 a** : « Saison » lit la saison en cours, vide si le joueur n'y a pas joué ; fonction partagée et
   testée, calculée en UTC comme le backend (décalage accepté de 1 à 2 h par trimestre avec le classement et l'accueil,
   noté en dette).
-- **Conventions** : aucun écart accepté. Le nouveau code suit les conventions ; les écarts du code existant touché
-  restent en dette (Q19).
+- **Conventions** : un seul écart accepté, ajouté à la planification. Quand le recalcul de l'ELO échoue, le texte fixe
+  « Impossible de recalculer l'ELO » s'affiche, sans le message de l'API. La règle « message de l'API d'abord » de
+  `docs/conventions/ui-feedback.md` ne s'applique donc pas ici, car les messages de hubscore sont en anglais. Le
+  nouveau code suit les conventions ; les écarts du code existant touché restent en dette (Q19).
 - **Aucun ADR** : aucune décision difficile à défaire ni nouvelle librairie.
 
 ## Glossaire
