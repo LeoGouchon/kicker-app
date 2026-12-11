@@ -25,15 +25,16 @@ est enregistré ou corrigé.
 - **Carte compacte** par succès (Q8) :
     - icône, nom ludique en titre, libellé du glossaire en sous-titre (Q22) ;
     - niveau atteint (« Niveau 2 / 7 » : « niveau » seul est toléré dans l'affichage d'un succès, Q5) ;
-    - date d'obtention du niveau atteint ;
-    - valeur actuelle face au prochain seuil (« 37 / 50 ») et barre de progression depuis le dernier seuil atteint ;
+    - date d'obtention du niveau atteint, alignée à droite de la ligne du niveau ;
+    - valeur actuelle face au prochain seuil (« 37 / 50 ») et barre de progression depuis le dernier seuil atteint,
+      dans la couleur de rareté de la carte (gris neutre au niveau 0) ;
     - niveau 0 : carte atténuée, icône comprise, « Non obtenu » écrit, objectif visible (« 0 / 10 ») (Q1) ;
     - niveau maximal : « Niveau maximal » à la place de la progression, avec la valeur actuelle ;
     - **couleur de rareté** du niveau atteint, sur la bordure, un fond léger et l'icône : niveau 1 gris, 2 vert,
       3 bleu, 4 violet, 5 magenta, 6 rouge, 7 or, et or au-delà. Une seule couleur par carte, sans dégradé. Le niveau 0
       garde son style atténué. Les succès les plus avancés se repèrent d'un coup d'œil ;
-    - **icône en filigrane**, en haut à gauche, coupée au quart par les bords de la carte : le texte passe devant, et
-      l'icône ne prend plus de place ;
+    - **icône en filigrane**, en haut à droite, grande (quatre fois la hauteur d'un contrôle antd) et coupée au quart
+      par les bords de la carte : le texte passe devant, et l'icône ne prend plus de place ;
     - nom et libellé resserrés en un seul bloc (retours du test du 2026-12-11).
 - **Fenêtre de détail**, ouverte au clic ou au clavier : nom ludique, libellé, description d'une ligne, valeur
   actuelle, puis tous les niveaux avec leur seuil et leur date, ou « Non obtenu » (Q8).

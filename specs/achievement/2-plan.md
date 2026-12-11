@@ -2,7 +2,7 @@
 
 - **Statut** : validé (cycle des statuts : `specs/README.md`)
 - **Brief** : [1-brief.md](1-brief.md)
-- **Exécution** : dans la conversation (10 tâches)
+- **Exécution** : dans la conversation (11 tâches)
 
 **Objectif** : afficher sur la fiche joueur une section « Succès » en lecture seule (catalogue complet, niveau, date,
 progression, détail), et fiabiliser la fiche là où la feature la touche.
@@ -578,3 +578,21 @@ médaille des tâches 6 et 7.
 - [ ] **Étape 5** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
       preuves.
 - [ ] **Étape 6** : commit `feat(achievement): colour cards by rarity and rename podium achievements`.
+
+### Tâche 11 : Barre aux couleurs de la carte, icône agrandie, date à droite
+
+Ajoutée après le troisième retour de test du 2026-12-11.
+
+**Fichiers** :
+
+- Modifier : `achievement-section/components/achievement-card/AchievementCard.tsx`, `AchievementCard.style.tsx`
+- Tester : `achievement-card/AchievementCard.test.tsx`
+
+- [ ] **Étape 1** : `Progress` reçoit `strokeColor={rarityColor ?? 'var(--ant-color-text-tertiary)'}`.
+- [ ] **Étape 2** : `AchievementCardIcon` en haut à droite, quatre fois `--ant-control-height`, décalée d'un quart
+      (`-1 × --ant-control-height`) vers le haut et la droite, opacité 0,4, toujours derrière le texte.
+- [ ] **Étape 3** : ligne du niveau en `Flex justify="space-between" wrap` : « Niveau 2 / 3 » à gauche, date à droite,
+      sans « · ». Le test de la carte cherche les deux textes séparément.
+- [ ] **Étape 4** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
+      preuves.
+- [ ] **Étape 5** : commit `feat(achievement): match progress colour, enlarge icon and align date`.

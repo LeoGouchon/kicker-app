@@ -34,7 +34,8 @@ describe('AchievementCard', () => {
 
         expect(screen.getByText('Cible à abattre')).toBeInTheDocument();
         expect(screen.getByText('Victoires')).toBeInTheDocument();
-        expect(screen.getByText('Niveau 2 / 3 · 18/06/2025')).toBeInTheDocument();
+        expect(screen.getByText('Niveau 2 / 3')).toBeInTheDocument();
+        expect(screen.getByText('18/06/2025')).toBeInTheDocument();
         expect(screen.getByText('37 / 40 victoires')).toBeInTheDocument();
         expect(screen.getByRole('progressbar')).toBeInTheDocument();
     });

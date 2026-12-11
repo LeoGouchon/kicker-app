@@ -40,6 +40,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 10** : faite. Commit `feat(achievement): colour cards by rarity and rename podium achievements`.
   Vérification : `npx vitest run src/modules/player/components/achievement-section` (63 tests), lint (0 erreur),
   build, `npm test` ok (183 tests) ; plus aucune trace de `medal`, `levelRatio` ni `--kicker-tag-*` dans la section.
+- **Tâche 11** : faite. Commit `feat(achievement): match progress colour, enlarge icon and align date`.
+  Vérification : `npx vitest run src/modules/player/components/achievement-section` (63 tests), lint (0 erreur),
+  build, `npm test` ok.
 
 ## Décisions
 
@@ -76,6 +79,9 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   gris est `--ant-color-text-tertiary` : antd n'a pas de gris parmi ses couleurs prédéfinies. « Coupée au quart » est
   lu comme un quart de l'icône hors de la carte vers le haut et vers la gauche. Noms de podium : thème sobre, choisi
   par l'utilisateur.
+- **Tâche 11** (troisième retour de test) : « mettre l'icône en + devant » est lu comme « plus en avant » : opacité
+  portée de 0,25 à 0,4, l'icône restant derrière le texte pour ne pas gêner la lecture du nom et de la date. La barre
+  d'un succès au niveau 0 est en gris neutre (`--ant-color-text-tertiary`), comme la carte atténuée.
 
 ## Raccourcis
 

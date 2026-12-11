@@ -1,4 +1,4 @@
-import { Progress, Typography } from 'antd';
+import { Flex, Progress, Typography } from 'antd';
 import type { KeyboardEvent } from 'react';
 
 import type { AchievementCode } from '../../../../../../types/PlayerAchievement.type.ts';
@@ -45,11 +45,10 @@ export const AchievementCard = ({ achievement, onOpen }: AchievementCardProps) =
                     {definition.name}
                 </AchievementCardHeading>
                 <AchievementCardHeading type="secondary">{definition.label}</AchievementCardHeading>
-                <Text>
-                    {isObtained
-                        ? `Niveau ${level} / ${levelCount}${unlockedAt ? ` · ${unlockedAt}` : ''}`
-                        : 'Non obtenu'}
-                </Text>
+                <Flex justify="space-between" gap="small" wrap>
+                    <Text>{isObtained ? `Niveau ${level} / ${levelCount}` : 'Non obtenu'}</Text>
+                    {isObtained && unlockedAt && <Text>{unlockedAt}</Text>}
+                </Flex>
                 {isMaxLevel ? (
                     <>
                         <Text>Niveau maximal</Text>
@@ -58,7 +57,15 @@ export const AchievementCard = ({ achievement, onOpen }: AchievementCardProps) =
                 ) : (
                     progress !== null && (
                         <>
-                            {percent !== null && <Progress percent={percent} showInfo={false} size="small" />}
+                            {percent !== null && (
+                                <Progress
+                                    percent={percent}
+                                    showInfo={false}
+                                    size="small"
+                                    // Neutral at level 0, like the card
+                                    strokeColor={rarityColor ?? 'var(--ant-color-text-tertiary)'}
+                                />
+                            )}
                             <Text>{progress}</Text>
                         </>
                     )

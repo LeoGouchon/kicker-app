@@ -30,19 +30,19 @@ export const AchievementCardWrapper = styled(Card, {
     }
 `;
 
-// Background icon in the top-left corner, a quarter of it cut by the card edge, behind the text
+// Background icon in the top-right corner, a quarter of it cut by the card edges, behind the text
 export const AchievementCardIcon = styled(FontAwesomeIcon, {
     shouldForwardProp: (prop) => prop !== 'rarityColor',
 })<RarityProps>`
     && {
         position: absolute;
         z-index: -1;
-        top: calc(var(--ant-control-height) * -0.5);
-        left: calc(var(--ant-control-height) * -0.5);
-        height: calc(var(--ant-control-height) * 2);
-        font-size: calc(var(--ant-control-height) * 2);
+        top: calc(var(--ant-control-height) * -1);
+        right: calc(var(--ant-control-height) * -1);
+        height: calc(var(--ant-control-height) * 4);
+        font-size: calc(var(--ant-control-height) * 4);
         color: ${({ rarityColor }) => rarityColor ?? 'var(--ant-color-text-quaternary)'};
-        opacity: 0.25;
+        opacity: 0.4;
     }
 `;
 
