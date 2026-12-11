@@ -29,27 +29,30 @@ est enregistré ou corrigé.
     - valeur actuelle face au prochain seuil (« 37 / 50 ») et barre de progression depuis le dernier seuil atteint ;
     - niveau 0 : carte atténuée, icône comprise, « Non obtenu » écrit, objectif visible (« 0 / 10 ») (Q1) ;
     - niveau maximal : « Niveau maximal » à la place de la progression, avec la valeur actuelle ;
-    - couleur de la carte (fond et bordure) de plus en plus marquée avec la part des niveaux atteints (niveau / nombre
-      de niveaux), pleine au niveau maximal : les succès les plus avancés se repèrent d'un coup d'œil. Nom et libellé
-      sont resserrés en un seul bloc (retour du test du 2026-12-11).
+    - **couleur de rareté** du niveau atteint, sur la bordure, un fond léger et l'icône : niveau 1 gris, 2 vert,
+      3 bleu, 4 violet, 5 magenta, 6 rouge, 7 or, et or au-delà. Une seule couleur par carte, sans dégradé. Le niveau 0
+      garde son style atténué. Les succès les plus avancés se repèrent d'un coup d'œil ;
+    - **icône en filigrane**, en haut à gauche, coupée au quart par les bords de la carte : le texte passe devant, et
+      l'icône ne prend plus de place ;
+    - nom et libellé resserrés en un seul bloc (retours du test du 2026-12-11).
 - **Fenêtre de détail**, ouverte au clic ou au clavier : nom ludique, libellé, description d'une ligne, valeur
   actuelle, puis tous les niveaux avec leur seuil et leur date, ou « Non obtenu » (Q8).
 - **Catalogue affiché** (Q4, Q22, Q30, Q31). Icônes de FontAwesome, la bibliothèque du projet, jamais d'emoji. Les
   noms ludiques sont des textes d'interface, hors du glossaire.
 
-    | Code                | Nom (titre)     | Libellé (sous-titre)   | Valeur affichée   | Icône                 | Description (détail)                                                                                                                   |
-    | ------------------- | --------------- | ---------------------- | ----------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-    | `MATCHES_PLAYED`    | Habitué         | Matchs joués           | 37 / 50 matchs    | ballon                | Jouer des matchs, en 1 contre 1 ou en 2 contre 2.                                                                                      |
-    | `WINS`              | Cible à abattre | Victoires              | 37 / 50 victoires | cible                 | Gagner des matchs, en 1 contre 1 ou en 2 contre 2.                                                                                     |
-    | `DISTINCT_PARTNERS` | Libertin        | Partenaires différents | 4 / 5 partenaires | poignée de main       | Jouer en 2 contre 2 avec des partenaires différents ; un match ensemble suffit, gagné ou perdu.                                        |
-    | `ELO_PEAK`          | Vers l'infini…  | Sommet d'ELO           | 1 642 / 1 700     | fusée                 | Atteindre un ELO global élevé ; la valeur est le plus haut ELO global atteint.                                                         |
-    | `SEASON_CHAMPION`   | Sur le trône    | Champion de saison     | 1 / 2 saisons     | couronne, or          | Finir 1er du classement d'une saison terminée ; des ex æquo partagent la place.                                                        |
-    | `SEASON_TOP_TWO`    | Famille royale  | Top 2 de saison        | 1 / 3 saisons     | dame d'échecs, argent | Finir une saison terminée à la 2e place ou mieux : un titre de champion compte aussi ; des ex æquo partagent la place.                 |
-    | `SEASON_TOP_THREE`  | À la cour       | Top 3 de saison        | 1 / 3 saisons     | tour d'échecs, bronze | Finir une saison terminée à la 3e place ou mieux : un titre de champion ou une 2e place compte aussi ; des ex æquo partagent la place. |
+    | Code                | Nom (titre)     | Libellé (sous-titre)   | Valeur affichée   | Icône           | Description (détail)                                                                                                                   |
+    | ------------------- | --------------- | ---------------------- | ----------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+    | `MATCHES_PLAYED`    | Habitué         | Matchs joués           | 37 / 50 matchs    | ballon          | Jouer des matchs, en 1 contre 1 ou en 2 contre 2.                                                                                      |
+    | `WINS`              | Cible à abattre | Victoires              | 37 / 50 victoires | cible           | Gagner des matchs, en 1 contre 1 ou en 2 contre 2.                                                                                     |
+    | `DISTINCT_PARTNERS` | Libertin        | Partenaires différents | 4 / 5 partenaires | poignée de main | Jouer en 2 contre 2 avec des partenaires différents ; un match ensemble suffit, gagné ou perdu.                                        |
+    | `ELO_PEAK`          | Vers l'infini…  | Sommet d'ELO           | 1 642 / 1 700     | fusée           | Atteindre un ELO global élevé ; la valeur est le plus haut ELO global atteint.                                                         |
+    | `SEASON_CHAMPION`   | Le patron       | Champion de saison     | 1 / 2 saisons     | couronne        | Finir 1er du classement d'une saison terminée ; des ex æquo partagent la place.                                                        |
+    | `SEASON_TOP_TWO`    | Finaliste       | Top 2 de saison        | 1 / 3 saisons     | dame d'échecs   | Finir une saison terminée à la 2e place ou mieux : un titre de champion compte aussi ; des ex æquo partagent la place.                 |
+    | `SEASON_TOP_THREE`  | Médaillé        | Top 3 de saison        | 1 / 3 saisons     | tour d'échecs   | Finir une saison terminée à la 3e place ou mieux : un titre de champion ou une 2e place compte aussi ; des ex æquo partagent la place. |
 
-    L'or, l'argent et le bronze sont les couleurs de médaille du thème, déjà utilisées pour le podium des duos, en clair
-    et en sombre. Elles marquent la place la plus basse comptée : un champion voit ses trois cartes de podium en or,
-    argent et bronze. Les sous-titres n'emploient jamais « vice-champion » ni « troisième de saison » (glossaire).
+    Les icônes prennent la couleur de rareté du niveau atteint, comme leur carte : les succès de podium n'ont pas de
+    couleur de médaille (retour du test du 2026-12-11). Les sous-titres n'emploient jamais « vice-champion » ni
+    « troisième de saison » (glossaire).
 
 - **Lecture seule** : aucune action dans la section, aucune annonce « succès obtenu » après un match (Q3).
 - **Corrections de la fiche joueur**, là où la feature la touche :
@@ -251,7 +254,8 @@ leurs propres instants et des **seuils différents du catalogue actuel**.
     - Sommet d'ELO : valeur vide → « Non obtenu » sans valeur ni barre ; niveau 0 avec valeur → sans barre ; niveau 1
       → barre ;
     - « aucun succès obtenu » vrai seulement si tous les succès affichés sont au niveau 0 ;
-    - part des niveaux atteints : 0 au niveau 0, 2 / 3 au niveau 2 sur 3, 1 au niveau maximal ;
+    - couleur de rareté : aucune au niveau 0, puis gris, vert, bleu, violet, magenta, rouge et or du niveau 1 au
+      niveau 7, or au-delà ;
     - dates : lecture avec 0, 3 et 6 décimales ; format `jj/mm/aaaa` en `Europe/Paris` aux instants qui changent de
       jour, en heure d'été et d'hiver (`2026-07-01T00:00:00Z` → 01/07/2026, `2026-12-31T23:30:00Z` → 01/01/2027) ;
     - tri des erreurs de lecture : `401` et `404` → masquer sans nouvelle tentative ; `400`, `500`, `503`, erreur
@@ -281,7 +285,7 @@ actuelle (construite le 2026-12-11).
 
 - [ ] La section « Succès » est entre les cartes et la courbe d'ELO, avec les 7 succès dans l'ordre de l'API, chacun
       avec son nom ludique, son libellé, son icône, son niveau, sa valeur et son seuil tels que l'API les donne ; les
-      icônes or, argent et bronze restent lisibles en thème clair et sombre : prouvé par les tests de logique pure,
+      couleurs de rareté restent lisibles en thème clair et sombre : prouvé par les tests de logique pure,
       puis en conditions réelles sur Lewis Hamilton (champion 1, top 2 et top 3 à 2) ; moyens : communs.
 - [ ] Les dates s'affichent en `jj/mm/aaaa` à l'heure de Paris, podiums compris : prouvé par les tests de format (seuls
       à couvrir un changement de jour), puis en conditions réelles (Hamilton : champion, top 2 et top 3 au même jour ;
@@ -380,9 +384,10 @@ actuelle (construite le 2026-12-11).
   pour une feature livrée).
 - **Q3 d** : pas d'annonce « succès obtenu » dans cette feature.
 - **Q4, Q22 a, Q30 c, Q31 a** : icônes FontAwesome, pas d'emoji ; nom ludique en titre, libellé du glossaire en
-  sous-titre ; noms Habitué, Cible à abattre, Libertin, Vers l'infini…, Sur le trône, Famille royale, À la cour ;
-  icônes ballon, cible, poignée de main, fusée, couronne or, dame d'échecs argent, tour d'échecs bronze. « Famille
-  royale » et « À la cour » incluent le champion, comme les succès.
+  sous-titre ; noms Habitué, Cible à abattre, Libertin, Vers l'infini…, Le patron, Finaliste, Médaillé ;
+  icônes ballon, cible, poignée de main, fusée, couronne, dame d'échecs, tour d'échecs. « Finaliste » et « Médaillé »
+  incluent le champion, comme les succès. Révisé au test du 2026-12-11 : noms de podium (« Sur le trône »,
+  « Famille royale », « À la cour » refusés) et couleurs de médaille remplacées par la couleur de rareté du niveau.
 - **Q5 d** : « niveau » seul toléré dans l'affichage d'un succès (glossaire mis à jour).
 - **Q6** : sous-titre de la carte « Partenaires » aligné sur son filtre.
 - **Q7 a, Q8 a** : section entre les cartes et la courbe d'ELO ; cartes compactes, détail dans une fenêtre.

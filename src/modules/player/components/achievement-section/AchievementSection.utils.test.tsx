@@ -6,6 +6,7 @@ import {
     type AchievementUnit,
     formatAchievementDate,
     formatQuantity,
+    getRarityColor,
     isNoneObtained,
     toAchievementViews,
 } from './AchievementSection.utils.tsx';
@@ -30,15 +31,15 @@ const toView = (overrides: Partial<PlayerAchievement>) => toAchievementViews([bu
 const SEASON_UNIT: AchievementUnit = { one: 'saison', other: 'saisons' };
 
 describe('ACHIEVEMENT_CATALOG', () => {
-    it.each<[AchievementCode, string, string, boolean, string | null]>([
-        ['MATCHES_PLAYED', 'Habitué', 'Matchs joués', true, null],
-        ['WINS', 'Cible à abattre', 'Victoires', true, null],
-        ['DISTINCT_PARTNERS', 'Libertin', 'Partenaires différents', true, null],
-        ['ELO_PEAK', "Vers l'infini…", "Sommet d'ELO", false, null],
-        ['SEASON_CHAMPION', 'Sur le trône', 'Champion de saison', true, 'gold'],
-        ['SEASON_TOP_TWO', 'Famille royale', 'Top 2 de saison', true, 'silver'],
-        ['SEASON_TOP_THREE', 'À la cour', 'Top 3 de saison', true, 'bronze'],
-    ])('defines %s', (code, name, label, hasUnit, medal) => {
+    it.each<[AchievementCode, string, string, boolean]>([
+        ['MATCHES_PLAYED', 'Habitué', 'Matchs joués', true],
+        ['WINS', 'Cible à abattre', 'Victoires', true],
+        ['DISTINCT_PARTNERS', 'Libertin', 'Partenaires différents', true],
+        ['ELO_PEAK', "Vers l'infini…", "Sommet d'ELO", false],
+        ['SEASON_CHAMPION', 'Le patron', 'Champion de saison', true],
+        ['SEASON_TOP_TWO', 'Finaliste', 'Top 2 de saison', true],
+        ['SEASON_TOP_THREE', 'Médaillé', 'Top 3 de saison', true],
+    ])('defines %s', (code, name, label, hasUnit) => {
         const definition = ACHIEVEMENT_CATALOG[code];
 
         expect(definition.name).toBe(name);
@@ -46,7 +47,6 @@ describe('ACHIEVEMENT_CATALOG', () => {
         expect(definition.icon).toBeDefined();
         expect(definition.description).not.toBe('');
         expect(definition.unit !== null).toBe(hasUnit);
-        expect(definition.medal).toBe(medal);
     });
 });
 
@@ -83,7 +83,7 @@ describe('toAchievementViews', () => {
             definition: ACHIEVEMENT_CATALOG.WINS,
             level: 2,
             levelCount: 3,
-            levelRatio: 2 / 3,
+            rarityColor: 'var(--ant-green)',
             unlockedAt: '18/06/2025',
             isMaxLevel: false,
             value: '37 victoires',
@@ -116,7 +116,7 @@ describe('toAchievementViews', () => {
         });
 
         expect(view.unlockedAt).toBeNull();
-        expect(view.levelRatio).toBe(0);
+        expect(view.rarityColor).toBeNull();
         expect(view.progress).toBe('3 / 8 matchs');
         expect(view.percent).toBe(38);
     });
@@ -133,7 +133,6 @@ describe('toAchievementViews', () => {
         });
 
         expect(view.isMaxLevel).toBe(true);
-        expect(view.levelRatio).toBe(1);
         expect(view.progress).toBeNull();
         expect(view.percent).toBeNull();
         expect(view.value).toBe('5\u202f120 matchs');
@@ -243,6 +242,22 @@ describe('toAchievementViews', () => {
 
         expect(view.unlockedAt).toBe('');
         expect(view.levels[0].unlockedAt).toBe('');
+    });
+});
+
+describe('getRarityColor', () => {
+    it.each<[number, string | null]>([
+        [0, null],
+        [1, 'var(--ant-color-text-tertiary)'],
+        [2, 'var(--ant-green)'],
+        [3, 'var(--ant-blue)'],
+        [4, 'var(--ant-purple)'],
+        [5, 'var(--ant-magenta)'],
+        [6, 'var(--ant-red)'],
+        [7, 'var(--ant-gold)'],
+        [9, 'var(--ant-gold)'],
+    ])('returns the colour of level %s', (level, expected) => {
+        expect(getRarityColor(level)).toBe(expected);
     });
 });
 

@@ -1,5 +1,4 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Flex, Progress, Typography } from 'antd';
+import { Progress, Typography } from 'antd';
 import type { KeyboardEvent } from 'react';
 
 import type { AchievementCode } from '../../../../../../types/PlayerAchievement.type.ts';
@@ -7,7 +6,7 @@ import type { AchievementView } from '../../AchievementSection.utils.tsx';
 import {
     AchievementCardContent,
     AchievementCardHeading,
-    AchievementCardIconTag,
+    AchievementCardIcon,
     AchievementCardWrapper,
 } from './AchievementCard.style.tsx';
 
@@ -19,7 +18,8 @@ type AchievementCardProps = {
 };
 
 export const AchievementCard = ({ achievement, onOpen }: AchievementCardProps) => {
-    const { code, definition, level, levelCount, unlockedAt, isMaxLevel, value, progress, percent } = achievement;
+    const { code, definition, level, levelCount, unlockedAt, isMaxLevel, value, progress, percent, rarityColor } =
+        achievement;
     const isObtained = level > 0;
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -35,39 +35,35 @@ export const AchievementCard = ({ achievement, onOpen }: AchievementCardProps) =
             role="button"
             tabIndex={0}
             aria-haspopup="dialog"
-            levelRatio={achievement.levelRatio}
+            rarityColor={rarityColor}
             onClick={() => onOpen(code)}
             onKeyDown={handleKeyDown}
         >
-            <Flex gap="small" align="start">
-                <AchievementCardIconTag medal={definition.medal} isObtained={isObtained}>
-                    <FontAwesomeIcon icon={definition.icon} />
-                </AchievementCardIconTag>
-                <AchievementCardContent vertical>
-                    <AchievementCardHeading strong type={isObtained ? undefined : 'secondary'}>
-                        {definition.name}
-                    </AchievementCardHeading>
-                    <AchievementCardHeading type="secondary">{definition.label}</AchievementCardHeading>
-                    <Text>
-                        {isObtained
-                            ? `Niveau ${level} / ${levelCount}${unlockedAt ? ` · ${unlockedAt}` : ''}`
-                            : 'Non obtenu'}
-                    </Text>
-                    {isMaxLevel ? (
+            <AchievementCardIcon icon={definition.icon} rarityColor={rarityColor} />
+            <AchievementCardContent vertical>
+                <AchievementCardHeading strong type={isObtained ? undefined : 'secondary'}>
+                    {definition.name}
+                </AchievementCardHeading>
+                <AchievementCardHeading type="secondary">{definition.label}</AchievementCardHeading>
+                <Text>
+                    {isObtained
+                        ? `Niveau ${level} / ${levelCount}${unlockedAt ? ` · ${unlockedAt}` : ''}`
+                        : 'Non obtenu'}
+                </Text>
+                {isMaxLevel ? (
+                    <>
+                        <Text>Niveau maximal</Text>
+                        {value !== null && <Text>{value}</Text>}
+                    </>
+                ) : (
+                    progress !== null && (
                         <>
-                            <Text>Niveau maximal</Text>
-                            {value !== null && <Text>{value}</Text>}
+                            {percent !== null && <Progress percent={percent} showInfo={false} size="small" />}
+                            <Text>{progress}</Text>
                         </>
-                    ) : (
-                        progress !== null && (
-                            <>
-                                {percent !== null && <Progress percent={percent} showInfo={false} size="small" />}
-                                <Text>{progress}</Text>
-                            </>
-                        )
-                    )}
-                </AchievementCardContent>
-            </Flex>
+                    )
+                )}
+            </AchievementCardContent>
         </AchievementCardWrapper>
     );
 };

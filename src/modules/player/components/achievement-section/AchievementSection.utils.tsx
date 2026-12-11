@@ -11,8 +11,6 @@ import {
 
 import type { AchievementCode, AchievementLevel, PlayerAchievement } from '../../../../types/PlayerAchievement.type.ts';
 
-export type AchievementMedal = 'gold' | 'silver' | 'bronze';
-
 export type AchievementUnit = { one: string; other: string };
 
 export type AchievementDefinition = {
@@ -21,7 +19,6 @@ export type AchievementDefinition = {
     description: string;
     icon: IconDefinition;
     unit: AchievementUnit | null;
-    medal: AchievementMedal | null;
 };
 
 const SEASON_UNIT: AchievementUnit = { one: 'saison', other: 'saisons' };
@@ -33,7 +30,6 @@ export const ACHIEVEMENT_CATALOG: Record<AchievementCode, AchievementDefinition>
         description: 'Jouer des matchs, en 1 contre 1 ou en 2 contre 2.',
         icon: faFutbol,
         unit: { one: 'match', other: 'matchs' },
-        medal: null,
     },
     WINS: {
         name: 'Cible à abattre',
@@ -41,7 +37,6 @@ export const ACHIEVEMENT_CATALOG: Record<AchievementCode, AchievementDefinition>
         description: 'Gagner des matchs, en 1 contre 1 ou en 2 contre 2.',
         icon: faBullseye,
         unit: { one: 'victoire', other: 'victoires' },
-        medal: null,
     },
     DISTINCT_PARTNERS: {
         name: 'Libertin',
@@ -49,7 +44,6 @@ export const ACHIEVEMENT_CATALOG: Record<AchievementCode, AchievementDefinition>
         description: 'Jouer en 2 contre 2 avec des partenaires différents ; un match ensemble suffit, gagné ou perdu.',
         icon: faHandshake,
         unit: { one: 'partenaire', other: 'partenaires' },
-        medal: null,
     },
     ELO_PEAK: {
         name: "Vers l'infini…",
@@ -57,33 +51,29 @@ export const ACHIEVEMENT_CATALOG: Record<AchievementCode, AchievementDefinition>
         description: 'Atteindre un ELO global élevé ; la valeur est le plus haut ELO global atteint.',
         icon: faRocket,
         unit: null,
-        medal: null,
     },
     SEASON_CHAMPION: {
-        name: 'Sur le trône',
+        name: 'Le patron',
         label: 'Champion de saison',
         description: "Finir 1er du classement d'une saison terminée ; des ex æquo partagent la place.",
         icon: faCrown,
         unit: SEASON_UNIT,
-        medal: 'gold',
     },
     SEASON_TOP_TWO: {
-        name: 'Famille royale',
+        name: 'Finaliste',
         label: 'Top 2 de saison',
         description:
             'Finir une saison terminée à la 2e place ou mieux : un titre de champion compte aussi ; des ex æquo partagent la place.',
         icon: faChessQueen,
         unit: SEASON_UNIT,
-        medal: 'silver',
     },
     SEASON_TOP_THREE: {
-        name: 'À la cour',
+        name: 'Médaillé',
         label: 'Top 3 de saison',
         description:
             'Finir une saison terminée à la 3e place ou mieux : un titre de champion ou une 2e place compte aussi ; des ex æquo partagent la place.',
         icon: faChessRook,
         unit: SEASON_UNIT,
-        medal: 'bronze',
     },
 };
 
@@ -94,8 +84,8 @@ export type AchievementView = {
     definition: AchievementDefinition;
     level: number;
     levelCount: number;
-    // Share of levels reached, from 0 to 1: the card colour deepens with it
-    levelRatio: number;
+    // Colour of the level reached on the rarity scale, null at level 0
+    rarityColor: string | null;
     unlockedAt: string | null;
     isMaxLevel: boolean;
     value: string | null;
@@ -103,6 +93,20 @@ export type AchievementView = {
     percent: number | null;
     levels: AchievementLevelView[];
 };
+
+// Rarity scale, one colour per level from level 1; beyond it, the rarest colour is kept
+const RARITY_COLORS = [
+    'var(--ant-color-text-tertiary)',
+    'var(--ant-green)',
+    'var(--ant-blue)',
+    'var(--ant-purple)',
+    'var(--ant-magenta)',
+    'var(--ant-red)',
+    'var(--ant-gold)',
+];
+
+export const getRarityColor = (level: number): string | null =>
+    level <= 0 ? null : RARITY_COLORS[Math.min(level, RARITY_COLORS.length) - 1];
 
 const numberFormat = new Intl.NumberFormat('fr-FR');
 
@@ -152,7 +156,7 @@ const toAchievementView = (achievement: PlayerAchievement & { code: AchievementC
         definition,
         level,
         levelCount: levels.length,
-        levelRatio: levels.length === 0 ? 0 : level / levels.length,
+        rarityColor: getRarityColor(level),
         unlockedAt: level === 0 ? null : formatUnlockedAt(reachedLevel?.unlockedAt ?? null),
         isMaxLevel: nextLevel === undefined,
         value: currentValue === null ? null : formatQuantity(currentValue, definition.unit),

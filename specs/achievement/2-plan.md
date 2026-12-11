@@ -2,7 +2,7 @@
 
 - **Statut** : validé (cycle des statuts : `specs/README.md`)
 - **Brief** : [1-brief.md](1-brief.md)
-- **Exécution** : dans la conversation (9 tâches)
+- **Exécution** : dans la conversation (10 tâches)
 
 **Objectif** : afficher sur la fiche joueur une section « Succès » en lecture seule (catalogue complet, niveau, date,
 progression, détail), et fiabiliser la fiche là où la feature la touche.
@@ -22,8 +22,8 @@ legacy reste dans `src/modules/player/`, et les nouveaux fichiers suivent la str
   (pourcentage vide), « ??? » (ELO vide).
 - **Catalogue** : noms, libellés et descriptions du tableau du brief, au caractère près (« Vers l'infini… » avec le
   caractère `…`). Icônes de `@fortawesome/free-solid-svg-icons` : `faFutbol`, `faBullseye`, `faHandshake`,
-  `faRocket`, `faCrown`, `faChessQueen`, `faChessRook`. Médailles : or pour `SEASON_CHAMPION`, argent pour
-  `SEASON_TOP_TWO`, bronze pour `SEASON_TOP_THREE`.
+  `faRocket`, `faCrown`, `faChessQueen`, `faChessRook`. Pas de couleur de médaille : depuis la tâche 10, la
+  couleur vient du niveau atteint (échelle de rareté).
 - **Aucun seuil, niveau ni nombre de niveaux codé en dur** : tout vient de la réponse.
 - **Formats** : dates `jj/mm/aaaa` en `Europe/Paris` ; nombres `fr-FR` (séparateur U+202F, « 1 642 »).
 - **Lecture des succès** : `skipAuthRefresh: true` ; aucune nouvelle tentative sur `401` / `404`, 3 sinon (défaut).
@@ -546,3 +546,35 @@ Ajoutée après le test de l'utilisateur du 2026-12-11, avant la validation du j
 - [ ] **Étape 4** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
       preuves.
 - [ ] **Étape 5** : commit `feat(achievement): tint achievement cards by level reached`.
+
+### Tâche 10 : Couleur de rareté, icône en filigrane, noms de podium
+
+Ajoutée après le second retour de test du 2026-12-11. Remplace la teinte proportionnelle de la tâche 9 et les couleurs de
+médaille des tâches 6 et 7.
+
+**Fichiers** :
+
+- Modifier : `achievement-section/AchievementSection.utils.tsx`,
+  `achievement-section/components/achievement-card/AchievementCard.tsx`, `AchievementCard.style.tsx`,
+  `docs/architecture/styling.md`
+- Tester : `achievement-section/AchievementSection.utils.test.tsx`
+
+**Interfaces** :
+
+- Fournit : `getRarityColor(level: number): string | null`, et `rarityColor` dans `AchievementView` à la place de
+  `levelRatio`.
+- Retire : `AchievementMedal` et `medal` de `AchievementDefinition`.
+
+- [ ] **Étape 1** : `getRarityColor` : `null` au niveau 0, puis `--ant-color-text-tertiary` (gris), `--ant-green`,
+      `--ant-blue`, `--ant-purple`, `--ant-magenta`, `--ant-red`, `--ant-gold` du niveau 1 au niveau 7, et
+      `--ant-gold` au-delà. Testé par `it.each` sur les niveaux 0 à 7 et 9.
+- [ ] **Étape 2** : catalogue sans médaille ; noms « Le patron », « Finaliste », « Médaillé » pour les trois podiums.
+- [ ] **Étape 3** : carte. Bordure en couleur de rareté, fond à 8 % de cette couleur dans
+      `var(--ant-color-bg-container)`, niveau 0 inchangé. Icône `AchievementCardIcon` (`styled(FontAwesomeIcon)`) en
+      filigrane : position absolue, deux fois `--ant-control-height`, décalée d'un quart vers le haut et la gauche,
+      couleur de rareté, opacité 0,25, `z-index: -1` dans une carte `isolation: isolate`, `overflow: hidden`.
+      Plus de `Tag` ni de `--kicker-tag-*`.
+- [ ] **Étape 4** : `styling.md` : `--kicker-tag-*` ne sert plus aux icônes de succès.
+- [ ] **Étape 5** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
+      preuves.
+- [ ] **Étape 6** : commit `feat(achievement): colour cards by rarity and rename podium achievements`.

@@ -37,6 +37,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 9** : faite. Commit `feat(achievement): tint achievement cards by level reached`. Vérification :
   `npx vitest run src/modules/player/components/achievement-section` (54 tests), lint (0 erreur), build, `npm test`
   ok (174 tests).
+- **Tâche 10** : faite. Commit `feat(achievement): colour cards by rarity and rename podium achievements`.
+  Vérification : `npx vitest run src/modules/player/components/achievement-section` (63 tests), lint (0 erreur),
+  build, `npm test` ok (183 tests) ; plus aucune trace de `medal`, `levelRatio` ni `--kicker-tag-*` dans la section.
 
 ## Décisions
 
@@ -67,6 +70,12 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   niveaux), et non au niveau brut : le nombre de niveaux varie d'un succès à l'autre. L'icône garde ses couleurs de
   médaille. Si l'utilisateur préfère une autre lecture (niveau brut, vrai dégradé CSS, échelle de teintes), seuls
   `levelRatio` et `getLevelColors` changent.
+- **Tâche 10** (second retour de test) : l'utilisateur a donné les quatre premières couleurs de l'échelle (gris,
+  vert, bleu, violet) ; la suite (magenta, rouge, or) est choisie pour rester distincte d'une couleur à l'autre,
+  l'orange étant trop proche de l'or. Au-delà du niveau 7, l'or est gardé, pour ne figer aucun nombre de niveaux. Le
+  gris est `--ant-color-text-tertiary` : antd n'a pas de gris parmi ses couleurs prédéfinies. « Coupée au quart » est
+  lu comme un quart de l'icône hors de la carte vers le haut et vers la gauche. Noms de podium : thème sobre, choisi
+  par l'utilisateur.
 
 ## Raccourcis
 

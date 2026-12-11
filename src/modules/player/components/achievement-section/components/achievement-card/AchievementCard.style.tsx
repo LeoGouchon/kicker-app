@@ -1,30 +1,27 @@
 import styled from '@emotion/styled';
-import { Card, Flex, Tag, Typography } from 'antd';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Card, Flex, Typography } from 'antd';
 
-import type { AchievementMedal } from '../../AchievementSection.utils.tsx';
-
-type AchievementCardWrapperProps = { levelRatio: number };
-
-// Share of the primary colour, from the first level to the maximum level
-const getPrimaryShare = (levelRatio: number, first: number, max: number) =>
-    Math.round(first + (max - first) * levelRatio);
-
-const getLevelColors = ({ levelRatio }: AchievementCardWrapperProps) =>
-    levelRatio === 0
-        ? 'background-color: var(--ant-color-fill-quaternary);'
-        : `
-            border-color: color-mix(in srgb, var(--ant-color-primary) ${getPrimaryShare(levelRatio, 25, 100)}%, var(--ant-color-border-secondary));
-            background-color: color-mix(in srgb, var(--ant-color-primary) ${getPrimaryShare(levelRatio, 4, 20)}%, var(--ant-color-bg-container));
-        `;
+type RarityProps = { rarityColor: string | null };
 
 export const AchievementCardWrapper = styled(Card, {
-    shouldForwardProp: (prop) => prop !== 'levelRatio',
-})<AchievementCardWrapperProps>`
+    shouldForwardProp: (prop) => prop !== 'rarityColor',
+})<RarityProps>`
     height: 100%;
     cursor: pointer;
 
     && {
-        ${getLevelColors}
+        position: relative;
+        /* Keeps the background icon above the card background and below the text */
+        isolation: isolate;
+        overflow: hidden;
+        ${({ rarityColor }) =>
+            rarityColor
+                ? `
+                    border-color: ${rarityColor};
+                    background-color: color-mix(in srgb, ${rarityColor} 8%, var(--ant-color-bg-container));
+                `
+                : 'background-color: var(--ant-color-fill-quaternary);'}
     }
 
     &:focus-visible {
@@ -33,34 +30,19 @@ export const AchievementCardWrapper = styled(Card, {
     }
 `;
 
-type AchievementCardIconTagProps = { medal: AchievementMedal | null; isObtained: boolean };
-
-const getIconBackground = ({ medal, isObtained }: AchievementCardIconTagProps) => {
-    if (!isObtained) return 'var(--ant-color-fill-tertiary)';
-    return medal ? `var(--kicker-tag-${medal}-bg)` : 'var(--ant-color-primary-bg)';
-};
-
-const getIconColor = ({ medal, isObtained }: AchievementCardIconTagProps) => {
-    if (!isObtained) return 'var(--ant-color-text-quaternary)';
-    return medal ? `var(--kicker-tag-${medal}-color)` : 'var(--ant-color-primary)';
-};
-
-// A Tag, because the --kicker-tag-* medal colours are only defined on Tag elements
-export const AchievementCardIconTag = styled(Tag, {
-    shouldForwardProp: (prop) => prop !== 'medal' && prop !== 'isObtained',
-})<AchievementCardIconTagProps>`
+// Background icon in the top-left corner, a quarter of it cut by the card edge, behind the text
+export const AchievementCardIcon = styled(FontAwesomeIcon, {
+    shouldForwardProp: (prop) => prop !== 'rarityColor',
+})<RarityProps>`
     && {
-        display: flex;
-        flex-shrink: 0;
-        align-items: center;
-        justify-content: center;
-        width: var(--ant-control-height);
-        height: var(--ant-control-height);
-        margin: 0;
-        border: none;
-        font-size: var(--ant-font-size-lg);
-        background-color: ${getIconBackground};
-        color: ${getIconColor};
+        position: absolute;
+        z-index: -1;
+        top: calc(var(--ant-control-height) * -0.5);
+        left: calc(var(--ant-control-height) * -0.5);
+        height: calc(var(--ant-control-height) * 2);
+        font-size: calc(var(--ant-control-height) * 2);
+        color: ${({ rarityColor }) => rarityColor ?? 'var(--ant-color-text-quaternary)'};
+        opacity: 0.25;
     }
 `;
 
@@ -72,7 +54,6 @@ export const AchievementCardHeading = styled(Typography.Text)`
 `;
 
 export const AchievementCardContent = styled(Flex)`
-    flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
 `;
