@@ -133,7 +133,7 @@ describe('toAchievementViews', () => {
         expect(view.isMaxLevel).toBe(true);
         expect(view.progress).toBeNull();
         expect(view.percent).toBeNull();
-        expect(view.value).toBe('5 120 matchs');
+        expect(view.value).toBe('5\u202f120 matchs');
     });
 
     describe('ELO peak', () => {
@@ -148,7 +148,7 @@ describe('toAchievementViews', () => {
                 ],
             });
 
-            expect(view.progress).toBe('1 552 / 1 590');
+            expect(view.progress).toBe('1\u202f552 / 1\u202f590');
             expect(view.percent).toBe(24);
         });
 
@@ -160,7 +160,7 @@ describe('toAchievementViews', () => {
                 levels: [{ level: 1, threshold: 1540, unlockedAt: null }],
             });
 
-            expect(view.progress).toBe('1 464 / 1 540');
+            expect(view.progress).toBe('1\u202f464 / 1\u202f540');
             expect(view.percent).toBeNull();
         });
 
@@ -275,11 +275,11 @@ describe('formatAchievementDate', () => {
 
 describe('formatQuantity', () => {
     it.each<[number, AchievementUnit | null, string]>([
-        [1642, null, '1 642'],
+        [1642, null, '1\u202f642'],
         [0, SEASON_UNIT, '0 saison'],
         [1, SEASON_UNIT, '1 saison'],
         [2, SEASON_UNIT, '2 saisons'],
-        [5000, { one: 'match', other: 'matchs' }, '5 000 matchs'],
+        [5000, { one: 'match', other: 'matchs' }, '5\u202f000 matchs'],
     ])('formats %s', (value, unit, expected) => {
         expect(formatQuantity(value, unit)).toBe(expected);
     });

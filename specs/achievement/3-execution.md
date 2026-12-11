@@ -24,6 +24,11 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 6** : faite. Commit `feat(achievement): add achievement catalogue and display rules`. Vérification :
   `npx vitest run src/modules/player/components/achievement-section` (37 tests), lint (0 erreur ; 5 avertissements
   `quotes` sur des chaînes avec apostrophe, dette « Outillage »), build, `npm test` ok.
+- **Tâche 7** : faite. Commit `feat(achievement): add achievement card and detail dialog`. Vérification :
+  `npx vitest run src/modules/player/components/achievement-section` (45 tests, aucun avertissement React), lint
+  (0 erreur ; 3 avertissements `no-unused-vars` sur des noms de paramètres dans des types de fonction, faux positifs
+  de la règle de base d'ESLint déjà visibles sur `MatchForm`, `ThemeProvider` et `UserContext`, à reporter en dette
+  « Outillage » à la vérification), build, `npm test` ok.
 
 ## Décisions
 
@@ -38,6 +43,13 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   fichier (5 erreurs). Le fichier de types suit le précédent de `UserRole` (`User.type.ts`) sans désactiver de règle.
   La tâche 8 importe ces deux noms depuis le fichier de types, et un ré-export depuis le `.utils.tsx` relancerait
   l'erreur. Si c'est faux, il suffit de les redéplacer.
+- **Tâche 7** : la fenêtre de détail liste les niveaux dans une `<ul>` native, mise en forme par `Typography`, au
+  lieu d'un `List` antd. `List` est déprécié en antd 6 (avertissement en dev), et son remplaçant `Listy` est une
+  liste virtualisée, disproportionnée pour 3 à 7 lignes. Si c'est faux, le rendu de la liste change, pas son contenu.
+- **Tâche 7** : les tests qui cherchent un nombre groupé (« 5 120 ») passent un normaliseur qui ne fusionne pas les
+  espaces. Le normaliseur par défaut de Testing Library change U+202F en espace simple côté DOM, mais pas dans le
+  texte cherché. Dans le même commit, les U+202F bruts des tests de la tâche 6 deviennent l'échappement ` `, plus
+  lisible ; aucun coût.
 
 ## Raccourcis
 

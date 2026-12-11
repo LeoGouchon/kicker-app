@@ -1,0 +1,124 @@
+import { getDefaultNormalizer, screen } from '@testing-library/react';
+import type { UserEvent } from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+
+import { renderWithProviders } from '../../../../../../test/renderWithProviders.tsx';
+import type { PlayerAchievement } from '../../../../../../types/PlayerAchievement.type.ts';
+import { toAchievementViews } from '../../AchievementSection.utils.tsx';
+import { AchievementCard } from './AchievementCard.tsx';
+
+// Thresholds differ from the real catalogue on purpose
+const buildAchievement = (overrides: Partial<PlayerAchievement> = {}): PlayerAchievement => ({
+    code: 'WINS',
+    level: 2,
+    currentValue: 37,
+    levels: [
+        { level: 1, threshold: 5, unlockedAt: '2025-03-04T12:31:00Z' },
+        { level: 2, threshold: 20, unlockedAt: '2025-06-18T17:02:00.495Z' },
+        { level: 3, threshold: 40, unlockedAt: null },
+    ],
+    ...overrides,
+});
+
+// The default normalizer turns the U+202F digit separator into a plain space
+const keepSpaces = { normalizer: getDefaultNormalizer({ collapseWhitespace: false }) };
+
+const renderCard = (overrides: Partial<PlayerAchievement> = {}, onOpen = vi.fn()) =>
+    renderWithProviders(
+        <AchievementCard achievement={toAchievementViews([buildAchievement(overrides)])[0]} onOpen={onOpen} />
+    );
+
+describe('AchievementCard', () => {
+    it('shows an obtained achievement with its level, date and progress', () => {
+        renderCard();
+
+        expect(screen.getByText('Cible à abattre')).toBeInTheDocument();
+        expect(screen.getByText('Victoires')).toBeInTheDocument();
+        expect(screen.getByText('Niveau 2 / 3 · 18/06/2025')).toBeInTheDocument();
+        expect(screen.getByText('37 / 40 victoires')).toBeInTheDocument();
+        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    });
+
+    it('shows an achievement not obtained with its goal', () => {
+        renderCard({
+            code: 'MATCHES_PLAYED',
+            level: 0,
+            currentValue: 3,
+            levels: [
+                { level: 1, threshold: 8, unlockedAt: null },
+                { level: 2, threshold: 40, unlockedAt: null },
+            ],
+        });
+
+        expect(screen.getByText('Non obtenu')).toBeInTheDocument();
+        expect(screen.getByText('3 / 8 matchs')).toBeInTheDocument();
+        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    });
+
+    it('shows the maximum level with the current value and no bar', () => {
+        renderCard({
+            code: 'MATCHES_PLAYED',
+            level: 2,
+            currentValue: 5120,
+            levels: [
+                { level: 1, threshold: 8, unlockedAt: '2025-03-04T12:31:00Z' },
+                { level: 2, threshold: 40, unlockedAt: '2025-06-18T17:02:00Z' },
+            ],
+        });
+
+        expect(screen.getByText('Niveau maximal')).toBeInTheDocument();
+        expect(screen.getByText('5\u202f120 matchs', keepSpaces)).toBeInTheDocument();
+        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    });
+
+    it('shows an ELO peak without value as not obtained, without progress', () => {
+        renderCard({
+            code: 'ELO_PEAK',
+            level: 0,
+            currentValue: null,
+            levels: [{ level: 1, threshold: 1540, unlockedAt: null }],
+        });
+
+        expect(screen.getByText('Non obtenu')).toBeInTheDocument();
+        expect(screen.queryByText(/ \/ /)).not.toBeInTheDocument();
+        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    });
+
+    it('shows an ELO peak at level 0 with its value and goal, without a bar', () => {
+        renderCard({
+            code: 'ELO_PEAK',
+            level: 0,
+            currentValue: 1464,
+            levels: [{ level: 1, threshold: 1540, unlockedAt: null }],
+        });
+
+        expect(screen.getByText('1\u202f464 / 1\u202f540', keepSpaces)).toBeInTheDocument();
+        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    });
+
+    it.each<[string, (user: UserEvent, card: HTMLElement) => Promise<void>]>([
+        ['a click', (user, card) => user.click(card)],
+        [
+            'Enter on the focused card',
+            async (user, card) => {
+                card.focus();
+                await user.keyboard('{Enter}');
+            },
+        ],
+        [
+            'Space on the focused card',
+            async (user, card) => {
+                card.focus();
+                await user.keyboard(' ');
+            },
+        ],
+    ])('opens the detail on %s', async (_, interact) => {
+        const onOpen = vi.fn();
+        const { user } = renderCard({}, onOpen);
+
+        await interact(user, screen.getByRole('button', { name: /Cible à abattre/ }));
+
+        expect(onOpen).toHaveBeenCalledTimes(1);
+        expect(onOpen).toHaveBeenCalledWith('WINS');
+    });
+});

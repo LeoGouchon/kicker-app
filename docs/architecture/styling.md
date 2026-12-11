@@ -19,7 +19,10 @@ graphiques et dates.
   disponibles en variables CSS (`--ant-color-bg-container`, `--ant-border-radius-lg`…). Aucun token n'est surchargé.
 - Variables propres au projet, injectées via `ConfigProvider tag={{ style }}` :
     - `--kicker-tag-{gold,silver,bronze,top,bottom}-{bg,color}` ;
-    - utilisées par les tags de classement (`EnhancedTable.style.tsx`).
+    - utilisées par les tags de classement (`EnhancedTable.style.tsx`) et par les icônes de succès or, argent et
+      bronze (`AchievementCard.style.tsx`) ;
+    - définies seulement sur les éléments `Tag` (style en ligne posé par le `ConfigProvider`) : un composant qui en a
+      besoin passe par un `Tag` stylé.
 - `<AntdApp>` fournit le contexte de `App.useApp()` (`message`, `modal`, `notification`).
 - Le thème emotion (`isDarkTheme`) est fourni mais n'est lu par aucun composant stylé.
 
