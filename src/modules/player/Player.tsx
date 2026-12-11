@@ -3,9 +3,11 @@ import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
 import { Navigate, useParams } from 'react-router-dom';
 
 import { TitleWithoutMargin } from '../../components/typography/Typography.style.tsx';
+import { useGetPlayerAchievements } from '../../hooks/api/usePlayerAchievement.ts';
 import { useGetPlayerStats } from '../../hooks/useApiEndPoint/useStats.ts';
 import { ROUTES } from '../../routes/constant.ts';
 import { getCurrentSeason } from '../../utils/currentSeason.ts';
+import { AchievementSection } from './components/achievement-section/AchievementSection.tsx';
 import { EloEvolution } from './components/EloEvolution.tsx';
 import { GameHistory } from './components/GameHistory.tsx';
 import { OpponentList } from './components/OpponentList.tsx';
@@ -20,6 +22,7 @@ export const Player = () => {
     // No API call until the id is known to be a whole UUID
     const playerId = isPlayerId(uuid) ? uuid : undefined;
     const { data, isPending, isError, refetch } = useGetPlayerStats({ playerId });
+    const achievementsQuery = useGetPlayerAchievements(playerId);
 
     const screens = useBreakpoint();
     const isMobile = !screens.md;
@@ -89,6 +92,14 @@ export const Player = () => {
                         </Flex>
                     </SmallCardStat>
                 </Flex>
+                {/* Keyed by player: moving to another player's page resets the open detail */}
+                <AchievementSection
+                    key={playerId}
+                    achievements={achievementsQuery.data}
+                    isPending={achievementsQuery.isPending}
+                    error={achievementsQuery.error}
+                    onRetry={() => achievementsQuery.refetch()}
+                />
                 <EloEvolution seasonalStats={data.seasonalStats} allTimeStats={data.allTimeStats} />
                 <GameHistory />
             </Flex>

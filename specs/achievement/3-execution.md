@@ -29,6 +29,11 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   (0 erreur ; 3 avertissements `no-unused-vars` sur des noms de paramètres dans des types de fonction, faux positifs
   de la règle de base d'ESLint déjà visibles sur `MatchForm`, `ThemeProvider` et `UserContext`, à reporter en dette
   « Outillage » à la vérification), build, `npm test` ok.
+- **Tâche 8** : faite. Commit `feat(achievement): show achievements on the player page`. Vérification :
+  `npx vitest run src/modules/player/components/achievement-section` (54 tests), lint (0 erreur), build, `npm test`
+  ok (174 tests). Relecture : les deux lectures de la fiche reçoivent `playerId`, `undefined` tant que `isPlayerId`
+  n'a pas validé l'URL, avec `enabled: Boolean(playerId)` ; `key={playerId}` présent ; aucun `style={{}}`, couleur en
+  dur, `export default`, `enum`, `React.*`, `interface`, `any` ni `console.log` dans le nouveau code.
 
 ## Décisions
 
@@ -50,6 +55,10 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   espaces. Le normaliseur par défaut de Testing Library change U+202F en espace simple côté DOM, mais pas dans le
   texte cherché. Dans le même commit, les U+202F bruts des tests de la tâche 6 deviennent l'échappement ` `, plus
   lisible ; aucun coût.
+- **Tâche 8** : le test qui ferme la fenêtre enveloppe la section dans
+  `ConfigProvider theme={{ token: { motion: false } }}`. Sous jsdom, l'animation de sortie d'antd ne se termine
+  jamais, faute de `transitionend`, et la fenêtre resterait dans le DOM. Le helper partagé `renderWithProviders`
+  n'est pas modifié. À proposer dans `docs/conventions/testing.md` si d'autres tests ferment des fenêtres antd.
 
 ## Raccourcis
 
