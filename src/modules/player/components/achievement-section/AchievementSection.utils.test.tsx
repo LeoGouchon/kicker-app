@@ -84,15 +84,16 @@ describe('toAchievementViews', () => {
             level: 2,
             levelCount: 3,
             rarityColor: 'var(--ant-green)',
+            nextGoal: 'Encore 3 victoires pour le niveau 3',
             unlockedAt: '18/06/2025',
             isMaxLevel: false,
             value: '37 victoires',
             progress: '37 / 40 victoires',
             percent: 85,
             levels: [
-                { level: 1, threshold: '5', unlockedAt: '04/03/2025' },
-                { level: 2, threshold: '20', unlockedAt: '18/06/2025' },
-                { level: 3, threshold: '40', unlockedAt: null },
+                { level: 1, threshold: '5 victoires', unlockedAt: '04/03/2025' },
+                { level: 2, threshold: '20 victoires', unlockedAt: '18/06/2025' },
+                { level: 3, threshold: '40 victoires', unlockedAt: null },
             ],
         });
     });
@@ -118,6 +119,7 @@ describe('toAchievementViews', () => {
         expect(view.unlockedAt).toBeNull();
         expect(view.rarityColor).toBeNull();
         expect(view.progress).toBe('3 / 8 matchs');
+        expect(view.nextGoal).toBe('Encore 5 matchs pour le niveau 1');
         expect(view.percent).toBe(38);
     });
 
@@ -136,6 +138,15 @@ describe('toAchievementViews', () => {
         expect(view.progress).toBeNull();
         expect(view.percent).toBeNull();
         expect(view.value).toBe('5\u202f120 matchs');
+        expect(view.nextGoal).toBeNull();
+    });
+
+    it('agrees the unit of the next goal with what is left', () => {
+        expect(toView({ currentValue: 39 }).nextGoal).toBe('Encore 1 victoire pour le niveau 3');
+    });
+
+    it('has no next goal when the value already reaches the next threshold', () => {
+        expect(toView({ currentValue: 40 }).nextGoal).toBeNull();
     });
 
     describe('ELO peak', () => {
@@ -151,6 +162,7 @@ describe('toAchievementViews', () => {
             });
 
             expect(view.progress).toBe('1\u202f552 / 1\u202f590');
+            expect(view.nextGoal).toBe('Encore 38 pour le niveau 2');
             expect(view.percent).toBe(24);
         });
 
@@ -176,6 +188,7 @@ describe('toAchievementViews', () => {
 
             expect(view.value).toBeNull();
             expect(view.progress).toBeNull();
+            expect(view.nextGoal).toBeNull();
             expect(view.percent).toBeNull();
         });
     });

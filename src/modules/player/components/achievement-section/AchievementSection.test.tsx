@@ -100,11 +100,18 @@ describe('AchievementSection', () => {
 
         await user.click(screen.getByRole('button', { name: /Cible à abattre/ }));
 
-        const dialog = await screen.findByRole('dialog');
+        const dialog = await screen.findByRole('dialog', { name: /Cible à abattre/ });
         expect(within(dialog).getByText('Gagner des matchs, en 1 contre 1 ou en 2 contre 2.')).toBeInTheDocument();
-        expect(within(dialog).getByText('Valeur actuelle : 37 victoires')).toBeInTheDocument();
-        expect(within(dialog).getByText('Niveau 1 · 5 · 04/03/2025')).toBeInTheDocument();
-        expect(within(dialog).getByText('Niveau 3 · 40 · Non obtenu')).toBeInTheDocument();
+        expect(within(dialog).getByText('37 victoires')).toBeInTheDocument();
+        expect(within(dialog).getByText('Niveau 2 / 3')).toBeInTheDocument();
+        expect(within(dialog).getByText('Encore 3 victoires pour le niveau 3')).toBeInTheDocument();
+        const levels = within(dialog).getAllByRole('listitem');
+        expect(levels).toHaveLength(3);
+        expect(within(levels[0]).getByText('Niveau 1')).toBeInTheDocument();
+        expect(within(levels[0]).getByText('5 victoires')).toBeInTheDocument();
+        expect(within(levels[0]).getByText('04/03/2025')).toBeInTheDocument();
+        expect(within(levels[2]).getByText('40 victoires')).toBeInTheDocument();
+        expect(within(levels[2]).getByText('Non obtenu')).toBeInTheDocument();
     });
 
     it('opens the detail with the keyboard and closes it', async () => {

@@ -2,7 +2,7 @@
 
 - **Statut** : validé (cycle des statuts : `specs/README.md`)
 - **Brief** : [1-brief.md](1-brief.md)
-- **Exécution** : dans la conversation (12 tâches)
+- **Exécution** : dans la conversation (13 tâches)
 
 **Objectif** : afficher sur la fiche joueur une section « Succès » en lecture seule (catalogue complet, niveau, date,
 progression, détail), et fiabiliser la fiche là où la feature la touche.
@@ -616,3 +616,31 @@ Ajoutée après le quatrième retour de test du 2026-12-11.
 - [ ] **Étape 4** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
       preuves.
 - [ ] **Étape 5** : commit `feat(achievement): fade background icon and add icon badge`.
+
+### Tâche 13 : Nouveau design de la fenêtre de détail
+
+Ajoutée après le cinquième retour de test du 2026-12-11 (« revoit le design UI du détail d'un succès »).
+
+**Fichiers** :
+
+- Créer : `achievement-section/components/achievement-detail/AchievementDetail.style.tsx`
+- Modifier : `AchievementDetail.tsx`, `achievement-section/AchievementSection.utils.tsx`, `AchievementSection.style.tsx`,
+  `achievement-card/AchievementCard.style.tsx`
+- Tester : `AchievementSection.utils.test.tsx`, `AchievementSection.test.tsx`
+
+**Interfaces** :
+
+- Fournit : `nextGoal: string | null` dans `AchievementView` (« Encore 3 victoires pour le niveau 3 »), seuils des niveaux
+  avec leur unité, `AchievementSectionRarityBadge` (carré aux couleurs de rareté, partagé par la carte et le détail).
+
+- [ ] **Étape 1** : `nextGoal` : `null` sans valeur, au niveau maximal, ou si la valeur atteint déjà le seuil suivant ;
+      l'unité s'accorde avec ce qu'il reste. Tests : en cours, non obtenu, maximal, ELO, singulier, seuil déjà atteint.
+- [ ] **Étape 2** : `AchievementSectionRarityBadge` ; le badge de la carte le reprend, sans changement visuel.
+- [ ] **Étape 3** : fenêtre : en-tête (badge 1,5 × `--ant-control-height-lg`, nom, libellé), description, encadré teinté
+      (valeur, niveau, barre, objectif suivant ou « Niveau maximal atteint »), liste `ol` des niveaux avec marqueur
+      coché ou cadenas, seuil, date ou « Non obtenu ».
+- [ ] **Étape 4** : le test de la section vérifie le nom accessible de la fenêtre, la valeur, le niveau, l'objectif
+      suivant et chaque ligne de niveau.
+- [ ] **Étape 5** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
+      preuves.
+- [ ] **Étape 6** : commit `feat(achievement): redesign the achievement detail dialog`.

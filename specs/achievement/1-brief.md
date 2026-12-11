@@ -38,8 +38,14 @@ est enregistré ou corrigé.
     - **badge** de la même icône, petit et carré aux coins légèrement arrondis, au premier plan dans le coin en haut à droite, dans la couleur de
       rareté ; le nom et le libellé ne passent jamais dessous ;
     - nom et libellé resserrés en un seul bloc (retours du test du 2026-12-11).
-- **Fenêtre de détail**, ouverte au clic ou au clavier : nom ludique, libellé, description d'une ligne, valeur
-  actuelle, puis tous les niveaux avec leur seuil et leur date, ou « Non obtenu » (Q8).
+- **Fenêtre de détail**, ouverte au clic ou au clavier (Q8), dans le style de la carte (revue au test du 2026-12-11) :
+    - en-tête : grand badge de l'icône dans la couleur de rareté, nom ludique, libellé ;
+    - description d'une ligne ;
+    - encadré teinté comme la carte : valeur actuelle en grand, « Niveau 2 / 3 » ou « Non obtenu », barre dans la
+      couleur de rareté et ce qu'il reste pour le niveau suivant (« Encore 3 victoires pour le niveau 3 »), ou
+      « Niveau maximal atteint » ;
+    - tous les niveaux : marqueur coché dans la couleur de rareté de ce niveau s'il est atteint, cadenas atténué
+      sinon, seuil avec son unité (« 40 victoires »), date ou « Non obtenu ».
 - **Catalogue affiché** (Q4, Q22, Q30, Q31). Icônes de FontAwesome, la bibliothèque du projet, jamais d'emoji. Les
   noms ludiques sont des textes d'interface, hors du glossaire.
 

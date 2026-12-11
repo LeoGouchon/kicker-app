@@ -86,6 +86,8 @@ export type AchievementView = {
     levelCount: number;
     // Colour of the level reached on the rarity scale, null at level 0
     rarityColor: string | null;
+    // What is left to reach the next level, null at the maximum level or without a value
+    nextGoal: string | null;
     unlockedAt: string | null;
     isMaxLevel: boolean;
     value: string | null;
@@ -141,6 +143,16 @@ const isKnownCode = (code: string): code is AchievementCode => Object.hasOwn(ACH
 const getPercent = (value: number, start: number, next: number): number =>
     Math.min(100, Math.max(0, Math.round(((value - start) / (next - start)) * 100)));
 
+const getNextGoal = (
+    currentValue: number | null,
+    nextLevel: AchievementLevel | undefined,
+    unit: AchievementUnit | null
+): string | null => {
+    if (currentValue === null || nextLevel === undefined || nextLevel.threshold <= currentValue) return null;
+
+    return `Encore ${formatQuantity(nextLevel.threshold - currentValue, unit)} pour le niveau ${nextLevel.level}`;
+};
+
 const toAchievementView = (achievement: PlayerAchievement & { code: AchievementCode }): AchievementView => {
     const { code, level, currentValue, levels } = achievement;
     const definition = ACHIEVEMENT_CATALOG[code];
@@ -157,6 +169,7 @@ const toAchievementView = (achievement: PlayerAchievement & { code: AchievementC
         level,
         levelCount: levels.length,
         rarityColor: getRarityColor(level),
+        nextGoal: getNextGoal(currentValue, nextLevel, definition.unit),
         unlockedAt: level === 0 ? null : formatUnlockedAt(reachedLevel?.unlockedAt ?? null),
         isMaxLevel: nextLevel === undefined,
         value: currentValue === null ? null : formatQuantity(currentValue, definition.unit),
@@ -167,7 +180,7 @@ const toAchievementView = (achievement: PlayerAchievement & { code: AchievementC
         percent: hasBar ? getPercent(currentValue, startThreshold, nextLevel.threshold) : null,
         levels: levels.map((item) => ({
             level: item.level,
-            threshold: formatQuantity(item.threshold, null),
+            threshold: formatQuantity(item.threshold, definition.unit),
             unlockedAt: formatUnlockedAt(item.unlockedAt),
         })),
     };

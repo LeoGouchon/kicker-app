@@ -1,6 +1,18 @@
-import { Button, Flex, Modal, Typography } from 'antd';
+import { faCheck, faLock } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Button, Flex, Modal, Progress, Typography } from 'antd';
 
-import type { AchievementView } from '../../AchievementSection.utils.tsx';
+import { type AchievementView, getRarityColor } from '../../AchievementSection.utils.tsx';
+import {
+    AchievementDetailBadge,
+    AchievementDetailLabel,
+    AchievementDetailLevel,
+    AchievementDetailLevels,
+    AchievementDetailMarker,
+    AchievementDetailPanel,
+    AchievementDetailSubtitle,
+    AchievementDetailValue,
+} from './AchievementDetail.style.tsx';
 
 const { Text } = Typography;
 
@@ -15,22 +27,78 @@ export const AchievementDetail = ({ achievement, onClose }: AchievementDetailPro
         open={achievement !== null}
         onCancel={onClose}
         closable={false}
-        title={achievement?.definition.name}
+        title={
+            achievement && (
+                <Flex gap="middle" align="center">
+                    <AchievementDetailBadge rarityColor={achievement.rarityColor}>
+                        <FontAwesomeIcon icon={achievement.definition.icon} />
+                    </AchievementDetailBadge>
+                    <Flex vertical>
+                        <span>{achievement.definition.name}</span>
+                        <AchievementDetailLabel type="secondary">{achievement.definition.label}</AchievementDetailLabel>
+                    </Flex>
+                </Flex>
+            )
+        }
         footer={<Button onClick={onClose}>Fermer</Button>}
     >
         {achievement && (
-            <Flex vertical gap="small">
-                <Text type="secondary">{achievement.definition.label}</Text>
+            <Flex vertical gap="middle">
                 <Text>{achievement.definition.description}</Text>
-                {achievement.value !== null && <Text>{`Valeur actuelle : ${achievement.value}`}</Text>}
-                {/* Typography styles the native list: antd List is deprecated and Listy is virtualised */}
-                <Typography>
-                    <ul>
-                        {achievement.levels.map(({ level, threshold, unlockedAt }) => (
-                            <li key={level}>{`Niveau ${level} · ${threshold} · ${unlockedAt ?? 'Non obtenu'}`}</li>
-                        ))}
-                    </ul>
-                </Typography>
+                <AchievementDetailPanel rarityColor={achievement.rarityColor}>
+                    <Flex justify="space-between" align="end" gap="small" wrap>
+                        {achievement.value !== null && (
+                            <Flex vertical>
+                                <Text type="secondary">Valeur actuelle</Text>
+                                <AchievementDetailValue strong>{achievement.value}</AchievementDetailValue>
+                            </Flex>
+                        )}
+                        <Text strong>
+                            {achievement.level > 0
+                                ? `Niveau ${achievement.level} / ${achievement.levelCount}`
+                                : 'Non obtenu'}
+                        </Text>
+                    </Flex>
+                    {achievement.isMaxLevel ? (
+                        <Text>Niveau maximal atteint</Text>
+                    ) : (
+                        <>
+                            {achievement.percent !== null && (
+                                <Progress
+                                    percent={achievement.percent}
+                                    showInfo={false}
+                                    // Neutral at level 0, like the card
+                                    strokeColor={achievement.rarityColor ?? 'var(--ant-color-text-tertiary)'}
+                                />
+                            )}
+                            {achievement.nextGoal && <Text type="secondary">{achievement.nextGoal}</Text>}
+                        </>
+                    )}
+                </AchievementDetailPanel>
+                <Flex vertical gap="small">
+                    <AchievementDetailSubtitle level={5}>Niveaux</AchievementDetailSubtitle>
+                    <AchievementDetailLevels>
+                        {achievement.levels.map(({ level, threshold, unlockedAt }) => {
+                            const isReached = unlockedAt !== null;
+
+                            return (
+                                <AchievementDetailLevel key={level}>
+                                    {/* Each reached level shows its own colour of the rarity scale */}
+                                    <AchievementDetailMarker rarityColor={isReached ? getRarityColor(level) : null}>
+                                        <FontAwesomeIcon icon={isReached ? faCheck : faLock} />
+                                    </AchievementDetailMarker>
+                                    <Flex vertical flex={1}>
+                                        <Text strong={isReached} type={isReached ? undefined : 'secondary'}>
+                                            {`Niveau ${level}`}
+                                        </Text>
+                                        <Text type="secondary">{threshold}</Text>
+                                    </Flex>
+                                    <Text type={isReached ? undefined : 'secondary'}>{unlockedAt ?? 'Non obtenu'}</Text>
+                                </AchievementDetailLevel>
+                            );
+                        })}
+                    </AchievementDetailLevels>
+                </Flex>
             </Flex>
         )}
     </Modal>

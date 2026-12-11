@@ -2,6 +2,8 @@ import styled from '@emotion/styled';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Card, Flex, Typography } from 'antd';
 
+import { AchievementSectionRarityBadge } from '../../AchievementSection.style.tsx';
+
 type RarityProps = { rarityColor: string | null };
 
 export const AchievementCardWrapper = styled(Card, {
@@ -48,24 +50,13 @@ export const AchievementCardIcon = styled(FontAwesomeIcon, {
 `;
 
 // Small badge of the same icon, in front of everything, in the top-right corner
-export const AchievementCardBadge = styled('span', {
-    shouldForwardProp: (prop) => prop !== 'rarityColor',
-})<RarityProps>`
+export const AchievementCardBadge = styled(AchievementSectionRarityBadge)`
     position: absolute;
     top: var(--ant-padding-xs);
     right: var(--ant-padding-xs);
-    display: flex;
-    align-items: center;
-    justify-content: center;
     width: var(--ant-control-height);
     height: var(--ant-control-height);
-    border-radius: var(--ant-border-radius-sm);
     font-size: var(--ant-font-size-lg);
-    color: ${({ rarityColor }) => rarityColor ?? 'var(--ant-color-text-quaternary)'};
-    background-color: ${({ rarityColor }) =>
-        rarityColor
-            ? `color-mix(in srgb, ${rarityColor} 15%, var(--ant-color-bg-container))`
-            : 'var(--ant-color-fill-tertiary)'};
 `;
 
 // Name and label read as one heading, kept clear of the badge
