@@ -1,6 +1,6 @@
 # Journal d'exécution : Succès sur la fiche joueur
 
-- **Statut** : à valider (cycle des statuts : `specs/README.md`)
+- **Statut** : terminé (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -153,13 +153,15 @@ Chaque commentaire `shortcut:` laissé dans le code :
 `Europe/Paris`, progression depuis le dernier seuil, détail dans une fenêtre), alimentée par une lecture publique sans
 renouvellement de session et masquée sur `401` / `404`. La fiche valide l'UUID avant tout appel, affiche une erreur
 avec « Réessayer », supporte un joueur sans match et lit la saison en cours (UTC). Les mutations de match et le
-recalcul de l'ELO invalident les succès et les données dérivées par des fabriques de clés.
+recalcul de l'ELO invalident les succès et les données dérivées par des fabriques de clés. Sur mobile, des lignes
+compactes remplacent les cartes et la fenêtre de détail est moins rembourrée.
 
 **À regarder en priorité à la vérification** :
 
-1. **En conditions réelles** (rien n'a encore tourné dans un navigateur) : rendu de la section en thème clair et
-   sombre (icônes or, argent et bronze sur leurs `Tag`, cartes atténuées du niveau 0, focus visible), grille et
-   fenêtre sous 768 px, squelette sans saut de mise en page, retour du focus sur la carte à la fermeture.
+1. **En conditions réelles** (vu en navigateur pendant les retours de test, sans parcours complet) : rendu de la
+   section en thème clair et sombre (couleurs de rareté, cartes et lignes atténuées du niveau 0, focus visible),
+   cartes au-dessus de 768 px et lignes compactes en dessous, fenêtre aux deux largeurs, squelette sans saut de mise
+   en page (70 px pour des lignes de 68 px sur mobile), retour du focus sur la carte à la fermeture.
 2. **Section masquée sur `401` en anonyme**, sans redirection vers l'identity server (`skipAuthRefresh`, `retry` du
    hook).
 3. **Invalidations** de `useMatch.ts` et `useStats.ts` : couverture des classements, stats joueur, duos et succès
