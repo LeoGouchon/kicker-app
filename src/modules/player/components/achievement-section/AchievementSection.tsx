@@ -78,7 +78,10 @@ export const AchievementSection = ({ achievements, isPending, error, onRetry }: 
                                     <Skeleton active title={false} paragraph={{ rows: 1 }} />
                                 </Card>
                             ) : (
-                                <Card key={code} loading size="small" />
+                                // Three lines: with the « Voir plus » button still to come, about as high as the loaded grid
+                                <Card key={code} size="small">
+                                    <Skeleton active title={false} paragraph={{ rows: 3 }} />
+                                </Card>
                             )
                     )}
                 </AchievementSectionGrid>
