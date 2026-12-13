@@ -78,6 +78,14 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   trois tests de vue (en cours, non obtenu, niveau maximal) échouent avant le changement puis passent ;
   `npx vitest run src/modules/player/components/achievement-section` (102 tests, ceux de la carte et de la section
   inchangés), lint (0 erreur, 32 avertissements), build, `npm test` ok (228 tests).
+- **Tâche 22** : faite. Commit `fix(achievement): match the desktop skeleton to the loaded grid`. Vérification dans le
+  navigateur Orca, avec la seule lecture des succès retardée (`XMLHttpRequest` patché sur l'accueil, puis navigation
+  sans rechargement vers la fiche de Lewis Hamilton). Hauteur de la section en chargement et chargée : 328,4 et
+  328,4 px à 1280 px (3 colonnes, bouton réservé), 284,4 et 284,4 px à 1600 px (4 colonnes) ; cartes de 116,2 px des
+  deux côtés. À 390 px, lignes compactes inchangées (70 px en chargement, 68,2 px chargées). Thèmes sombre et clair.
+  Le nouveau test échoue si l'on retire le `visibility: hidden` des lignes masquées ;
+  `npx vitest run src/modules/player/components/achievement-section` (103 tests), lint (0 erreur,
+  32 avertissements), build, `npm test` ok (229 tests).
 
 ## Décisions
 
@@ -159,6 +167,21 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 21** : `levelCount` est retiré de `AchievementView` : la carte et le détail, ses seuls lecteurs, lisent
   maintenant `levelText`, et un champ sans lecteur serait du code mort. Les tests des trois cas demandés complètent les
   tests de vue existants plutôt que d'en ajouter de nouveaux.
+- **Tâche 22** : la carte de squelette vit dans `achievement-card/AchievementCard.skeleton.tsx`, satellite prévu par
+  `project-structure.md` (précédent : `MatchCard.skeleton.tsx`), et son style dans `AchievementCard.style.tsx`, au lieu
+  de `AchievementSection.style.tsx` comme le prévoyait le plan. Elle reprend les lignes d'une carte en cours
+  (`AchievementCardHeading`, texte, barre, texte), masquées par `visibility: hidden` : elles restent dans la mise en
+  page et donnent à la carte sa hauteur exacte, sans aucune valeur en pixels, mais sortent de l'arbre
+  d'accessibilité. Le `Skeleton` antd est posé par-dessus, en position absolue et centré. Il a deux lignes, sans
+  titre : le titre est un `h3`, dont la marge par défaut poussait la seconde ligne hors de la carte. Placées à côté de
+  la carte, ces lignes seront vues si sa structure change.
+- **Tâche 22** : la place du bouton « Voir plus » (`Skeleton.Button`, même hauteur que `Button`) est réservée aussi
+  sur mobile, puisque la condition est la même. Le saut mobile passe de 36,8 à 7,2 px. Le reste vient des 1,8 px
+  d'écart par ligne compacte, qui restent inchangées comme le demande le plan.
+- **Tâche 22** : un test vérifie que les lignes masquées ne sont pas exposées (ni bouton ni barre de progression) ;
+  le plan ne le demandait pas, mais une régression sur ce point ne se verrait pas à l'écran. Une rangée qui contient
+  une carte au niveau maximal (trois lignes de texte) ou un nom sur deux lignes reste plus haute que le squelette, de
+  même que la phrase « Aucun succès obtenu pour l'instant » : rien ne permet de le savoir avant la réponse.
 
 ## Raccourcis
 

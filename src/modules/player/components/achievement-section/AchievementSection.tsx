@@ -22,6 +22,7 @@ import {
     sortByLevel,
     toAchievementViews,
 } from './AchievementSection.utils.tsx';
+import { AchievementCardSkeleton } from './components/achievement-card/AchievementCard.skeleton.tsx';
 import { AchievementCard } from './components/achievement-card/AchievementCard.tsx';
 import { AchievementDetail } from './components/achievement-detail/AchievementDetail.tsx';
 
@@ -68,23 +69,29 @@ export const AchievementSection = ({ achievements, isPending, error, onRetry }: 
         }
 
         if (isPending) {
+            const skeletonCount = getVisibleCount(ACHIEVEMENT_CODES.length, columnCount, isCompact);
+
             return (
-                <AchievementSectionGrid ref={setGrid} isCompact={isCompact}>
-                    {ACHIEVEMENT_CODES.slice(0, getVisibleCount(ACHIEVEMENT_CODES.length, columnCount, isCompact)).map(
-                        (code) =>
+                <>
+                    <AchievementSectionGrid ref={setGrid} isCompact={isCompact}>
+                        {ACHIEVEMENT_CODES.slice(0, skeletonCount).map((code) =>
                             isCompact ? (
                                 // About as low as a compact row: one line, spaced by the margins of its list
                                 <Card key={code} size="small">
                                     <Skeleton active title={false} paragraph={{ rows: 1 }} />
                                 </Card>
                             ) : (
-                                // Three lines: with the « Voir plus » button still to come, about as high as the loaded grid
-                                <Card key={code} size="small">
-                                    <Skeleton active title={false} paragraph={{ rows: 3 }} />
-                                </Card>
+                                <AchievementCardSkeleton key={code} />
                             )
+                        )}
+                    </AchievementSectionGrid>
+                    {/* Room for the « Voir plus » button of the loaded section, so that nothing moves below it */}
+                    {skeletonCount < ACHIEVEMENT_CODES.length && (
+                        <Flex justify="center">
+                            <Skeleton.Button active />
+                        </Flex>
                     )}
-                </AchievementSectionGrid>
+                </>
             );
         }
 

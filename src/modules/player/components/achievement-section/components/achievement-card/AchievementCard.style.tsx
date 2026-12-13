@@ -121,3 +121,22 @@ export const AchievementCardLine = styled(Typography.Text)`
 export const AchievementCardCompactBody = styled(Flex)`
     gap: var(--ant-margin-xxs);
 `;
+
+export const AchievementCardSkeletonBody = styled.div`
+    position: relative;
+`;
+
+// Out of sight and of the accessibility tree, but still in the layout: they set the height of the skeleton card
+export const AchievementCardSkeletonLines = styled(Flex)`
+    visibility: hidden;
+`;
+
+// Drawn over the hidden lines, centred, without adding to their height; what would overflow them is cut
+export const AchievementCardSkeletonOverlay = styled.div`
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+`;

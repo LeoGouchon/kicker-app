@@ -108,6 +108,15 @@ describe('AchievementSection', () => {
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 
+    it('hides the lines that size the desktop skeleton cards from assistive technologies', () => {
+        mockDesktop();
+        vi.mocked(useGridColumnCount).mockReturnValue(3);
+        renderSection({ isPending: true });
+
+        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    });
+
     it('shows an error with a retry button on a server error', async () => {
         const onRetry = vi.fn();
         const { user } = renderSection({ error: buildHttpError(500) }, onRetry);
