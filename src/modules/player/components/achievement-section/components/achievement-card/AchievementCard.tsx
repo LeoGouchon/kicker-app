@@ -30,28 +30,20 @@ export const AchievementCard = ({ achievement, isCompact, onOpen }: AchievementC
         code,
         definition,
         level,
-        levelCount,
+        levelText,
         unlockedAt,
         isMaxLevel,
         value,
         progress,
         percent,
         rarityColor,
+        barColor,
         hasRecentUnlock,
     } = achievement;
     const isObtained = level > 0;
-    const levelText = isObtained ? `Niveau ${level} / ${levelCount}` : 'Non obtenu';
     // At the maximum level there is no next level to reach: the current value stands alone
     const compactScore = isMaxLevel ? value : progress;
-    const bar = percent !== null && (
-        <Progress
-            percent={percent}
-            showInfo={false}
-            size="small"
-            // Neutral at level 0, like the card
-            strokeColor={rarityColor ?? 'var(--ant-color-text-tertiary)'}
-        />
-    );
+    const bar = percent !== null && <Progress percent={percent} showInfo={false} size="small" strokeColor={barColor} />;
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;

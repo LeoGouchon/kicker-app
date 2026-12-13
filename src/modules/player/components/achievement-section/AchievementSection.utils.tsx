@@ -88,9 +88,12 @@ export type AchievementView = {
     code: AchievementCode;
     definition: AchievementDefinition;
     level: number;
-    levelCount: number;
+    // « Niveau 2 / 7 », or « Non obtenu » at level 0
+    levelText: string;
     // Colour of the level reached on the rarity scale, null at level 0
     rarityColor: string | null;
+    // Colour of the progress bar: the rarity colour, neutral at level 0 like the card
+    barColor: string;
     // What is left to reach the next level, null at the maximum level or without a value
     nextGoal: string | null;
     // A level was unlocked in the last 7 rolling days
@@ -196,13 +199,15 @@ const toAchievementView = (achievement: PlayerAchievement & { code: AchievementC
     const reachedLevel = levels.find((candidate) => candidate.level === level);
     // At level 0, a bar starting from 0 would look almost full for the ELO peak
     const hasBar = currentValue !== null && nextLevel !== undefined && !(code === 'ELO_PEAK' && level === 0);
+    const rarityColor = getRarityColor(level);
 
     return {
         code,
         definition,
         level,
-        levelCount: levels.length,
-        rarityColor: getRarityColor(level),
+        levelText: level > 0 ? `Niveau ${level} / ${levels.length}` : 'Non obtenu',
+        rarityColor,
+        barColor: rarityColor ?? 'var(--ant-color-text-tertiary)',
         nextGoal: getNextGoal(currentValue, nextLevel, definition.unit),
         hasRecentUnlock: hasRecentUnlock(levels, now),
         unlockedAt: level === 0 ? null : formatUnlockedAt(reachedLevel?.unlockedAt ?? null),

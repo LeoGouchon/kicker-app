@@ -87,8 +87,9 @@ describe('toAchievementViews', () => {
             code: 'WINS',
             definition: ACHIEVEMENT_CATALOG.WINS,
             level: 2,
-            levelCount: 3,
+            levelText: 'Niveau 2 / 3',
             rarityColor: 'var(--ant-green)',
+            barColor: 'var(--ant-green)',
             nextGoal: 'Encore 3 victoires pour le niveau 3',
             hasRecentUnlock: false,
             unlockedAt: '18/06/2025',
@@ -133,7 +134,9 @@ describe('toAchievementViews', () => {
         });
 
         expect(view.unlockedAt).toBeNull();
+        expect(view.levelText).toBe('Non obtenu');
         expect(view.rarityColor).toBeNull();
+        expect(view.barColor).toBe('var(--ant-color-text-tertiary)');
         expect(view.progress).toBe('3 / 8 matchs');
         expect(view.nextGoal).toBe('Encore 5 matchs pour le niveau 1');
         expect(view.percent).toBe(38);
@@ -151,6 +154,8 @@ describe('toAchievementViews', () => {
         });
 
         expect(view.isMaxLevel).toBe(true);
+        expect(view.levelText).toBe('Niveau 2 / 2');
+        expect(view.barColor).toBe('var(--ant-green)');
         expect(view.progress).toBeNull();
         expect(view.percent).toBeNull();
         expect(view.value).toBe('5\u202f120 matchs');

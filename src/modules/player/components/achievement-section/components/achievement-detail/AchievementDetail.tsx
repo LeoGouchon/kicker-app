@@ -56,11 +56,7 @@ export const AchievementDetail = ({ achievement, isCompact, onClose }: Achieveme
                                 <AchievementDetailValue strong>{achievement.value}</AchievementDetailValue>
                             </Flex>
                         )}
-                        <Text strong>
-                            {achievement.level > 0
-                                ? `Niveau ${achievement.level} / ${achievement.levelCount}`
-                                : 'Non obtenu'}
-                        </Text>
+                        <Text strong>{achievement.levelText}</Text>
                     </Flex>
                     {achievement.isMaxLevel ? (
                         <Text>Niveau maximal atteint</Text>
@@ -70,8 +66,7 @@ export const AchievementDetail = ({ achievement, isCompact, onClose }: Achieveme
                                 <Progress
                                     percent={achievement.percent}
                                     showInfo={false}
-                                    // Neutral at level 0, like the card
-                                    strokeColor={achievement.rarityColor ?? 'var(--ant-color-text-tertiary)'}
+                                    strokeColor={achievement.barColor}
                                 />
                             )}
                             {achievement.nextGoal && <Text type="secondary">{achievement.nextGoal}</Text>}

@@ -74,6 +74,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   nouveau test échoue (`expected true to be false`) quand le `preventDefault` de `AchievementCard.tsx` est commenté,
   puis repasse une fois le fichier restauré ; `npx vitest run src/modules/player/components/achievement-section`
   (102 tests), lint (0 erreur, 32 avertissements comme avant), build, `npm test` ok (228 tests).
+- **Tâche 21** : faite. Commit `refactor(achievement): compute the level text and bar colour once`. Vérification : les
+  trois tests de vue (en cours, non obtenu, niveau maximal) échouent avant le changement puis passent ;
+  `npx vitest run src/modules/player/components/achievement-section` (102 tests, ceux de la carte et de la section
+  inchangés), lint (0 erreur, 32 avertissements), build, `npm test` ok (228 tests).
 
 ## Décisions
 
@@ -148,6 +152,13 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   détail sur mobile : marge intérieure ramenée de 20 × 24 px à `--ant-padding` (16 px). Le jeton `contentPadding` de
   `Modal` est interne à antd (absent de ses types) et la prop `styles` revient à du style inline : un composant stylé
   vise `.ant-modal-container`, dernier recours de la convention, commenté.
+- **Tâche 19** : le badge s'appelle `RarityBadge`, dans `src/components/rarity-badge/RarityBadge.style.tsx`, nom
+  proposé par le plan. Il ne dit pas seulement un comportement comme `FlexFullWidth`, mais c'est sa prop
+  `rarityColor` qui le définit, et un nom plus générique (« carré teinté ») cacherait son usage. Ajouté aux
+  « Fichiers clés » de `docs/conventions/styling.md`.
+- **Tâche 21** : `levelCount` est retiré de `AchievementView` : la carte et le détail, ses seuls lecteurs, lisent
+  maintenant `levelText`, et un champ sans lecteur serait du code mort. Les tests des trois cas demandés complètent les
+  tests de vue existants plutôt que d'en ajouter de nouveaux.
 
 ## Raccourcis
 
