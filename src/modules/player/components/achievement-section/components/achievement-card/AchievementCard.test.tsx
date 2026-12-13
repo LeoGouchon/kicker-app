@@ -13,9 +13,9 @@ const buildAchievement = (overrides: Partial<PlayerAchievement> = {}): PlayerAch
     level: 2,
     currentValue: 37,
     levels: [
-        { level: 1, threshold: 5, unlockedAt: '2025-03-04T12:31:00Z' },
-        { level: 2, threshold: 20, unlockedAt: '2025-06-18T17:02:00.495Z' },
-        { level: 3, threshold: 40, unlockedAt: null },
+        { level: 1, threshold: 5, unlockedAt: '2025-03-04T12:31:00Z', unlockedRatio: 17 / 28 },
+        { level: 2, threshold: 20, unlockedAt: '2025-06-18T17:02:00.495Z', unlockedRatio: 12 / 28 },
+        { level: 3, threshold: 40, unlockedAt: null, unlockedRatio: 0 },
     ],
     ...overrides,
 });
@@ -60,8 +60,8 @@ describe('AchievementCard', () => {
             level: 0,
             currentValue: 3,
             levels: [
-                { level: 1, threshold: 8, unlockedAt: null },
-                { level: 2, threshold: 40, unlockedAt: null },
+                { level: 1, threshold: 8, unlockedAt: null, unlockedRatio: 0.5 },
+                { level: 2, threshold: 40, unlockedAt: null, unlockedRatio: 0.5 },
             ],
         });
 
@@ -76,8 +76,8 @@ describe('AchievementCard', () => {
             level: 2,
             currentValue: 5120,
             levels: [
-                { level: 1, threshold: 8, unlockedAt: '2025-03-04T12:31:00Z' },
-                { level: 2, threshold: 40, unlockedAt: '2025-06-18T17:02:00Z' },
+                { level: 1, threshold: 8, unlockedAt: '2025-03-04T12:31:00Z', unlockedRatio: 0.5 },
+                { level: 2, threshold: 40, unlockedAt: '2025-06-18T17:02:00Z', unlockedRatio: 0.5 },
             ],
         });
 
@@ -91,7 +91,7 @@ describe('AchievementCard', () => {
             code: 'ELO_PEAK',
             level: 0,
             currentValue: null,
-            levels: [{ level: 1, threshold: 1540, unlockedAt: null }],
+            levels: [{ level: 1, threshold: 1540, unlockedAt: null, unlockedRatio: 0.5 }],
         });
 
         expect(screen.getByText('Non obtenu')).toBeInTheDocument();
@@ -104,7 +104,7 @@ describe('AchievementCard', () => {
             code: 'ELO_PEAK',
             level: 0,
             currentValue: 1464,
-            levels: [{ level: 1, threshold: 1540, unlockedAt: null }],
+            levels: [{ level: 1, threshold: 1540, unlockedAt: null, unlockedRatio: 0.5 }],
         });
 
         expect(screen.getByText('1\u202f464 / 1\u202f540', keepSpaces)).toBeInTheDocument();

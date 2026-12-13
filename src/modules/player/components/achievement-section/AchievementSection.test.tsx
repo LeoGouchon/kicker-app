@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { getDefaultNormalizer, screen, waitFor, within } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,9 +28,9 @@ const buildAchievement = (overrides: Partial<PlayerAchievement> = {}): PlayerAch
     level: 2,
     currentValue: 37,
     levels: [
-        { level: 1, threshold: 5, unlockedAt: '2025-03-04T12:31:00Z' },
-        { level: 2, threshold: 20, unlockedAt: '2025-06-18T17:02:00.495Z' },
-        { level: 3, threshold: 40, unlockedAt: null },
+        { level: 1, threshold: 5, unlockedAt: '2025-03-04T12:31:00Z', unlockedRatio: 17 / 28 },
+        { level: 2, threshold: 20, unlockedAt: '2025-06-18T17:02:00.495Z', unlockedRatio: 12 / 28 },
+        { level: 3, threshold: 40, unlockedAt: null, unlockedRatio: 0 },
     ],
     ...overrides,
 });
@@ -39,7 +39,7 @@ const buildNotObtained = (code: string): PlayerAchievement => ({
     code,
     level: 0,
     currentValue: 0,
-    levels: [{ level: 1, threshold: 8, unlockedAt: null }],
+    levels: [{ level: 1, threshold: 8, unlockedAt: null, unlockedRatio: 0.5 }],
 });
 
 type SectionState = {
@@ -54,6 +54,9 @@ const renderSection = ({ achievements, isPending = false, error = null }: Sectio
     );
 
 const NONE_OBTAINED = "Aucun succès obtenu pour l'instant";
+
+// The default normalizer turns the U+202F before the percent sign into a plain space
+const keepSpaces = { normalizer: getDefaultNormalizer({ collapseWhitespace: false }) };
 
 // The level of each code gives its rank once sorted: SEASON_TOP_THREE first, MATCHES_PLAYED last
 const SEVEN_ACHIEVEMENTS: PlayerAchievement[] = [
@@ -72,6 +75,7 @@ const SEVEN_ACHIEVEMENTS: PlayerAchievement[] = [
         level: rank + 1,
         threshold: rank + 1,
         unlockedAt: rank < index ? '2025-03-04T12:31:00Z' : null,
+        unlockedRatio: rank < index ? 0.5 : 0,
     })),
 }));
 
@@ -168,9 +172,9 @@ describe('AchievementSection', () => {
         const levels = within(dialog).getAllByRole('listitem');
         expect(levels).toHaveLength(3);
         expect(within(levels[0]).getByText('Niveau 1')).toBeInTheDocument();
-        expect(within(levels[0]).getByText('5 victoires')).toBeInTheDocument();
+        expect(within(levels[0]).getByText('5 victoires · 61\u202f% des joueurs', keepSpaces)).toBeInTheDocument();
         expect(within(levels[0]).getByText('04/03/2025')).toBeInTheDocument();
-        expect(within(levels[2]).getByText('40 victoires')).toBeInTheDocument();
+        expect(within(levels[2]).getByText('40 victoires · Aucun joueur')).toBeInTheDocument();
         expect(within(levels[2]).getByText('Non obtenu')).toBeInTheDocument();
     });
 

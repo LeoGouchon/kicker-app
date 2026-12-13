@@ -6,6 +6,7 @@ import {
     type AchievementUnit,
     formatAchievementDate,
     formatQuantity,
+    formatUnlockedShare,
     getRarityColor,
     getShowMoreLabel,
     getVisibleCount,
@@ -17,9 +18,9 @@ import {
 
 // Thresholds differ from the real catalogue on purpose: none of them may be hard-coded
 const winsLevels: AchievementLevel[] = [
-    { level: 1, threshold: 5, unlockedAt: '2025-03-04T12:31:00Z' },
-    { level: 2, threshold: 20, unlockedAt: '2025-06-18T17:02:00.495Z' },
-    { level: 3, threshold: 40, unlockedAt: null },
+    { level: 1, threshold: 5, unlockedAt: '2025-03-04T12:31:00Z', unlockedRatio: 17 / 28 },
+    { level: 2, threshold: 20, unlockedAt: '2025-06-18T17:02:00.495Z', unlockedRatio: 12 / 28 },
+    { level: 3, threshold: 40, unlockedAt: null, unlockedRatio: 0 },
 ];
 
 const buildAchievement = (overrides: Partial<PlayerAchievement> = {}): PlayerAchievement => ({
@@ -96,9 +97,19 @@ describe('toAchievementViews', () => {
             progress: '37 / 40 victoires',
             percent: 85,
             levels: [
-                { level: 1, threshold: '5 victoires', unlockedAt: '04/03/2025' },
-                { level: 2, threshold: '20 victoires', unlockedAt: '18/06/2025' },
-                { level: 3, threshold: '40 victoires', unlockedAt: null },
+                {
+                    level: 1,
+                    threshold: '5 victoires',
+                    unlockedAt: '04/03/2025',
+                    unlockedShare: '61\u202f% des joueurs',
+                },
+                {
+                    level: 2,
+                    threshold: '20 victoires',
+                    unlockedAt: '18/06/2025',
+                    unlockedShare: '43\u202f% des joueurs',
+                },
+                { level: 3, threshold: '40 victoires', unlockedAt: null, unlockedShare: 'Aucun joueur' },
             ],
         });
     });
@@ -116,8 +127,8 @@ describe('toAchievementViews', () => {
             level: 0,
             currentValue: 3,
             levels: [
-                { level: 1, threshold: 8, unlockedAt: null },
-                { level: 2, threshold: 40, unlockedAt: null },
+                { level: 1, threshold: 8, unlockedAt: null, unlockedRatio: 0.5 },
+                { level: 2, threshold: 40, unlockedAt: null, unlockedRatio: 0.5 },
             ],
         });
 
@@ -134,8 +145,8 @@ describe('toAchievementViews', () => {
             level: 2,
             currentValue: 5120,
             levels: [
-                { level: 1, threshold: 8, unlockedAt: '2025-03-04T12:31:00Z' },
-                { level: 2, threshold: 40, unlockedAt: '2025-06-18T17:02:00Z' },
+                { level: 1, threshold: 8, unlockedAt: '2025-03-04T12:31:00Z', unlockedRatio: 0.5 },
+                { level: 2, threshold: 40, unlockedAt: '2025-06-18T17:02:00Z', unlockedRatio: 0.5 },
             ],
         });
 
@@ -161,8 +172,8 @@ describe('toAchievementViews', () => {
                 level: 1,
                 currentValue: 1552,
                 levels: [
-                    { level: 1, threshold: 1540, unlockedAt: '2025-03-04T12:31:00Z' },
-                    { level: 2, threshold: 1590, unlockedAt: null },
+                    { level: 1, threshold: 1540, unlockedAt: '2025-03-04T12:31:00Z', unlockedRatio: 0.5 },
+                    { level: 2, threshold: 1590, unlockedAt: null, unlockedRatio: 0.5 },
                 ],
             });
 
@@ -176,7 +187,7 @@ describe('toAchievementViews', () => {
                 code: 'ELO_PEAK',
                 level: 0,
                 currentValue: 1464,
-                levels: [{ level: 1, threshold: 1540, unlockedAt: null }],
+                levels: [{ level: 1, threshold: 1540, unlockedAt: null, unlockedRatio: 0.5 }],
             });
 
             expect(view.progress).toBe('1\u202f464 / 1\u202f540');
@@ -188,7 +199,7 @@ describe('toAchievementViews', () => {
                 code: 'ELO_PEAK',
                 level: 0,
                 currentValue: null,
-                levels: [{ level: 1, threshold: 1540, unlockedAt: null }],
+                levels: [{ level: 1, threshold: 1540, unlockedAt: null, unlockedRatio: 0.5 }],
             });
 
             expect(view.value).toBeNull();
@@ -204,15 +215,15 @@ describe('toAchievementViews', () => {
             level: 1,
             currentValue: 1,
             levels: [
-                { level: 1, threshold: 1, unlockedAt: '2026-04-01T00:00:00Z' },
-                { level: 2, threshold: 2, unlockedAt: null },
+                { level: 1, threshold: 1, unlockedAt: '2026-04-01T00:00:00Z', unlockedRatio: 0.5 },
+                { level: 2, threshold: 2, unlockedAt: null, unlockedRatio: 0.5 },
             ],
         });
         const notObtained = toView({
             code: 'SEASON_CHAMPION',
             level: 0,
             currentValue: 0,
-            levels: [{ level: 1, threshold: 1, unlockedAt: null }],
+            levels: [{ level: 1, threshold: 1, unlockedAt: null, unlockedRatio: 0.5 }],
         });
 
         expect(obtained.value).toBe('1 saison');
@@ -226,9 +237,9 @@ describe('toAchievementViews', () => {
             level: 2,
             currentValue: 1601,
             levels: [
-                { level: 1, threshold: 1540, unlockedAt: '2026-05-10T19:45:00Z' },
-                { level: 2, threshold: 1590, unlockedAt: '2026-05-10T19:45:00Z' },
-                { level: 3, threshold: 1640, unlockedAt: null },
+                { level: 1, threshold: 1540, unlockedAt: '2026-05-10T19:45:00Z', unlockedRatio: 0.5 },
+                { level: 2, threshold: 1590, unlockedAt: '2026-05-10T19:45:00Z', unlockedRatio: 0.5 },
+                { level: 3, threshold: 1640, unlockedAt: null, unlockedRatio: 0.5 },
             ],
         });
 
@@ -237,8 +248,8 @@ describe('toAchievementViews', () => {
 
     it('shows the podium achievements of a tied champion as the API gives them', () => {
         const podiumLevels: AchievementLevel[] = [
-            { level: 1, threshold: 1, unlockedAt: '2026-04-01T00:00:00Z' },
-            { level: 2, threshold: 3, unlockedAt: null },
+            { level: 1, threshold: 1, unlockedAt: '2026-04-01T00:00:00Z', unlockedRatio: 0.5 },
+            { level: 2, threshold: 3, unlockedAt: null, unlockedRatio: 0.5 },
         ];
         const views = toAchievementViews(
             ['SEASON_CHAMPION', 'SEASON_TOP_TWO', 'SEASON_TOP_THREE'].map((code) =>
@@ -253,8 +264,8 @@ describe('toAchievementViews', () => {
         const view = toView({
             level: 1,
             levels: [
-                { level: 1, threshold: 5, unlockedAt: 'not a date' },
-                { level: 2, threshold: 40, unlockedAt: null },
+                { level: 1, threshold: 5, unlockedAt: 'not a date', unlockedRatio: 0.5 },
+                { level: 2, threshold: 40, unlockedAt: null, unlockedRatio: 0.5 },
             ],
         });
 
@@ -263,9 +274,25 @@ describe('toAchievementViews', () => {
     });
 });
 
+describe('formatUnlockedShare', () => {
+    it.each<[number, string]>([
+        [0, 'Aucun joueur'],
+        [0.004, '< 1\u202f% des joueurs'],
+        [0.005, '1\u202f% des joueurs'],
+        [17 / 28, '61\u202f% des joueurs'],
+        [0.994, '99\u202f% des joueurs'],
+        [0.996, '> 99\u202f% des joueurs'],
+        [1, '100\u202f% des joueurs'],
+    ])('formats a share of %s', (ratio, expected) => {
+        expect(formatUnlockedShare(ratio)).toBe(expected);
+    });
+});
+
 describe('hasRecentUnlock', () => {
     const now = new Date('2025-06-20T12:00:00Z');
-    const unlockedAt = (instant: string | null) => [{ level: 1, threshold: 5, unlockedAt: instant }];
+    const unlockedAt = (instant: string | null) => [
+        { level: 1, threshold: 5, unlockedAt: instant, unlockedRatio: 0.5 },
+    ];
 
     it.each<[string, string | null, boolean]>([
         ['two days ago', '2025-06-18T12:00:00Z', true],
@@ -281,9 +308,9 @@ describe('hasRecentUnlock', () => {
 
     it('finds a recent level among older ones', () => {
         const levels = [
-            { level: 1, threshold: 5, unlockedAt: '2025-03-04T12:31:00Z' },
-            { level: 2, threshold: 20, unlockedAt: '2025-06-19T09:00:00Z' },
-            { level: 3, threshold: 40, unlockedAt: null },
+            { level: 1, threshold: 5, unlockedAt: '2025-03-04T12:31:00Z', unlockedRatio: 17 / 28 },
+            { level: 2, threshold: 20, unlockedAt: '2025-06-19T09:00:00Z', unlockedRatio: 0.5 },
+            { level: 3, threshold: 40, unlockedAt: null, unlockedRatio: 0 },
         ];
 
         expect(hasRecentUnlock(levels, now)).toBe(true);

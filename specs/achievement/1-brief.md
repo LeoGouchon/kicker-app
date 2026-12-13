@@ -51,7 +51,10 @@ est enregistré ou corrigé.
       couleur de rareté et ce qu'il reste pour le niveau suivant (« Encore 3 victoires pour le niveau 3 »), ou
       « Niveau maximal atteint » ;
     - tous les niveaux : marqueur coché dans la couleur de rareté de ce niveau s'il est atteint, cadenas atténué
-      sinon, seuil avec son unité (« 40 victoires »), date ou « Non obtenu ».
+      sinon, seuil avec son unité (« 40 victoires »), date ou « Non obtenu », et la part des joueurs qui l'ont obtenu
+      (« 5 victoires · 61 % des joueurs », « Aucun joueur » à 0 ; arrondi à l'unité, sans jamais afficher 0 % ni
+      100 % pour un niveau qu'une partie seulement des joueurs a : « < 1 % », « > 99 % »). La part vient du backend
+      (`unlockedRatio`, révision hubscore du 2026-12-13 : joueurs ayant au moins un match, toutes teams).
 - **Catalogue affiché** (Q4, Q22, Q30, Q31). Icônes de FontAwesome, la bibliothèque du projet, jamais d'emoji. Les
   noms ludiques sont des textes d'interface, hors du glossaire.
 

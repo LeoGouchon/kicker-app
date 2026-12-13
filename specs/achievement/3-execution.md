@@ -56,6 +56,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   `npm test` ok.
 - **Tâche 16** : faite. Commit `feat(achievement): flag levels unlocked in the last 7 days`. Vérification :
   `npx vitest run src/modules/player/components/achievement-section` (86 tests), lint (0 erreur), build, `npm test` ok.
+- **Tâche 17** : faite. Commit `feat(achievement): show the share of players for each level`. Vérification :
+  `npx vitest run src/modules/player/components/achievement-section` (93 tests), lint (0 erreur), build, `npm test` ok ;
+  appel réel à l'API reconstruite par l'agent hubscore : `unlockedRatio` présent sur les 48 niveaux de Lewis Hamilton,
+  toujours un nombre (de 0 à 0,82), WINS niveau 1 à 0,607 (17 joueurs sur 28).
 
 ## Décisions
 
@@ -112,6 +116,11 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 16** : « 7 jours glissants » est lu comme 7 × 24 h avant l'instant présent, pas 7 jours calendaires. La
   pastille est le `Badge` d'antd (rouge du thème, convention de nouveauté), placée à gauche pour ne pas gêner le
   badge d'icône à droite. Elle déborde de la carte : le rognage du filigrane est déplacé dans une couche dédiée.
+- **Tâche 17** : le besoin passe par le backend. Un agent Orca a mené la révision dans le worktree hubscore
+  `feat-achievement` avec `/gouchon:feature`, chaque phase validée par l'utilisateur via ce coordinateur (dénominateur :
+  joueurs avec au moins un match ; ratio de 0 à 1 ; toutes teams ; 0 si personne ; calcul à la lecture). Le
+  pourcentage est écrit à la main avec U+202F : `Intl` met U+00A0 ou U+202F selon la version d'ICU. « Part des
+  joueurs » rejoint le glossaire, distincte de la couleur de rareté.
 
 ## Raccourcis
 

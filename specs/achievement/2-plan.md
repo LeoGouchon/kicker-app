@@ -2,7 +2,7 @@
 
 - **Statut** : validé (cycle des statuts : `specs/README.md`)
 - **Brief** : [1-brief.md](1-brief.md)
-- **Exécution** : dans la conversation (16 tâches)
+- **Exécution** : dans la conversation (17 tâches)
 
 **Objectif** : afficher sur la fiche joueur une section « Succès » en lecture seule (catalogue complet, niveau, date,
 progression, détail), et fiabiliser la fiche là où la feature la touche.
@@ -711,3 +711,28 @@ Ajoutée au retour de test du 2026-12-13.
 - [ ] **Étape 3** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
       preuves.
 - [ ] **Étape 4** : commit `feat(achievement): flag levels unlocked in the last 7 days`.
+
+### Tâche 17 : Part des joueurs par niveau
+
+Ajoutée au retour de test du 2026-12-13. Dépend de la révision hubscore qui ajoute `levels[].unlockedRatio` (brief et
+plan validés par l'utilisateur, menés par un agent dans le worktree hubscore `feat-achievement`).
+
+**Fichiers** :
+
+- Modifier : `src/types/PlayerAchievement.type.ts`, `achievement-section/AchievementSection.utils.tsx`,
+  `achievement-detail/AchievementDetail.tsx`, `specs/achievement/backend-contract.md`, `docs/glossary.md` (terme
+  « Part des joueurs », comme le glossaire hubscore)
+- Tester : `AchievementSection.utils.test.tsx`, `AchievementSection.test.tsx` (données de test des trois fichiers de test
+  complétées)
+
+**Interfaces** :
+
+- Consomme : `levels[].unlockedRatio: number` (0 à 1, jamais `null`).
+- Fournit : `formatUnlockedShare(ratio): string`, `unlockedShare` dans `AchievementLevelView`.
+
+- [ ] **Étape 1** : `formatUnlockedShare` : « Aucun joueur » à 0, arrondi à l'unité, « < 1 % » et « > 99 % » pour ne pas
+      afficher 0 % ni 100 % à tort. Espace fine insécable (U+202F) écrite à la main : `Intl` met U+00A0 ou U+202F
+      selon la version d'ICU.
+- [ ] **Étape 2** : fenêtre de détail : « 5 victoires · 61 % des joueurs » sous chaque niveau.
+- [ ] **Étape 3** : vérifier : tests de la section → vert, les trois preuves, puis l'appel réel à l'API reconstruite.
+- [ ] **Étape 4** : commit `feat(achievement): show the share of players for each level`.

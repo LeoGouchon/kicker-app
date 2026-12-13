@@ -18,6 +18,8 @@ avec `/gouchon:feature`.
   **prête pour la PR**. 181 tests verts, Docker compris, et vérification en conditions réelles. **21 commits locaux
   pas encore poussés, pas de PR, rien en production.**
 - Restent : vérification des droits `USER`, CI de la PR, deux contrôles de production.
+- **Révision du 2026-12-13** : chaque niveau gagne `unlockedRatio`, la part des joueurs qui l'ont obtenu (brief
+  hubscore, décisions Q1 à Q6 de cette révision). Champ ajouté, sans rupture.
 - Conséquence : en local, le front doit tourner contre l'API lancée **depuis le worktree hubscore
   `feat-achievement`** ; le front ne part pas en production avant le backend (l'endpoint n'existe pas encore en prod).
 
@@ -76,27 +78,33 @@ pour un joueur sans match.
         "level": 2,
         "currentValue": 37,
         "levels": [
-            { "level": 1, "threshold": 10, "unlockedAt": "2025-03-04T12:31:00Z" },
-            { "level": 2, "threshold": 25, "unlockedAt": "2025-06-18T17:02:00.495Z" },
-            { "level": 3, "threshold": 50, "unlockedAt": null }
+            { "level": 1, "threshold": 10, "unlockedAt": "2025-03-04T12:31:00Z", "unlockedRatio": 0.6071428571428571 },
+            {
+                "level": 2,
+                "threshold": 25,
+                "unlockedAt": "2025-06-18T17:02:00.495Z",
+                "unlockedRatio": 0.42857142857142855
+            },
+            { "level": 3, "threshold": 50, "unlockedAt": null, "unlockedRatio": 0.35714285714285715 }
         ]
     }
 ]
 ```
 
-| Champ                 | Type             | Sens                                                                                            |
-| --------------------- | ---------------- | ----------------------------------------------------------------------------------------------- |
-| `code`                | `string`         | constante stable ; **d'autres codes arriveront** : un code inconnu est ignoré par le front      |
-| `level`               | `number`         | plus haut niveau de succès obtenu, `0` si aucun                                                 |
-| `currentValue`        | `number \| null` | valeur actuelle (37 victoires, 4 titres…) ; `null` seulement pour `ELO_PEAK` avant le 10e match |
-| `levels`              | tableau          | tous les niveaux du succès, dans l'ordre (`level` de 1 à n)                                     |
-| `levels[].threshold`  | `number`         | seuil du niveau ; valeur ≥ seuil = niveau obtenu                                                |
-| `levels[].unlockedAt` | `string \| null` | instant ISO 8601 en UTC (avec ou sans millisecondes), `null` si non obtenu                      |
+| Champ                    | Type             | Sens                                                                                                                                                         |
+| ------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `code`                   | `string`         | constante stable ; **d'autres codes arriveront** : un code inconnu est ignoré par le front                                                                   |
+| `level`                  | `number`         | plus haut niveau de succès obtenu, `0` si aucun                                                                                                              |
+| `currentValue`           | `number \| null` | valeur actuelle (37 victoires, 4 titres…) ; `null` seulement pour `ELO_PEAK` avant le 10e match                                                              |
+| `levels`                 | tableau          | tous les niveaux du succès, dans l'ordre (`level` de 1 à n)                                                                                                  |
+| `levels[].threshold`     | `number`         | seuil du niveau ; valeur ≥ seuil = niveau obtenu                                                                                                             |
+| `levels[].unlockedAt`    | `string \| null` | instant ISO 8601 en UTC (avec ou sans millisecondes), `null` si non obtenu                                                                                   |
+| `levels[].unlockedRatio` | `number`         | part des joueurs ayant au moins un match qui ont obtenu ce niveau, de 0 à 1, non arrondie, jamais `null` ; tout l'historique, toutes teams ; `0` si personne |
 
 Types proposés (conventions kicker-app : `type`, pas d'`enum`) :
 
 ```ts
-export type AchievementLevel = { level: number; threshold: number; unlockedAt: string | null };
+export type AchievementLevel = { level: number; threshold: number; unlockedAt: string | null; unlockedRatio: number };
 
 export type PlayerAchievement = {
     code: string;

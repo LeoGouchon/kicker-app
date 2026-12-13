@@ -15,6 +15,8 @@ export type AchievementLevel = {
     level: number;
     threshold: number;
     unlockedAt: string | null;
+    // Share of the players with at least one match who unlocked this level, from 0 to 1, not rounded
+    unlockedRatio: number;
 };
 
 export type PlayerAchievement = {

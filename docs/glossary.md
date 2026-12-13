@@ -148,3 +148,8 @@ Un niveau de succès correspond à un seuil fixe d'un succès (par exemple 10, p
 d'un joueur est le plus haut niveau dont il a atteint le seuil, 0 s'il n'en a atteint aucun.
 _À éviter_ : niveau (seul), réservé à un futur niveau de compte, sauf dans l'interface à l'intérieur de l'affichage
 d'un succès, où le contexte suffit (« Victoires, niveau 2 ») ; palier ; rang (c'est le classement).
+
+**Part des joueurs** (`unlockedRatio`, affichée « 61 % des joueurs ») :
+La part des joueurs ayant joué au moins un match qui ont obtenu un niveau de succès donné, entre 0 et 1, calculée par le
+backend. Un joueur sans match ne compte pas ; un joueur inactif compte.
+_À éviter_ : rareté (réservée à la couleur de rareté des cartes, qui dépend du numéro du niveau), taux de déblocage.

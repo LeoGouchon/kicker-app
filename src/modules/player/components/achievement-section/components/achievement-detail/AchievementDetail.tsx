@@ -78,7 +78,7 @@ export const AchievementDetail = ({ achievement, onClose }: AchievementDetailPro
                 <Flex vertical gap="small">
                     <AchievementDetailSubtitle level={5}>Niveaux</AchievementDetailSubtitle>
                     <AchievementDetailLevels>
-                        {achievement.levels.map(({ level, threshold, unlockedAt }) => {
+                        {achievement.levels.map(({ level, threshold, unlockedAt, unlockedShare }) => {
                             const isReached = unlockedAt !== null;
 
                             return (
@@ -91,7 +91,7 @@ export const AchievementDetail = ({ achievement, onClose }: AchievementDetailPro
                                         <Text strong={isReached} type={isReached ? undefined : 'secondary'}>
                                             {`Niveau ${level}`}
                                         </Text>
-                                        <Text type="secondary">{threshold}</Text>
+                                        <Text type="secondary">{`${threshold} · ${unlockedShare}`}</Text>
                                     </Flex>
                                     <Text type={isReached ? undefined : 'secondary'}>{unlockedAt ?? 'Non obtenu'}</Text>
                                 </AchievementDetailLevel>

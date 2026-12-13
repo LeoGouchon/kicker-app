@@ -77,7 +77,12 @@ export const ACHIEVEMENT_CATALOG: Record<AchievementCode, AchievementDefinition>
     },
 };
 
-export type AchievementLevelView = { level: number; threshold: string; unlockedAt: string | null };
+export type AchievementLevelView = {
+    level: number;
+    threshold: string;
+    unlockedAt: string | null;
+    unlockedShare: string;
+};
 
 export type AchievementView = {
     code: AchievementCode;
@@ -113,6 +118,20 @@ export const getRarityColor = (level: number): string | null =>
     level <= 0 ? null : RARITY_COLORS[Math.min(level, RARITY_COLORS.length) - 1];
 
 const numberFormat = new Intl.NumberFormat('fr-FR');
+
+// Built by hand: the space before % differs between ICU versions (U+00A0 or U+202F)
+const formatPercent = (percent: number): string => `${percent}\u202f%`;
+
+// Rounding never shows 0 % or 100 % for a level that only some players have
+export const formatUnlockedShare = (ratio: number): string => {
+    if (ratio <= 0) return 'Aucun joueur';
+
+    const percent = Math.round(ratio * 100);
+    if (percent === 0) return `< ${formatPercent(1)} des joueurs`;
+    if (percent === 100 && ratio < 1) return `> ${formatPercent(99)} des joueurs`;
+
+    return `${formatPercent(percent)} des joueurs`;
+};
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', {
     timeZone: 'Europe/Paris',
@@ -198,6 +217,7 @@ const toAchievementView = (achievement: PlayerAchievement & { code: AchievementC
             level: item.level,
             threshold: formatQuantity(item.threshold, definition.unit),
             unlockedAt: formatUnlockedAt(item.unlockedAt),
+            unlockedShare: formatUnlockedShare(item.unlockedRatio),
         })),
     };
 };
