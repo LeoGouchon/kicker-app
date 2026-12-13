@@ -74,7 +74,7 @@ export const AchievementCard = ({ achievement, isCompact, onOpen }: AchievementC
                 <AchievementCardIcon icon={definition.icon} rarityColor={rarityColor} isCompact={isCompact} />
             </AchievementCardIconClip>
             {hasRecentUnlock && (
-                <AchievementCardNewBadge count="Nouveau" size="small" title="Palier débloqué ces 7 derniers jours" />
+                <AchievementCardNewBadge count="Nouveau" size="small" title="Niveau obtenu ces 7 derniers jours" />
             )}
             {isCompact ? (
                 <AchievementCardCompactBody vertical>

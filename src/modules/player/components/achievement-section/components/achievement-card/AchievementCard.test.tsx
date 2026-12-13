@@ -43,7 +43,7 @@ describe('AchievementCard', () => {
         const [view] = toAchievementViews([buildAchievement()], new Date('2025-06-21T00:00:00Z'));
         renderWithProviders(<AchievementCard achievement={view} isCompact={false} onOpen={vi.fn()} />);
 
-        expect(screen.getByTitle('Palier débloqué ces 7 derniers jours')).toHaveTextContent('Nouveau');
+        expect(screen.getByTitle('Niveau obtenu ces 7 derniers jours')).toHaveTextContent('Nouveau');
     });
 
     it('does not mark older levels', () => {
