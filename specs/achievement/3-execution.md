@@ -66,6 +66,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   de 68 px (58 px sans barre), quatre visibles avant « Voir plus », squelette de 70 px (chargement forcé le temps de
   la mesure), marge intérieure de la fenêtre de détail à 16 px ; à 1280 px, cartes (116 px) et fenêtre (20 × 24 px)
   inchangées.
+- **Tâche 19** : faite. Commit `refactor(achievement): move the rarity badge to shared components`. Vérification :
+  `grep -rn "AchievementSection.style"` sur `achievement-section/components` sans résultat,
+  `npx vitest run src/modules/player/components/achievement-section` (101 tests), lint (0 erreur, aucun avertissement
+  sur les fichiers déplacés), build, `npm test` ok (227 tests).
 
 ## Décisions
 

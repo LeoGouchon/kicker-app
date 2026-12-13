@@ -1,11 +1,11 @@
 import styled from '@emotion/styled';
 import { Modal, Typography } from 'antd';
 
-import { AchievementSectionRarityBadge } from '../../AchievementSection.style.tsx';
+import { RarityBadge } from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
 
 type RarityProps = { rarityColor: string | null };
 
-export const AchievementDetailBadge = styled(AchievementSectionRarityBadge)`
+export const AchievementDetailBadge = styled(RarityBadge)`
     width: calc(var(--ant-control-height-lg) * 1.5);
     height: calc(var(--ant-control-height-lg) * 1.5);
     border-radius: var(--ant-border-radius);
@@ -64,7 +64,7 @@ export const AchievementDetailLevel = styled.li`
     gap: var(--ant-margin-sm);
 `;
 
-export const AchievementDetailMarker = styled(AchievementSectionRarityBadge)`
+export const AchievementDetailMarker = styled(RarityBadge)`
     width: var(--ant-control-height-sm);
     height: var(--ant-control-height-sm);
     font-size: var(--ant-font-size-sm);

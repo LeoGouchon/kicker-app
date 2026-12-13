@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Badge, Card, Flex, Typography } from 'antd';
 
-import { AchievementSectionRarityBadge } from '../../AchievementSection.style.tsx';
+import { RarityBadge } from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
 
 type RarityProps = { rarityColor: string | null };
 
@@ -72,7 +72,7 @@ export const AchievementCardIcon = styled(FontAwesomeIcon, {
 `;
 
 // Small badge of the same icon, in front of everything, in the top-right corner
-export const AchievementCardBadge = styled(AchievementSectionRarityBadge)`
+export const AchievementCardBadge = styled(RarityBadge)`
     position: absolute;
     top: var(--ant-padding-xs);
     right: var(--ant-padding-xs);
