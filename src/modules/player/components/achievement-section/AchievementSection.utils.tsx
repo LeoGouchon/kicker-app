@@ -88,6 +88,8 @@ export type AchievementView = {
     rarityColor: string | null;
     // What is left to reach the next level, null at the maximum level or without a value
     nextGoal: string | null;
+    // A level was unlocked in the last 7 rolling days
+    hasRecentUnlock: boolean;
     unlockedAt: string | null;
     isMaxLevel: boolean;
     value: string | null;
@@ -126,9 +128,11 @@ export const formatQuantity = (value: number, unit: AchievementUnit | null): str
     return `${quantity} ${Math.abs(value) < 2 ? unit.one : unit.other}`;
 };
 
+// The API may send microseconds, and ECMAScript only guarantees parsing milliseconds
+const parseInstant = (instant: string): Date => new Date(instant.replace(/(\.\d{3})\d+/, '$1'));
+
 export const formatAchievementDate = (instant: string): string => {
-    // The API may send microseconds, and ECMAScript only guarantees parsing milliseconds
-    const date = new Date(instant.replace(/(\.\d{3})\d+/, '$1'));
+    const date = parseInstant(instant);
     // An unreadable instant shows no date rather than breaking the render
     if (Number.isNaN(date.getTime())) return '';
 
@@ -137,6 +141,17 @@ export const formatAchievementDate = (instant: string): string => {
 
 const formatUnlockedAt = (unlockedAt: string | null): string | null =>
     unlockedAt === null ? null : formatAchievementDate(unlockedAt);
+
+const RECENT_UNLOCK_MS = 7 * 24 * 60 * 60 * 1000;
+
+// An unreadable date is never recent
+export const hasRecentUnlock = (levels: AchievementLevel[], now: Date): boolean =>
+    levels.some(({ unlockedAt }) => {
+        if (unlockedAt === null) return false;
+        const time = parseInstant(unlockedAt).getTime();
+
+        return !Number.isNaN(time) && now.getTime() - time < RECENT_UNLOCK_MS;
+    });
 
 const isKnownCode = (code: string): code is AchievementCode => Object.hasOwn(ACHIEVEMENT_CATALOG, code);
 
@@ -153,7 +168,7 @@ const getNextGoal = (
     return `Encore ${formatQuantity(nextLevel.threshold - currentValue, unit)} pour le niveau ${nextLevel.level}`;
 };
 
-const toAchievementView = (achievement: PlayerAchievement & { code: AchievementCode }): AchievementView => {
+const toAchievementView = (achievement: PlayerAchievement & { code: AchievementCode }, now: Date): AchievementView => {
     const { code, level, currentValue, levels } = achievement;
     const definition = ACHIEVEMENT_CATALOG[code];
     const nextIndex = levels.findIndex(({ unlockedAt }) => unlockedAt === null);
@@ -170,6 +185,7 @@ const toAchievementView = (achievement: PlayerAchievement & { code: AchievementC
         levelCount: levels.length,
         rarityColor: getRarityColor(level),
         nextGoal: getNextGoal(currentValue, nextLevel, definition.unit),
+        hasRecentUnlock: hasRecentUnlock(levels, now),
         unlockedAt: level === 0 ? null : formatUnlockedAt(reachedLevel?.unlockedAt ?? null),
         isMaxLevel: nextLevel === undefined,
         value: currentValue === null ? null : formatQuantity(currentValue, definition.unit),
@@ -186,12 +202,12 @@ const toAchievementView = (achievement: PlayerAchievement & { code: AchievementC
     };
 };
 
-export const toAchievementViews = (achievements: PlayerAchievement[]): AchievementView[] =>
+export const toAchievementViews = (achievements: PlayerAchievement[], now = new Date()): AchievementView[] =>
     achievements
         .filter((achievement): achievement is PlayerAchievement & { code: AchievementCode } =>
             isKnownCode(achievement.code)
         )
-        .map(toAchievementView);
+        .map((achievement) => toAchievementView(achievement, now));
 
 // Most advanced first on the rarity scale; equal levels keep the order of the response
 export const sortByLevel = (views: AchievementView[]): AchievementView[] =>

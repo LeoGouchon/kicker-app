@@ -9,6 +9,7 @@ import {
     getRarityColor,
     getShowMoreLabel,
     getVisibleCount,
+    hasRecentUnlock,
     isNoneObtained,
     sortByLevel,
     toAchievementViews,
@@ -88,6 +89,7 @@ describe('toAchievementViews', () => {
             levelCount: 3,
             rarityColor: 'var(--ant-green)',
             nextGoal: 'Encore 3 victoires pour le niveau 3',
+            hasRecentUnlock: false,
             unlockedAt: '18/06/2025',
             isMaxLevel: false,
             value: '37 victoires',
@@ -258,6 +260,39 @@ describe('toAchievementViews', () => {
 
         expect(view.unlockedAt).toBe('');
         expect(view.levels[0].unlockedAt).toBe('');
+    });
+});
+
+describe('hasRecentUnlock', () => {
+    const now = new Date('2025-06-20T12:00:00Z');
+    const unlockedAt = (instant: string | null) => [{ level: 1, threshold: 5, unlockedAt: instant }];
+
+    it.each<[string, string | null, boolean]>([
+        ['two days ago', '2025-06-18T12:00:00Z', true],
+        ['a second short of 7 days ago', '2025-06-13T12:00:01Z', true],
+        ['7 days ago exactly', '2025-06-13T12:00:00Z', false],
+        ['a month ago', '2025-05-20T12:00:00Z', false],
+        ['with microseconds', '2025-06-19T08:15:42.123456Z', true],
+        ['never', null, false],
+        ['at an unreadable date', 'not a date', false],
+    ])('tells whether a level unlocked %s is recent', (_, instant, expected) => {
+        expect(hasRecentUnlock(unlockedAt(instant), now)).toBe(expected);
+    });
+
+    it('finds a recent level among older ones', () => {
+        const levels = [
+            { level: 1, threshold: 5, unlockedAt: '2025-03-04T12:31:00Z' },
+            { level: 2, threshold: 20, unlockedAt: '2025-06-19T09:00:00Z' },
+            { level: 3, threshold: 40, unlockedAt: null },
+        ];
+
+        expect(hasRecentUnlock(levels, now)).toBe(true);
+    });
+
+    it('is passed to the view from the given date', () => {
+        const [view] = toAchievementViews([buildAchievement()], new Date('2025-06-21T00:00:00Z'));
+
+        expect(view.hasRecentUnlock).toBe(true);
     });
 });
 

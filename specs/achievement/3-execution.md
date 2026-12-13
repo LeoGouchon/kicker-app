@@ -54,6 +54,8 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 15** : faite. Commit `feat(achievement): show two rows of achievements with a show-more button`.
   Vérification : `npx vitest run src/modules/player src/utils/gridColumns.test.ts` (95 tests), lint (0 erreur), build,
   `npm test` ok.
+- **Tâche 16** : faite. Commit `feat(achievement): flag levels unlocked in the last 7 days`. Vérification :
+  `npx vitest run src/modules/player/components/achievement-section` (86 tests), lint (0 erreur), build, `npm test` ok.
 
 ## Décisions
 
@@ -107,6 +109,9 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   session ; l'utilisateur a demandé de continuer, donc les options recommandées sont retenues (deux lignes, les plus
   avancés d'abord). Le nombre de colonnes est lu dans le CSS calculé plutôt que recalculé en JS, pour garder la grille
   (`minmax(220px, 1fr)`) comme seule source. Grille non mesurable : tout est affiché, rien n'est caché à tort.
+- **Tâche 16** : « 7 jours glissants » est lu comme 7 × 24 h avant l'instant présent, pas 7 jours calendaires. La
+  pastille est le `Badge` d'antd (rouge du thème, convention de nouveauté), placée à gauche pour ne pas gêner le
+  badge d'icône à droite. Elle déborde de la carte : le rognage du filigrane est déplacé dans une couche dédiée.
 
 ## Raccourcis
 

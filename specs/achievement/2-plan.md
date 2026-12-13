@@ -2,7 +2,7 @@
 
 - **Statut** : validé (cycle des statuts : `specs/README.md`)
 - **Brief** : [1-brief.md](1-brief.md)
-- **Exécution** : dans la conversation (15 tâches)
+- **Exécution** : dans la conversation (16 tâches)
 
 **Objectif** : afficher sur la fiche joueur une section « Succès » en lecture seule (catalogue complet, niveau, date,
 progression, détail), et fiabiliser la fiche là où la feature la touche.
@@ -686,3 +686,28 @@ l'utilisateur, sa réponse n'ayant pas été reçue : deux lignes de la grille, 
 - [ ] **Étape 4** : vérifier : `npx vitest run src/modules/player src/utils/gridColumns.test.ts` → vert, puis les trois
       preuves.
 - [ ] **Étape 5** : commit `feat(achievement): show two rows of achievements with a show-more button`.
+
+### Tâche 16 : Pastille « Nouveau » sur les paliers récents
+
+Ajoutée au retour de test du 2026-12-13.
+
+**Fichiers** :
+
+- Modifier : `achievement-section/AchievementSection.utils.tsx`, `achievement-card/AchievementCard.tsx`,
+  `AchievementCard.style.tsx`
+- Tester : `AchievementSection.utils.test.tsx`, `achievement-card/AchievementCard.test.tsx`
+
+**Interfaces** :
+
+- Fournit : `hasRecentUnlock(levels, now): boolean`, `hasRecentUnlock` dans `AchievementView`,
+  `toAchievementViews(achievements, now = new Date())`.
+
+- [ ] **Étape 1** : `hasRecentUnlock` : un palier débloqué il y a moins de 7 × 24 h ; date nulle ou illisible : non.
+      Le parsing des microsecondes est mis en commun avec `formatAchievementDate`. Tests aux bornes (7 jours pile,
+      une seconde de moins), microsecondes, date illisible, palier récent parmi d'anciens.
+- [ ] **Étape 2** : carte : `Badge` antd `count="Nouveau"` `size="small"`, titre « Palier débloqué ces 7 derniers
+      jours », à cheval sur le bord haut à gauche. Le rognage du filigrane passe dans `AchievementCardIconClip`
+      (`inset: 0`, `overflow: hidden`) pour que la carte laisse déborder la pastille.
+- [ ] **Étape 3** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
+      preuves.
+- [ ] **Étape 4** : commit `feat(achievement): flag levels unlocked in the last 7 days`.

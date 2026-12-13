@@ -9,6 +9,8 @@ import {
     AchievementCardContent,
     AchievementCardHeading,
     AchievementCardIcon,
+    AchievementCardIconClip,
+    AchievementCardNewBadge,
     AchievementCardWrapper,
 } from './AchievementCard.style.tsx';
 
@@ -20,8 +22,19 @@ type AchievementCardProps = {
 };
 
 export const AchievementCard = ({ achievement, onOpen }: AchievementCardProps) => {
-    const { code, definition, level, levelCount, unlockedAt, isMaxLevel, value, progress, percent, rarityColor } =
-        achievement;
+    const {
+        code,
+        definition,
+        level,
+        levelCount,
+        unlockedAt,
+        isMaxLevel,
+        value,
+        progress,
+        percent,
+        rarityColor,
+        hasRecentUnlock,
+    } = achievement;
     const isObtained = level > 0;
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -41,7 +54,12 @@ export const AchievementCard = ({ achievement, onOpen }: AchievementCardProps) =
             onClick={() => onOpen(code)}
             onKeyDown={handleKeyDown}
         >
-            <AchievementCardIcon icon={definition.icon} rarityColor={rarityColor} />
+            <AchievementCardIconClip>
+                <AchievementCardIcon icon={definition.icon} rarityColor={rarityColor} />
+            </AchievementCardIconClip>
+            {hasRecentUnlock && (
+                <AchievementCardNewBadge count="Nouveau" size="small" title="Palier débloqué ces 7 derniers jours" />
+            )}
             <AchievementCardBadge rarityColor={rarityColor}>
                 <FontAwesomeIcon icon={definition.icon} />
             </AchievementCardBadge>

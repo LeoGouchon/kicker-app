@@ -29,6 +29,8 @@ est enregistré ou corrigé.
     - icône, nom ludique en titre, libellé du glossaire en sous-titre (Q22) ;
     - niveau atteint (« Niveau 2 / 7 » : « niveau » seul est toléré dans l'affichage d'un succès, Q5) ;
     - date d'obtention du niveau atteint, alignée à droite de la ligne du niveau ;
+    - pastille « Nouveau » à cheval sur le bord haut, à gauche, si un palier a été débloqué dans les 7 derniers jours
+      glissants (7 × 24 h avant maintenant) ; une date illisible n'est jamais récente (test du 2026-12-13) ;
     - valeur actuelle face au prochain seuil (« 37 / 50 ») et barre de progression depuis le dernier seuil atteint,
       dans la couleur de rareté de la carte (gris neutre au niveau 0) ;
     - niveau 0 : carte atténuée, icône comprise, « Non obtenu » écrit, objectif visible (« 0 / 10 ») (Q1) ;

@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Card, Flex, Typography } from 'antd';
+import { Badge, Card, Flex, Typography } from 'antd';
 
 import { AchievementSectionRarityBadge } from '../../AchievementSection.style.tsx';
 
@@ -16,7 +16,6 @@ export const AchievementCardWrapper = styled(Card, {
         position: relative;
         /* Keeps the background icon above the card background and below the text */
         isolation: isolate;
-        overflow: hidden;
         ${({ rarityColor }) =>
             rarityColor
                 ? `
@@ -32,13 +31,22 @@ export const AchievementCardWrapper = styled(Card, {
     }
 `;
 
+// Clips the background icon to the card, which itself lets the « Nouveau » badge overflow its edge
+export const AchievementCardIconClip = styled.span`
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+`;
+
 // Background icon in the top-right corner, a quarter of it cut by the card edges, behind the text
 export const AchievementCardIcon = styled(FontAwesomeIcon, {
     shouldForwardProp: (prop) => prop !== 'rarityColor',
 })<RarityProps>`
     && {
         position: absolute;
-        z-index: -1;
         top: calc(var(--ant-control-height) * -1);
         right: calc(var(--ant-control-height) * -1);
         height: calc(var(--ant-control-height) * 4);
@@ -57,6 +65,17 @@ export const AchievementCardBadge = styled(AchievementSectionRarityBadge)`
     width: var(--ant-control-height);
     height: var(--ant-control-height);
     font-size: var(--ant-font-size-lg);
+`;
+
+// Straddles the top edge of the card, on the left
+export const AchievementCardNewBadge = styled(Badge)`
+    && {
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        left: var(--ant-padding-sm);
+        transform: translateY(-50%);
+    }
 `;
 
 // Name and label read as one heading: tight lines, kept clear of the badge
