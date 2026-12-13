@@ -125,11 +125,6 @@ export const AchievementSection = ({ achievements, isPending, error, onRetry }: 
                         </Button>
                     </Flex>
                 )}
-                <AchievementDetail
-                    achievement={views.find(({ code }) => code === openCode) ?? null}
-                    isCompact={isCompact}
-                    onClose={() => setOpenCode(null)}
-                />
             </>
         );
     };
@@ -140,6 +135,12 @@ export const AchievementSection = ({ achievements, isPending, error, onRetry }: 
                 Succès
             </AchievementSectionTitle>
             {renderBody()}
+            {/* Outside the body: a failed refetch keeps the data, so the open detail stays until the user closes it */}
+            <AchievementDetail
+                achievement={views.find(({ code }) => code === openCode) ?? null}
+                isCompact={isCompact}
+                onClose={() => setOpenCode(null)}
+            />
         </AchievementSectionWrapper>
     );
 };

@@ -1,6 +1,7 @@
 import { getDefaultNormalizer, screen, waitFor, within } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../../../test/renderWithProviders.tsx';
@@ -211,6 +212,35 @@ describe('AchievementSection', () => {
         expect(within(levels[0]).getByText('04/03/2025')).toBeInTheDocument();
         expect(within(levels[2]).getByText('40 victoires · Aucun joueur')).toBeInTheDocument();
         expect(within(levels[2]).getByText('Non obtenu')).toBeInTheDocument();
+    });
+
+    it('keeps the detail open when a refetch fails with the data still cached', async () => {
+        // TanStack keeps the data of a failed refetch: the section gets both the achievements and the error
+        const SectionWithFailedRefetch = () => {
+            const [error, setError] = useState<Error | null>(null);
+
+            return (
+                <>
+                    <button type="button" onClick={() => setError(buildHttpError(500))}>
+                        Fail the refetch
+                    </button>
+                    <AchievementSection
+                        achievements={[buildAchievement()]}
+                        isPending={false}
+                        error={error}
+                        onRetry={() => setError(null)}
+                    />
+                </>
+            );
+        };
+        const { user } = renderWithProviders(<SectionWithFailedRefetch />);
+
+        await user.click(screen.getByRole('button', { name: /Cible à abattre/ }));
+        await screen.findByRole('dialog', { name: /Cible à abattre/ });
+        await user.click(screen.getByRole('button', { name: 'Fail the refetch' }));
+
+        expect(screen.getByText('Impossible de charger les succès')).toBeInTheDocument();
+        expect(screen.getByRole('dialog', { name: /Cible à abattre/ })).toBeInTheDocument();
     });
 
     it('opens the detail with the keyboard and closes it', async () => {
