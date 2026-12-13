@@ -1,11 +1,15 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../../../test/renderWithProviders.tsx';
 import type { PlayerAchievement } from '../../../../types/PlayerAchievement.type.ts';
+import { useGridColumnCount } from '../../hooks/useGridColumnCount.ts';
 import { AchievementSection } from './AchievementSection.tsx';
+
+// jsdom has no layout: each test sets the number of columns of the grid
+vi.mock('../../hooks/useGridColumnCount.ts', () => ({ useGridColumnCount: vi.fn() }));
 
 const config: InternalAxiosRequestConfig = { headers: new AxiosHeaders() };
 
@@ -51,7 +55,37 @@ const renderSection = ({ achievements, isPending = false, error = null }: Sectio
 
 const NONE_OBTAINED = "Aucun succès obtenu pour l'instant";
 
+// The level of each code gives its rank once sorted: SEASON_TOP_THREE first, MATCHES_PLAYED last
+const SEVEN_ACHIEVEMENTS: PlayerAchievement[] = [
+    'MATCHES_PLAYED',
+    'WINS',
+    'DISTINCT_PARTNERS',
+    'ELO_PEAK',
+    'SEASON_CHAMPION',
+    'SEASON_TOP_TWO',
+    'SEASON_TOP_THREE',
+].map((code, index) => ({
+    code,
+    level: index,
+    currentValue: index,
+    levels: Array.from({ length: 7 }, (_, rank) => ({
+        level: rank + 1,
+        threshold: rank + 1,
+        unlockedAt: rank < index ? '2025-03-04T12:31:00Z' : null,
+    })),
+}));
+
+const getCardNames = () =>
+    screen
+        .getAllByRole('button')
+        .filter((button) => button.hasAttribute('aria-haspopup'))
+        .map((card) => card.querySelector('strong')?.textContent ?? card.textContent);
+
 describe('AchievementSection', () => {
+    beforeEach(() => {
+        vi.mocked(useGridColumnCount).mockReturnValue(null);
+    });
+
     it('shows a busy region without any card while loading', () => {
         renderSection({ isPending: true });
 
@@ -93,6 +127,32 @@ describe('AchievementSection', () => {
 
         expect(screen.getByText('Aucun succès à afficher')).toBeInTheDocument();
         expect(screen.queryByText(NONE_OBTAINED)).not.toBeInTheDocument();
+    });
+
+    it('shows two rows of the most advanced achievements, then the others on demand', async () => {
+        vi.mocked(useGridColumnCount).mockReturnValue(2);
+        const { user } = renderSection({ achievements: SEVEN_ACHIEVEMENTS });
+
+        expect(getCardNames()).toEqual(['Médaillé', 'Finaliste', 'Le patron', "Vers l'infini…"]);
+        const showMore = screen.getByRole('button', { name: 'Voir les 3 autres succès' });
+        expect(showMore).toHaveAttribute('aria-expanded', 'false');
+
+        await user.click(showMore);
+
+        expect(getCardNames()).toHaveLength(7);
+        expect(screen.getByRole('button', { name: 'Voir moins' })).toHaveAttribute('aria-expanded', 'true');
+
+        await user.click(screen.getByRole('button', { name: 'Voir moins' }));
+
+        expect(getCardNames()).toHaveLength(4);
+    });
+
+    it('shows every achievement without a button when two rows hold them all', () => {
+        vi.mocked(useGridColumnCount).mockReturnValue(4);
+        renderSection({ achievements: SEVEN_ACHIEVEMENTS });
+
+        expect(getCardNames()).toHaveLength(7);
+        expect(screen.queryByRole('button', { name: /Voir/ })).not.toBeInTheDocument();
     });
 
     it('opens the detail of a card on click', async () => {

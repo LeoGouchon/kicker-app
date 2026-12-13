@@ -2,7 +2,7 @@
 
 - **Statut** : validé (cycle des statuts : `specs/README.md`)
 - **Brief** : [1-brief.md](1-brief.md)
-- **Exécution** : dans la conversation (14 tâches)
+- **Exécution** : dans la conversation (15 tâches)
 
 **Objectif** : afficher sur la fiche joueur une section « Succès » en lecture seule (catalogue complet, niveau, date,
 progression, détail), et fiabiliser la fiche là où la feature la touche.
@@ -660,3 +660,29 @@ Ajoutée après le sixième retour de test du 2026-12-11.
 - [ ] **Étape 4** : vérifier : `npx vitest run src/modules/player/components/achievement-section` → vert, puis les trois
       preuves.
 - [ ] **Étape 5** : commit `feat(achievement): group card texts by proximity`.
+
+### Tâche 15 : « Voir plus » et tri par niveau
+
+Ajoutée après le septième retour de test (le catalogue grandira). Choix pris sur les recommandations proposées à
+l'utilisateur, sa réponse n'ayant pas été reçue : deux lignes de la grille, les plus avancés d'abord.
+
+**Fichiers** :
+
+- Créer : `src/utils/gridColumns.ts` (+ test), `src/modules/player/hooks/useGridColumnCount.ts`
+- Modifier : `achievement-section/AchievementSection.tsx`, `AchievementSection.utils.tsx`
+- Tester : `src/utils/gridColumns.test.ts`, `AchievementSection.utils.test.tsx`, `AchievementSection.test.tsx`
+
+**Interfaces** :
+
+- Fournit : `countGridColumns(templateColumns): number | null`, `useGridColumnCount(grid): number | null`,
+  `sortByLevel(views)`, `getVisibleCount(total, columnCount)`, `getShowMoreLabel(hiddenCount)`.
+
+- [ ] **Étape 1** : `countGridColumns` lit le `grid-template-columns` calculé (une taille en px par colonne), `null` s'il
+      n'est pas résolu (jsdom). Hook : mesure avant affichage, puis à chaque redimensionnement (`ResizeObserver`).
+- [ ] **Étape 2** : `sortByLevel` (niveau décroissant, tri stable), `getVisibleCount` (colonnes × 2, tout si non mesuré),
+      `getShowMoreLabel` (singulier et pluriel). Tests `it.each`.
+- [ ] **Étape 3** : section : vues triées, deux lignes par défaut (squelette compris), bouton centré avec chevron,
+      `aria-expanded` et `aria-controls` vers la grille. Le hook est simulé dans les tests de la section.
+- [ ] **Étape 4** : vérifier : `npx vitest run src/modules/player src/utils/gridColumns.test.ts` → vert, puis les trois
+      preuves.
+- [ ] **Étape 5** : commit `feat(achievement): show two rows of achievements with a show-more button`.

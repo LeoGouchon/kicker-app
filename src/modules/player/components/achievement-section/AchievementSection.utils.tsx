@@ -193,5 +193,19 @@ export const toAchievementViews = (achievements: PlayerAchievement[]): Achieveme
         )
         .map(toAchievementView);
 
+// Most advanced first on the rarity scale; equal levels keep the order of the response
+export const sortByLevel = (views: AchievementView[]): AchievementView[] =>
+    [...views].sort((first, second) => second.level - first.level);
+
+// Rows of cards shown before « Voir plus »
+const VISIBLE_ROW_COUNT = 2;
+
+// Cards shown while the section is collapsed: whole rows, or every card when the grid is not measured
+export const getVisibleCount = (total: number, columnCount: number | null): number =>
+    columnCount === null ? total : Math.min(total, columnCount * VISIBLE_ROW_COUNT);
+
+export const getShowMoreLabel = (hiddenCount: number): string =>
+    hiddenCount === 1 ? 'Voir 1 autre succès' : `Voir les ${hiddenCount} autres succès`;
+
 export const isNoneObtained = (views: AchievementView[]): boolean =>
     views.length > 0 && views.every(({ level }) => level === 0);

@@ -1,4 +1,6 @@
-import { Button, Card, Empty, Result, Typography } from 'antd';
+import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Button, Card, Empty, Flex, Result, Typography } from 'antd';
 import { useId, useState } from 'react';
 
 import {
@@ -7,12 +9,19 @@ import {
     type PlayerAchievement,
 } from '../../../../types/PlayerAchievement.type.ts';
 import { isMissingResourceError } from '../../../../utils/apiError.ts';
+import { useGridColumnCount } from '../../hooks/useGridColumnCount.ts';
 import {
     AchievementSectionGrid,
     AchievementSectionTitle,
     AchievementSectionWrapper,
 } from './AchievementSection.style.tsx';
-import { isNoneObtained, toAchievementViews } from './AchievementSection.utils.tsx';
+import {
+    getShowMoreLabel,
+    getVisibleCount,
+    isNoneObtained,
+    sortByLevel,
+    toAchievementViews,
+} from './AchievementSection.utils.tsx';
 import { AchievementCard } from './components/achievement-card/AchievementCard.tsx';
 import { AchievementDetail } from './components/achievement-detail/AchievementDetail.tsx';
 
@@ -27,12 +36,19 @@ type AchievementSectionProps = {
 
 export const AchievementSection = ({ achievements, isPending, error, onRetry }: AchievementSectionProps) => {
     const titleId = useId();
+    const gridId = useId();
     const [openCode, setOpenCode] = useState<AchievementCode | null>(null);
+    const [isExpanded, setIsExpanded] = useState(false);
+    // State rather than a ref object: the grid is measured again when the skeleton gives way to the cards
+    const [grid, setGrid] = useState<HTMLDivElement | null>(null);
+    const columnCount = useGridColumnCount(grid);
 
     // A missing route (backend not deployed yet) or player is not a failure: the section is simply hidden
     if (isMissingResourceError(error)) return null;
 
-    const views = achievements ? toAchievementViews(achievements) : [];
+    const views = achievements ? sortByLevel(toAchievementViews(achievements)) : [];
+    const collapsedCount = getVisibleCount(views.length, columnCount);
+    const hiddenCount = views.length - collapsedCount;
 
     const renderBody = () => {
         if (error) {
@@ -51,8 +67,8 @@ export const AchievementSection = ({ achievements, isPending, error, onRetry }: 
 
         if (isPending) {
             return (
-                <AchievementSectionGrid>
-                    {ACHIEVEMENT_CODES.map((code) => (
+                <AchievementSectionGrid ref={setGrid}>
+                    {ACHIEVEMENT_CODES.slice(0, getVisibleCount(ACHIEVEMENT_CODES.length, columnCount)).map((code) => (
                         <Card key={code} loading size="small" />
                     ))}
                 </AchievementSectionGrid>
@@ -66,11 +82,24 @@ export const AchievementSection = ({ achievements, isPending, error, onRetry }: 
         return (
             <>
                 {isNoneObtained(views) && <Text type="secondary">Aucun succès obtenu pour l'instant</Text>}
-                <AchievementSectionGrid>
-                    {views.map((view) => (
+                <AchievementSectionGrid ref={setGrid} id={gridId}>
+                    {views.slice(0, isExpanded ? views.length : collapsedCount).map((view) => (
                         <AchievementCard key={view.code} achievement={view} onOpen={setOpenCode} />
                     ))}
                 </AchievementSectionGrid>
+                {hiddenCount > 0 && (
+                    <Flex justify="center">
+                        <Button
+                            aria-expanded={isExpanded}
+                            aria-controls={gridId}
+                            icon={<FontAwesomeIcon icon={isExpanded ? faChevronUp : faChevronDown} />}
+                            iconPlacement="end"
+                            onClick={() => setIsExpanded(!isExpanded)}
+                        >
+                            {isExpanded ? 'Voir moins' : getShowMoreLabel(hiddenCount)}
+                        </Button>
+                    </Flex>
+                )}
                 <AchievementDetail
                     achievement={views.find(({ code }) => code === openCode) ?? null}
                     onClose={() => setOpenCode(null)}

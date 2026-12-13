@@ -7,7 +7,10 @@ import {
     formatAchievementDate,
     formatQuantity,
     getRarityColor,
+    getShowMoreLabel,
+    getVisibleCount,
     isNoneObtained,
+    sortByLevel,
     toAchievementViews,
 } from './AchievementSection.utils.tsx';
 
@@ -255,6 +258,46 @@ describe('toAchievementViews', () => {
 
         expect(view.unlockedAt).toBe('');
         expect(view.levels[0].unlockedAt).toBe('');
+    });
+});
+
+describe('sortByLevel', () => {
+    it('puts the most advanced achievements first and keeps the response order between equal levels', () => {
+        const views = toAchievementViews([
+            buildAchievement({ code: 'MATCHES_PLAYED', level: 1 }),
+            buildAchievement({ code: 'WINS', level: 3 }),
+            buildAchievement({ code: 'DISTINCT_PARTNERS', level: 0 }),
+            buildAchievement({ code: 'ELO_PEAK', level: 3 }),
+        ]);
+
+        expect(sortByLevel(views).map(({ code }) => code)).toEqual([
+            'WINS',
+            'ELO_PEAK',
+            'MATCHES_PLAYED',
+            'DISTINCT_PARTNERS',
+        ]);
+        expect(views.map(({ code }) => code)[0]).toBe('MATCHES_PLAYED');
+    });
+});
+
+describe('getVisibleCount', () => {
+    it.each<[number, number | null, number]>([
+        [7, null, 7],
+        [7, 2, 4],
+        [7, 1, 2],
+        [7, 4, 7],
+        [0, 3, 0],
+    ])('shows %s cards on %s columns as %s', (total, columnCount, expected) => {
+        expect(getVisibleCount(total, columnCount)).toBe(expected);
+    });
+});
+
+describe('getShowMoreLabel', () => {
+    it.each([
+        [1, 'Voir 1 autre succès'],
+        [3, 'Voir les 3 autres succès'],
+    ])('labels %s hidden achievements', (hiddenCount, expected) => {
+        expect(getShowMoreLabel(hiddenCount)).toBe(expected);
     });
 });
 

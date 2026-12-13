@@ -20,8 +20,11 @@ est enregistré ou corrigé.
 - **Où** : une section « Succès » sur la fiche joueur, la même pour tous les rôles, dans la colonne principale, entre
   les cartes « % Victoire / ELO actuel » et la courbe d'ELO. Sur mobile, elle garde ce rang. Pas de nouvelle URL, ni
   menu, ni fil d'Ariane (Q2, Q7).
-- **Contenu** : tout le catalogue reçu, dans l'ordre du backend, succès non obtenus compris. Un code inconnu de
-  l'interface n'est pas affiché (Q1).
+- **Contenu** : tout le catalogue reçu, succès non obtenus compris. Un code inconnu de l'interface n'est pas affiché
+  (Q1). Les succès les plus avancés d'abord (niveau décroissant), l'ordre du backend départageant les niveaux égaux.
+- **Voir plus** (ajouté au test du 2026-12-11, pour un catalogue qui grandira) : deux lignes de la grille par défaut,
+  quelle que soit sa largeur ; au-delà, un bouton « Voir les N autres succès » (« Voir 1 autre succès ») déplie le
+  reste, puis devient « Voir moins ». Pas de bouton quand tout tient sur deux lignes.
 - **Carte compacte** par succès (Q8) :
     - icône, nom ludique en titre, libellé du glossaire en sous-titre (Q22) ;
     - niveau atteint (« Niveau 2 / 7 » : « niveau » seul est toléré dans l'affichage d'un succès, Q5) ;
@@ -175,7 +178,7 @@ même endroit (Q2). Seuls changent les gestes, déjà existants, qui font évolu
 
 ## Règles métier et cas limites
 
-- **Catalogue** : tous les succès renvoyés, dans l'ordre du backend. Un code inconnu n'est pas affiché ; un succès
+- **Catalogue** : tous les succès renvoyés, les plus avancés d'abord. Un code inconnu n'est pas affiché ; un succès
   connu de l'interface mais absent de la réponse non plus.
 - **Seuil atteint** : une valeur égale au seuil suffit (le 10e match donne le niveau 1 de Matchs joués).
 - **Prochain seuil** : celui du premier niveau sans date. Si tous les niveaux sont datés, le niveau maximal est atteint
@@ -257,7 +260,7 @@ de la machine (suite en UTC) ni de la date du jour. Les données de test reprenn
 leurs propres instants et des **seuils différents du catalogue actuel**.
 
 - **Logique pure** :
-    - sélection et ordre : ordre de la réponse conservé ; code inconnu ignoré (dont `SEASON_RUNNER_UP`,
+    - sélection et ordre : niveau décroissant, ordre de la réponse entre niveaux égaux ; code inconnu ignoré (dont `SEASON_RUNNER_UP`,
       `SEASON_THIRD`) ; code connu absent non affiché ; liste vide ;
     - catalogue : chacun des 7 codes a son nom ludique, son libellé, son icône et son unité ;
     - prochain seuil, niveau maximal, valeur au seuil exact, progression depuis le dernier seuil atteint ;
@@ -293,7 +296,7 @@ front sur 5173 (`make dev`), un navigateur sans session. Le seed dépend du jour
 compare la fiche à la réponse de l'endpoint et au classement de saison affiché ; les joueurs cités valent pour la base
 actuelle (construite le 2026-12-11).
 
-- [ ] La section « Succès » est entre les cartes et la courbe d'ELO, avec les 7 succès dans l'ordre de l'API, chacun
+- [ ] La section « Succès » est entre les cartes et la courbe d'ELO, avec les 7 succès, les plus avancés d'abord, chacun
       avec son nom ludique, son libellé, son icône, son niveau, sa valeur et son seuil tels que l'API les donne ; les
       couleurs de rareté restent lisibles en thème clair et sombre : prouvé par les tests de logique pure,
       puis en conditions réelles sur Lewis Hamilton (champion 1, top 2 et top 3 à 2) ; moyens : communs.
@@ -388,7 +391,8 @@ actuelle (construite le 2026-12-11).
 ## Décisions
 
 - **Q1 a** : catalogue complet, niveau, date, progression, détail à la demande ; non obtenus atténués avec « Non
-  obtenu » ; phrase si aucun succès ; ordre du backend.
+  obtenu » ; phrase si aucun succès ; ordre du backend, remplacé au test du 2026-12-11 par le niveau décroissant
+  avec l'ajout du « Voir plus ».
 - **Q2 a, Q24 bis a** : fiche joueur seulement, pareil pour tous les rôles ; bouton « Voir ma fiche » porté par une
   issue GitHub avec un brief rapide (`specs/` est une archive, et un dossier `specs/<kebab>/` déjà sur `dev` passerait
   pour une feature livrée).

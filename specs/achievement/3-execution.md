@@ -51,6 +51,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   `npm test` ok.
 - **Tâche 14** : faite. Commit `feat(achievement): group card texts by proximity`. Vérification :
   `npx vitest run src/modules/player/components/achievement-section` (65 tests), lint (0 erreur), build, `npm test` ok.
+- **Tâche 15** : faite. Commit `feat(achievement): show two rows of achievements with a show-more button`.
+  Vérification : `npx vitest run src/modules/player src/utils/gridColumns.test.ts` (95 tests), lint (0 erreur), build,
+  `npm test` ok.
 
 ## Décisions
 
@@ -100,6 +103,10 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 14** (sixième retour de test) : l'utilisateur demande de respecter la loi de proximité. Elle n'était
   écrite nulle part : ajoutée aux conventions de style, avec la carte comme exemple. Interligne du titre à 1,15, écart
   `small` (8 px) entre les deux groupes.
+- **Tâche 15** (septième retour de test) : la question sur le nombre visible et l'ordre a été coupée par la fin de
+  session ; l'utilisateur a demandé de continuer, donc les options recommandées sont retenues (deux lignes, les plus
+  avancés d'abord). Le nombre de colonnes est lu dans le CSS calculé plutôt que recalculé en JS, pour garder la grille
+  (`minmax(220px, 1fr)`) comme seule source. Grille non mesurable : tout est affiché, rien n'est caché à tort.
 
 ## Raccourcis
 
