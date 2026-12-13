@@ -24,7 +24,8 @@ est enregistré ou corrigé.
   (Q1). Les succès les plus avancés d'abord (niveau décroissant), l'ordre du backend départageant les niveaux égaux.
 - **Voir plus** (ajouté au test du 2026-12-11, pour un catalogue qui grandira) : deux lignes de la grille par défaut,
   quelle que soit sa largeur ; au-delà, un bouton « Voir les N autres succès » (« Voir 1 autre succès ») déplie le
-  reste, puis devient « Voir moins ». Pas de bouton quand tout tient sur deux lignes.
+  reste, puis devient « Voir moins ». Pas de bouton quand tout tient sur deux lignes. Sur mobile, quatre lignes
+  compactes (test du 2026-12-13).
 - **Carte compacte** par succès (Q8) :
     - icône, nom ludique en titre, libellé du glossaire en sous-titre (Q22) ;
     - niveau atteint (« Niveau 2 / 7 » : « niveau » seul est toléré dans l'affichage d'un succès, Q5) ;
@@ -44,6 +45,14 @@ est enregistré ou corrigé.
       rareté ; le nom et le libellé ne passent jamais dessous ;
     - nom et libellé resserrés en un seul bloc, séparés par un écart plus grand du bloc du niveau et de la
       progression (loi de proximité, retours du test du 2026-12-11).
+- **Sur mobile** (sous 768 px, test du 2026-12-13) : une ligne compacte par succès, sur une colonne, à la place de la
+  carte :
+    - sans badge d'icône ; le filigrane reste, centré sur le bord droit ;
+    - à gauche le nom et le libellé, à droite le niveau et la valeur face au prochain seuil (la valeur seule au niveau
+      maximal), barre fine dessous ;
+    - la date et « Niveau maximal » ne sont que dans la fenêtre de détail ;
+    - un nom ou un libellé trop long est coupé par des points de suspension ;
+    - la fenêtre de détail y a une marge intérieure réduite (`--ant-padding`).
 - **Fenêtre de détail**, ouverte au clic ou au clavier (Q8), dans le style de la carte (revue au test du 2026-12-11) :
     - en-tête : grand badge de l'icône dans la couleur de rareté, nom ludique, libellé ;
     - description d'une ligne ;
@@ -250,13 +259,14 @@ même endroit (Q2). Seuls changent les gestes, déjà existants, qui font évolu
     - échec des stats, joueur inconnu compris : « Impossible de charger la fiche du joueur » avec « Réessayer » (Q19),
       après environ 7 s de nouvelles tentatives.
 - **Erreur du recalcul de l'ELO** : « Impossible de recalculer l'ELO » (Q20).
-- **Chargement** : la fiche comme aujourd'hui ; la section, un squelette à la forme de la grille de cartes, sans saut
-  de mise en page. Sur `401` / `404`, le squelette apparaît un instant puis disparaît.
+- **Chargement** : la fiche comme aujourd'hui ; la section, un squelette à la forme de la grille de cartes (des lignes
+  compactes sur mobile), sans saut de mise en page. Sur `401` / `404`, le squelette apparaît un instant puis disparaît.
 - **Confirmation** : aucune dans la section (lecture seule). Après le recalcul : « Recalcul de l'ELO effectué » ; après
   la création d'un joueur : « Joueur créé ».
 - **Accessibilité** : chaque carte est focalisable avec un focus visible ; la fenêtre garde le focus ; « Non obtenu »
   et « Niveau maximal » sont écrits ; une barre a toujours sa valeur en texte ; le style atténué reste lisible en
-  thème clair et sombre ; sous 768 px, ni débordement ni texte coupé, dans la grille comme dans la fenêtre.
+  thème clair et sombre ; sous 768 px, ni débordement ni texte coupé, dans la grille comme dans la fenêtre, hormis les
+  points de suspension d'une ligne compacte (le texte entier est dans la fenêtre).
 
 ## Tests
 
@@ -358,8 +368,9 @@ actuelle (construite le 2026-12-11).
       conditions réelles ; moyens : communs.
 - [ ] Le message de création d'un joueur est « Joueur créé » : prouvé par la relecture du diff ; moyens : aucun.
 - [ ] Un visiteur anonyme voit les succès : prouvé en conditions réelles sans session ; moyens : communs.
-- [ ] La fiche passe la vérification du profil : thème clair et sombre, largeur mobile sous 768 px (section visible,
-      rien de coupé), chargement, vide, navigation et rechargement sur l'URL : prouvé en conditions réelles ; moyens :
+- [ ] La fiche passe la vérification du profil : thème clair et sombre, largeur mobile sous 768 px (section visible en
+      lignes compactes, rien de coupé hormis les points de suspension), chargement, vide, navigation et rechargement
+      sur l'URL : prouvé en conditions réelles ; moyens :
       port 5173 libre.
 - [ ] Dette et doc à jour : prouvé par la relecture du diff de `docs/` ; moyens : aucun.
     - Lignes P1 soldées et retirées : invalidations après les mutations (Q14), spinner sans fin et identifiant non

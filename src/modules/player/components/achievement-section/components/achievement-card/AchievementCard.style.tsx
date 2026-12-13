@@ -6,6 +6,8 @@ import { AchievementSectionRarityBadge } from '../../AchievementSection.style.ts
 
 type RarityProps = { rarityColor: string | null };
 
+type CompactProps = { isCompact: boolean };
+
 export const AchievementCardWrapper = styled(Card, {
     shouldForwardProp: (prop) => prop !== 'rarityColor',
 })<RarityProps>`
@@ -41,16 +43,28 @@ export const AchievementCardIconClip = styled.span`
     pointer-events: none;
 `;
 
-// Background icon in the top-right corner, a quarter of it cut by the card edges, behind the text
+// Background icon behind the text: a quarter of it cut in the top-right corner, or cut by the right edge of a
+// compact row, which is too low for the corner
 export const AchievementCardIcon = styled(FontAwesomeIcon, {
-    shouldForwardProp: (prop) => prop !== 'rarityColor',
-})<RarityProps>`
+    shouldForwardProp: (prop) => prop !== 'rarityColor' && prop !== 'isCompact',
+})<RarityProps & CompactProps>`
     && {
         position: absolute;
-        top: calc(var(--ant-control-height) * -1);
-        right: calc(var(--ant-control-height) * -1);
-        height: calc(var(--ant-control-height) * 4);
-        font-size: calc(var(--ant-control-height) * 4);
+        ${({ isCompact }) =>
+            isCompact
+                ? `
+                    top: 50%;
+                    right: calc(var(--ant-control-height) * -0.5);
+                    height: calc(var(--ant-control-height) * 2.5);
+                    font-size: calc(var(--ant-control-height) * 2.5);
+                    transform: translateY(-50%);
+                `
+                : `
+                    top: calc(var(--ant-control-height) * -1);
+                    right: calc(var(--ant-control-height) * -1);
+                    height: calc(var(--ant-control-height) * 4);
+                    font-size: calc(var(--ant-control-height) * 4);
+                `}
         color: ${({ rarityColor }) => rarityColor ?? 'var(--ant-color-text-quaternary)'};
         opacity: 0.15;
         filter: blur(2px);
@@ -89,4 +103,21 @@ export const AchievementCardHeading = styled(Typography.Text)`
 export const AchievementCardContent = styled(Flex)`
     min-width: 0;
     overflow-wrap: anywhere;
+`;
+
+// One line of a compact row, as tight as the heading of a card and cut by an ellipsis rather than wrapped. CSS
+// rather than the ellipsis prop of Typography, which measures every card with a ResizeObserver to offer a tooltip
+// that is not needed here
+export const AchievementCardLine = styled(Typography.Text)`
+    && {
+        overflow: hidden;
+        line-height: 1.15;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+`;
+
+// Text of a compact row above its bar, with a little room for the descenders
+export const AchievementCardCompactBody = styled(Flex)`
+    gap: var(--ant-margin-xxs);
 `;

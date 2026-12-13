@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { Typography } from 'antd';
+import { Modal, Typography } from 'antd';
 
 import { AchievementSectionRarityBadge } from '../../AchievementSection.style.tsx';
 
@@ -68,4 +68,21 @@ export const AchievementDetailMarker = styled(AchievementSectionRarityBadge)`
     width: var(--ant-control-height-sm);
     height: var(--ant-control-height-sm);
     font-size: var(--ant-font-size-sm);
+`;
+
+type CompactProps = { isCompact: boolean };
+
+// On mobile the dialog already takes almost the whole width: less room around its content. The padding is on the
+// container inside the dialog, which antd only reaches through an internal token: hence the .ant-modal-container
+// selector
+export const AchievementDetailModal = styled(Modal, {
+    shouldForwardProp: (prop) => prop !== 'isCompact',
+})<CompactProps>`
+    ${({ isCompact }) =>
+        isCompact &&
+        `
+            && .ant-modal-container {
+                padding: var(--ant-padding);
+            }
+        `}
 `;

@@ -2,7 +2,7 @@
 
 - **Statut** : validé (cycle des statuts : `specs/README.md`)
 - **Brief** : [1-brief.md](1-brief.md)
-- **Exécution** : dans la conversation (17 tâches)
+- **Exécution** : dans la conversation (18 tâches)
 
 **Objectif** : afficher sur la fiche joueur une section « Succès » en lecture seule (catalogue complet, niveau, date,
 progression, détail), et fiabiliser la fiche là où la feature la touche.
@@ -736,3 +736,29 @@ plan validés par l'utilisateur, menés par un agent dans le worktree hubscore `
 - [ ] **Étape 2** : fenêtre de détail : « 5 victoires · 61 % des joueurs » sous chaque niveau.
 - [ ] **Étape 3** : vérifier : tests de la section → vert, les trois preuves, puis l'appel réel à l'API reconstruite.
 - [ ] **Étape 4** : commit `feat(achievement): show the share of players for each level`.
+
+### Tâche 18 : Lignes compactes et fenêtre resserrée sur mobile
+
+Ajoutée aux retours de test du 2026-12-13 : lignes horizontales choisies par l'utilisateur parmi trois formes, puis
+sans badge d'icône, avec la légende et le score, et une fenêtre de détail moins rembourrée.
+
+**Fichiers** :
+
+- Modifier : `achievement-section/AchievementSection.tsx`, `AchievementSection.style.tsx`,
+  `AchievementSection.utils.tsx`, `achievement-card/AchievementCard.tsx`, `AchievementCard.style.tsx`,
+  `achievement-detail/AchievementDetail.tsx`, `AchievementDetail.style.tsx`
+- Tester : `AchievementSection.utils.test.tsx`, `AchievementSection.test.tsx`, `achievement-card/AchievementCard.test.tsx`
+
+**Interfaces** :
+
+- Fournit : `getVisibleCount(total, columnCount, isCompact)`, prop `isCompact` de `AchievementCard` et
+  `AchievementDetail`.
+
+- [ ] **Étape 1** : `getVisibleCount` : quatre lignes en compact, deux sinon. Tests `it.each`.
+- [ ] **Étape 2** : section : `isCompact = !useBreakpoint().md`, grille sur une colonne, squelette d'une ligne de texte.
+- [ ] **Étape 3** : carte compacte : nom et libellé à gauche, niveau et score à droite (valeur seule au niveau
+      maximal), barre dessous ; ellipse en CSS ; filigrane centré sur le bord droit ; pas de badge.
+- [ ] **Étape 4** : fenêtre : `AchievementDetailModal`, marge intérieure à `--ant-padding` en compact
+      (`.ant-modal-container`, le jeton antd étant interne).
+- [ ] **Étape 5** : vérifier : tests de la section → vert, les trois preuves, puis le navigateur à 390 px et 1280 px.
+- [ ] **Étape 6** : commit `feat(achievement): show compact achievement rows on mobile`.

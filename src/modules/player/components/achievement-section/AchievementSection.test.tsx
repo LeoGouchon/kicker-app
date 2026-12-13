@@ -1,7 +1,7 @@
 import { getDefaultNormalizer, screen, waitFor, within } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../../../test/renderWithProviders.tsx';
 import type { PlayerAchievement } from '../../../../types/PlayerAchievement.type.ts';
@@ -79,6 +79,12 @@ const SEVEN_ACHIEVEMENTS: PlayerAchievement[] = [
     })),
 }));
 
+// The setup answers no to every media query, which gives the mobile layout: this one answers yes, for the desktop
+const mockDesktop = () => {
+    const matchMobile = window.matchMedia;
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ ...matchMobile(query), matches: true }));
+};
+
 const getCardNames = () =>
     screen
         .getAllByRole('button')
@@ -88,6 +94,11 @@ const getCardNames = () =>
 describe('AchievementSection', () => {
     beforeEach(() => {
         vi.mocked(useGridColumnCount).mockReturnValue(null);
+    });
+
+    // Gives the mobile matchMedia of the setup back after mockDesktop
+    afterEach(() => {
+        vi.restoreAllMocks();
     });
 
     it('shows a busy region without any card while loading', () => {
@@ -133,7 +144,21 @@ describe('AchievementSection', () => {
         expect(screen.queryByText(NONE_OBTAINED)).not.toBeInTheDocument();
     });
 
+    it('shows four compact rows on mobile, then the others on demand', async () => {
+        vi.mocked(useGridColumnCount).mockReturnValue(1);
+        const { user } = renderSection({ achievements: SEVEN_ACHIEVEMENTS });
+
+        expect(getCardNames()).toEqual(['Médaillé', 'Finaliste', 'Le patron', "Vers l'infini…"]);
+        expect(screen.getByText('Top 3 de saison')).toBeInTheDocument();
+        expect(screen.queryByText('04/03/2025')).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Voir les 3 autres succès' }));
+
+        expect(getCardNames()).toHaveLength(7);
+    });
+
     it('shows two rows of the most advanced achievements, then the others on demand', async () => {
+        mockDesktop();
         vi.mocked(useGridColumnCount).mockReturnValue(2);
         const { user } = renderSection({ achievements: SEVEN_ACHIEVEMENTS });
 
@@ -152,6 +177,7 @@ describe('AchievementSection', () => {
     });
 
     it('shows every achievement without a button when two rows hold them all', () => {
+        mockDesktop();
         vi.mocked(useGridColumnCount).mockReturnValue(4);
         renderSection({ achievements: SEVEN_ACHIEVEMENTS });
 

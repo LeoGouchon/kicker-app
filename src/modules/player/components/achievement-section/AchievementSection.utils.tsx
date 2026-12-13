@@ -233,12 +233,15 @@ export const toAchievementViews = (achievements: PlayerAchievement[], now = new 
 export const sortByLevel = (views: AchievementView[]): AchievementView[] =>
     [...views].sort((first, second) => second.level - first.level);
 
-// Rows of cards shown before « Voir plus »
+// Rows of cards shown before « Voir plus »; compact rows are lower, so more of them are shown
 const VISIBLE_ROW_COUNT = 2;
+const COMPACT_VISIBLE_ROW_COUNT = 4;
 
 // Cards shown while the section is collapsed: whole rows, or every card when the grid is not measured
-export const getVisibleCount = (total: number, columnCount: number | null): number =>
-    columnCount === null ? total : Math.min(total, columnCount * VISIBLE_ROW_COUNT);
+export const getVisibleCount = (total: number, columnCount: number | null, isCompact: boolean): number =>
+    columnCount === null
+        ? total
+        : Math.min(total, columnCount * (isCompact ? COMPACT_VISIBLE_ROW_COUNT : VISIBLE_ROW_COUNT));
 
 export const getShowMoreLabel = (hiddenCount: number): string =>
     hiddenCount === 1 ? 'Voir 1 autre succès' : `Voir les ${hiddenCount} autres succès`;

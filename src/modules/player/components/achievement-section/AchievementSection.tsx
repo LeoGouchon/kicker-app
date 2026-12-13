@@ -1,6 +1,6 @@
 import { faChevronDown, faChevronUp } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Button, Card, Empty, Flex, Result, Typography } from 'antd';
+import { Button, Card, Empty, Flex, Grid, Result, Skeleton, Typography } from 'antd';
 import { useId, useState } from 'react';
 
 import {
@@ -26,6 +26,7 @@ import { AchievementCard } from './components/achievement-card/AchievementCard.t
 import { AchievementDetail } from './components/achievement-detail/AchievementDetail.tsx';
 
 const { Text } = Typography;
+const { useBreakpoint } = Grid;
 
 type AchievementSectionProps = {
     achievements: PlayerAchievement[] | undefined;
@@ -42,12 +43,13 @@ export const AchievementSection = ({ achievements, isPending, error, onRetry }: 
     // State rather than a ref object: the grid is measured again when the skeleton gives way to the cards
     const [grid, setGrid] = useState<HTMLDivElement | null>(null);
     const columnCount = useGridColumnCount(grid);
+    const isCompact = !useBreakpoint().md;
 
     // A missing route (backend not deployed yet) or player is not a failure: the section is simply hidden
     if (isMissingResourceError(error)) return null;
 
     const views = achievements ? sortByLevel(toAchievementViews(achievements)) : [];
-    const collapsedCount = getVisibleCount(views.length, columnCount);
+    const collapsedCount = getVisibleCount(views.length, columnCount, isCompact);
     const hiddenCount = views.length - collapsedCount;
 
     const renderBody = () => {
@@ -67,10 +69,18 @@ export const AchievementSection = ({ achievements, isPending, error, onRetry }: 
 
         if (isPending) {
             return (
-                <AchievementSectionGrid ref={setGrid}>
-                    {ACHIEVEMENT_CODES.slice(0, getVisibleCount(ACHIEVEMENT_CODES.length, columnCount)).map((code) => (
-                        <Card key={code} loading size="small" />
-                    ))}
+                <AchievementSectionGrid ref={setGrid} isCompact={isCompact}>
+                    {ACHIEVEMENT_CODES.slice(0, getVisibleCount(ACHIEVEMENT_CODES.length, columnCount, isCompact)).map(
+                        (code) =>
+                            isCompact ? (
+                                // About as low as a compact row: one line, spaced by the margins of its list
+                                <Card key={code} size="small">
+                                    <Skeleton active title={false} paragraph={{ rows: 1 }} />
+                                </Card>
+                            ) : (
+                                <Card key={code} loading size="small" />
+                            )
+                    )}
                 </AchievementSectionGrid>
             );
         }
@@ -82,9 +92,14 @@ export const AchievementSection = ({ achievements, isPending, error, onRetry }: 
         return (
             <>
                 {isNoneObtained(views) && <Text type="secondary">Aucun succès obtenu pour l'instant</Text>}
-                <AchievementSectionGrid ref={setGrid} id={gridId}>
+                <AchievementSectionGrid ref={setGrid} id={gridId} isCompact={isCompact}>
                     {views.slice(0, isExpanded ? views.length : collapsedCount).map((view) => (
-                        <AchievementCard key={view.code} achievement={view} onOpen={setOpenCode} />
+                        <AchievementCard
+                            key={view.code}
+                            achievement={view}
+                            isCompact={isCompact}
+                            onOpen={setOpenCode}
+                        />
                     ))}
                 </AchievementSectionGrid>
                 {hiddenCount > 0 && (
@@ -102,6 +117,7 @@ export const AchievementSection = ({ achievements, isPending, error, onRetry }: 
                 )}
                 <AchievementDetail
                     achievement={views.find(({ code }) => code === openCode) ?? null}
+                    isCompact={isCompact}
                     onClose={() => setOpenCode(null)}
                 />
             </>

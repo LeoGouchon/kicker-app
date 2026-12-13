@@ -60,6 +60,12 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   `npx vitest run src/modules/player/components/achievement-section` (93 tests), lint (0 erreur), build, `npm test` ok ;
   appel réel à l'API reconstruite par l'agent hubscore : `unlockedRatio` présent sur les 48 niveaux de Lewis Hamilton,
   toujours un nombre (de 0 à 0,82), WINS niveau 1 à 0,607 (17 joueurs sur 28).
+- **Tâche 18** : faite. Commit `feat(achievement): show compact achievement rows on mobile`. Vérification :
+  `npx vitest run src/modules/player/components/achievement-section` (101 tests), lint (0 erreur, aucun
+  avertissement ajouté), build, `npm test` ok (227 tests) ; navigateur Orca à 390 px, thèmes sombre et clair : lignes
+  de 68 px (58 px sans barre), quatre visibles avant « Voir plus », squelette de 70 px (chargement forcé le temps de
+  la mesure), marge intérieure de la fenêtre de détail à 16 px ; à 1280 px, cartes (116 px) et fenêtre (20 × 24 px)
+  inchangées.
 
 ## Décisions
 
@@ -121,6 +127,19 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   joueurs avec au moins un match ; ratio de 0 à 1 ; toutes teams ; 0 si personne ; calcul à la lecture). Le
   pourcentage est écrit à la main avec U+202F : `Intl` met U+00A0 ou U+202F selon la version d'ICU. « Part des
   joueurs » rejoint le glossaire, distincte de la couleur de rareté.
+- **Tâche 18** (huitième à dixième retours de test) : l'utilisateur a choisi des lignes horizontales parmi trois
+  formes (tuiles sur deux colonnes, lignes, carte resserrée), puis a demandé de retirer le logo et d'ajouter la légende
+  et le score. Sous `md`, une colonne de lignes sans badge d'icône : à gauche le nom et le libellé, à droite le niveau
+  et le score (« 191 / 250 victoires », la valeur seule au niveau maximal), barre fine dessous. La date et « Niveau
+  maximal » restent dans la fenêtre de détail. « Logo » est lu comme le badge : le filigrane est gardé, centré sur le
+  bord droit (le coin haut droit est trop bas sur une ligne). Quatre lignes visibles au lieu de deux, choix de
+  l'utilisateur. Les textes sont coupés par une ellipse en CSS plutôt que par la prop `ellipsis` de `Typography`, qui
+  observe chaque carte avec un `ResizeObserver` (absent de jsdom) pour une infobulle inutile ici. Le squelette mobile
+  est une ligne de `Skeleton` : avec les marges de sa liste, il a presque la hauteur d'une ligne. Les tests de la
+  section simulent le desktop en faisant répondre oui à `matchMedia`, car le setup donne toujours le mobile. Fenêtre de
+  détail sur mobile : marge intérieure ramenée de 20 × 24 px à `--ant-padding` (16 px). Le jeton `contentPadding` de
+  `Modal` est interne à antd (absent de ses types) et la prop `styles` revient à du style inline : un composant stylé
+  vise `.ant-modal-container`, dernier recours de la convention, commenté.
 
 ## Raccourcis
 

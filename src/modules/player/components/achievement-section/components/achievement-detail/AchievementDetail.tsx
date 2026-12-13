@@ -1,6 +1,6 @@
 import { faCheck, faLock } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Button, Flex, Modal, Progress, Typography } from 'antd';
+import { Button, Flex, Progress, Typography } from 'antd';
 
 import { type AchievementView, getRarityColor } from '../../AchievementSection.utils.tsx';
 import {
@@ -9,6 +9,7 @@ import {
     AchievementDetailLevel,
     AchievementDetailLevels,
     AchievementDetailMarker,
+    AchievementDetailModal,
     AchievementDetailPanel,
     AchievementDetailSubtitle,
     AchievementDetailValue,
@@ -18,12 +19,14 @@ const { Text } = Typography;
 
 type AchievementDetailProps = {
     achievement: AchievementView | null;
+    isCompact: boolean;
     onClose: () => void;
 };
 
-export const AchievementDetail = ({ achievement, onClose }: AchievementDetailProps) => (
+export const AchievementDetail = ({ achievement, isCompact, onClose }: AchievementDetailProps) => (
     // No close icon: its label is in English, the app has no French antd locale
-    <Modal
+    <AchievementDetailModal
+        isCompact={isCompact}
         open={achievement !== null}
         onCancel={onClose}
         closable={false}
@@ -101,5 +104,5 @@ export const AchievementDetail = ({ achievement, onClose }: AchievementDetailPro
                 </Flex>
             </Flex>
         )}
-    </Modal>
+    </AchievementDetailModal>
 );

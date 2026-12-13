@@ -1,5 +1,6 @@
 import { getDefaultNormalizer, screen } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
+import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../../../../../test/renderWithProviders.tsx';
@@ -23,22 +24,31 @@ const buildAchievement = (overrides: Partial<PlayerAchievement> = {}): PlayerAch
 // The default normalizer turns the U+202F digit separator into a plain space
 const keepSpaces = { normalizer: getDefaultNormalizer({ collapseWhitespace: false }) };
 
-const renderCard = (overrides: Partial<PlayerAchievement> = {}, onOpen = vi.fn()) =>
+type RenderOptions = { onOpen?: ComponentProps<typeof AchievementCard>['onOpen']; isCompact?: boolean };
+
+const renderCard = (
+    overrides: Partial<PlayerAchievement> = {},
+    { onOpen = vi.fn(), isCompact = false }: RenderOptions = {}
+) =>
     renderWithProviders(
-        <AchievementCard achievement={toAchievementViews([buildAchievement(overrides)])[0]} onOpen={onOpen} />
+        <AchievementCard
+            achievement={toAchievementViews([buildAchievement(overrides)])[0]}
+            isCompact={isCompact}
+            onOpen={onOpen}
+        />
     );
 
 describe('AchievementCard', () => {
     it('marks a level unlocked in the last 7 days', () => {
         const [view] = toAchievementViews([buildAchievement()], new Date('2025-06-21T00:00:00Z'));
-        renderWithProviders(<AchievementCard achievement={view} onOpen={vi.fn()} />);
+        renderWithProviders(<AchievementCard achievement={view} isCompact={false} onOpen={vi.fn()} />);
 
         expect(screen.getByTitle('Palier débloqué ces 7 derniers jours')).toHaveTextContent('Nouveau');
     });
 
     it('does not mark older levels', () => {
         const [view] = toAchievementViews([buildAchievement()], new Date('2025-07-01T00:00:00Z'));
-        renderWithProviders(<AchievementCard achievement={view} onOpen={vi.fn()} />);
+        renderWithProviders(<AchievementCard achievement={view} isCompact={false} onOpen={vi.fn()} />);
 
         expect(screen.queryByText('Nouveau')).not.toBeInTheDocument();
     });
@@ -111,6 +121,53 @@ describe('AchievementCard', () => {
         expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     });
 
+    it('shows a compact row with its heading, level, score and bar, without the date', () => {
+        renderCard({}, { isCompact: true });
+
+        expect(screen.getByText('Cible à abattre')).toBeInTheDocument();
+        expect(screen.getByText('Victoires')).toBeInTheDocument();
+        expect(screen.getByText('Niveau 2 / 3')).toBeInTheDocument();
+        expect(screen.getByText('37 / 40 victoires')).toBeInTheDocument();
+        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+        expect(screen.queryByText('18/06/2025')).not.toBeInTheDocument();
+    });
+
+    it('shows a compact row not obtained with its score and bar', () => {
+        renderCard(
+            {
+                code: 'MATCHES_PLAYED',
+                level: 0,
+                currentValue: 3,
+                levels: [{ level: 1, threshold: 8, unlockedAt: null, unlockedRatio: 0.5 }],
+            },
+            { isCompact: true }
+        );
+
+        expect(screen.getByText('Non obtenu')).toBeInTheDocument();
+        expect(screen.getByText('3 / 8 matchs')).toBeInTheDocument();
+        expect(screen.getByRole('progressbar')).toBeInTheDocument();
+    });
+
+    it('shows a compact row at the maximum level with its current value and no bar', () => {
+        renderCard(
+            {
+                code: 'MATCHES_PLAYED',
+                level: 2,
+                currentValue: 5120,
+                levels: [
+                    { level: 1, threshold: 8, unlockedAt: '2025-03-04T12:31:00Z', unlockedRatio: 0.5 },
+                    { level: 2, threshold: 40, unlockedAt: '2025-06-18T17:02:00Z', unlockedRatio: 0.5 },
+                ],
+            },
+            { isCompact: true }
+        );
+
+        expect(screen.getByText('Niveau 2 / 2')).toBeInTheDocument();
+        expect(screen.queryByText('Niveau maximal')).not.toBeInTheDocument();
+        expect(screen.getByText('5\u202f120 matchs', keepSpaces)).toBeInTheDocument();
+        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    });
+
     it.each<[string, (user: UserEvent, card: HTMLElement) => Promise<void>]>([
         ['a click', (user, card) => user.click(card)],
         [
@@ -129,7 +186,7 @@ describe('AchievementCard', () => {
         ],
     ])('opens the detail on %s', async (_, interact) => {
         const onOpen = vi.fn();
-        const { user } = renderCard({}, onOpen);
+        const { user } = renderCard({}, { onOpen });
 
         await interact(user, screen.getByRole('button', { name: /Cible à abattre/ }));
 

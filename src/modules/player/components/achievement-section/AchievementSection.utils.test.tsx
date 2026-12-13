@@ -350,7 +350,16 @@ describe('getVisibleCount', () => {
         [7, 4, 7],
         [0, 3, 0],
     ])('shows %s cards on %s columns as %s', (total, columnCount, expected) => {
-        expect(getVisibleCount(total, columnCount)).toBe(expected);
+        expect(getVisibleCount(total, columnCount, false)).toBe(expected);
+    });
+
+    it.each<[number, number | null, number]>([
+        [7, null, 7],
+        [7, 1, 4],
+        [3, 1, 3],
+        [0, 1, 0],
+    ])('shows %s compact cards on %s columns as %s', (total, columnCount, expected) => {
+        expect(getVisibleCount(total, columnCount, true)).toBe(expected);
     });
 });
 

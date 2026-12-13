@@ -31,9 +31,13 @@ export const AchievementSectionTitle = styled(Typography.Title)`
     }
 `;
 
-// One column under the md breakpoint (768 px), more as the width allows
-export const AchievementSectionGrid = styled.div`
+type CompactProps = { isCompact: boolean };
+
+// Compact rows on one column under the md breakpoint (768 px); above it, as many cards per row as the width allows
+export const AchievementSectionGrid = styled('div', {
+    shouldForwardProp: (prop) => prop !== 'isCompact',
+})<CompactProps>`
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: ${({ isCompact }) => (isCompact ? '1fr' : 'repeat(auto-fill, minmax(220px, 1fr))')};
     gap: var(--ant-margin-sm);
 `;
