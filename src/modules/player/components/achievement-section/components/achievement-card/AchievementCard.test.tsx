@@ -1,4 +1,4 @@
-import { getDefaultNormalizer, screen } from '@testing-library/react';
+import { fireEvent, getDefaultNormalizer, screen } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -192,5 +192,12 @@ describe('AchievementCard', () => {
 
         expect(onOpen).toHaveBeenCalledTimes(1);
         expect(onOpen).toHaveBeenCalledWith('WINS');
+    });
+
+    it('does not scroll the page when Space opens the detail', () => {
+        renderCard();
+
+        // fireEvent returns false when the default action, here the scroll, is cancelled
+        expect(fireEvent.keyDown(screen.getByRole('button', { name: /Cible à abattre/ }), { key: ' ' })).toBe(false);
     });
 });

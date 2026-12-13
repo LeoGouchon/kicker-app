@@ -70,6 +70,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   `grep -rn "AchievementSection.style"` sur `achievement-section/components` sans résultat,
   `npx vitest run src/modules/player/components/achievement-section` (101 tests), lint (0 erreur, aucun avertissement
   sur les fichiers déplacés), build, `npm test` ok (227 tests).
+- **Tâche 20** : faite. Commit `test(achievement): check that Space does not scroll the page`. Vérification : le
+  nouveau test échoue (`expected true to be false`) quand le `preventDefault` de `AchievementCard.tsx` est commenté,
+  puis repasse une fois le fichier restauré ; `npx vitest run src/modules/player/components/achievement-section`
+  (102 tests), lint (0 erreur, 32 avertissements comme avant), build, `npm test` ok (228 tests).
 
 ## Décisions
 
