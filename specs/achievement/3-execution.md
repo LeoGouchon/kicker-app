@@ -1,6 +1,6 @@
 # Journal d'exécution : Succès sur la fiche joueur
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -198,17 +198,19 @@ avec « Réessayer », supporte un joueur sans match et lit la saison en cours (
 recalcul de l'ELO invalident les succès et les données dérivées par des fabriques de clés. Sur mobile, des lignes
 compactes remplacent les cartes et la fenêtre de détail est moins rembourrée.
 
-**À regarder en priorité à la vérification** :
+Après la vérification bloquée, les corrections (tâches 19 à 22) déplacent le badge de rareté dans
+`src/components/rarity-badge/`, protègent le `preventDefault` de la touche Espace par un test, calculent une seule fois
+le texte du niveau et la couleur de la barre, et donnent au squelette desktop la hauteur exacte de la grille chargée,
+avec la place du bouton « Voir plus ».
 
-1. **En conditions réelles** (vu en navigateur pendant les retours de test, sans parcours complet) : rendu de la
-   section en thème clair et sombre (couleurs de rareté, cartes et lignes atténuées du niveau 0, focus visible),
-   cartes au-dessus de 768 px et lignes compactes en dessous, fenêtre aux deux largeurs, squelette sans saut de mise
-   en page (70 px pour des lignes de 68 px sur mobile), retour du focus sur la carte à la fermeture.
-2. **Section masquée sur `401` en anonyme**, sans redirection vers l'identity server (`skipAuthRefresh`, `retry` du
-   hook).
-3. **Invalidations** de `useMatch.ts` et `useStats.ts` : couverture des classements, stats joueur, duos et succès
-   (relecture seulement, pas de test de hook).
-4. **Avertissements de lint ajoutés** (0 erreur) : `quotes` sur les chaînes avec apostrophe et `no-unused-vars` sur
-   des noms de paramètres de types de fonction ; le second n'est pas encore dans `docs/tech-debt.md`.
-5. **Décisions** à valider : codes de succès dans le fichier de types, liste native de la fenêtre de détail,
-   animation coupée dans un test.
+**À regarder en priorité à la nouvelle vérification** :
+
+1. **Constats 4 à 6 de la revue** : plus aucun import du `.style.tsx` de la section depuis ses sous-composants ;
+   `RarityBadge` dans les « Fichiers clés » de `docs/conventions/styling.md` ; `levelText` et `barColor` lus par la
+   carte et le détail, `levelCount` retiré.
+2. **Squelette en conditions réelles** : même hauteur en chargement et une fois chargée, à 3 et à 4 colonnes (mesuré :
+   328,4 et 284,4 px). La place du bouton est aussi réservée sur mobile : il reste 7,2 px de saut, dus aux lignes
+   compactes du squelette (70 px contre 68,2 px), laissées inchangées comme le demande le plan. À reporter en dette ou
+   à corriger, selon le choix de l'utilisateur.
+3. **Décisions** à valider : squelette dans `AchievementCard.skeleton.tsx` plutôt que dans le style de la section,
+   nom `RarityBadge`, réservation du bouton sur mobile.
