@@ -762,3 +762,87 @@ sans badge d'icône, avec la légende et le score, et une fenêtre de détail mo
       (`.ant-modal-container`, le jeton antd étant interne).
 - [ ] **Étape 5** : vérifier : tests de la section → vert, les trois preuves, puis le navigateur à 390 px et 1280 px.
 - [ ] **Étape 6** : commit `feat(achievement): show compact achievement rows on mobile`.
+
+## Corrections après vérification
+
+Ajoutées à la vérification du 2026-12-13 ([4-verification.md](4-verification.md)), choix de l'utilisateur : le constat 4
+de la revue (à corriger, trop large pour la phase Vérifier), puis les constats 5 et 6 et le reste du saut de mise en
+page du squelette, qu'il préfère corriger plutôt que reporter en dette.
+
+### Tâche 19 : Badge de rareté partagé hors de la section
+
+Constat 4 de la revue : `AchievementSectionRarityBadge` est déclaré dans `AchievementSection.style.tsx` et importé par
+`AchievementCard.style.tsx` et `AchievementDetail.style.tsx`. `docs/conventions/styling.md` interdit à un
+sous-composant d'importer le `.style.tsx` de son parent : une primitive commune va dans `src/components/`.
+
+**Fichiers** :
+
+- Créer : `src/components/rarity-badge/RarityBadge.style.tsx` (nom de comportement, à confirmer à l'implémentation)
+- Modifier : `achievement-section/AchievementSection.style.tsx` (retirer le badge),
+  `achievement-card/AchievementCard.style.tsx`, `achievement-detail/AchievementDetail.style.tsx`,
+  `docs/conventions/styling.md` (liste des primitives partagées de « Fichiers clés »)
+
+**Interfaces** :
+
+- Fournit : `RarityBadge` (prop `rarityColor: string | null`, filtrée par `shouldForwardProp`), même rendu qu'avant.
+
+- [ ] **Étape 1** : déplacer le composant stylé tel quel, sans changer son rendu, et mettre à jour les deux imports.
+- [ ] **Étape 2** : vérifier : `grep -rn "AchievementSection.style" src/modules/player/components/achievement-section/components`
+      → aucun résultat ; tests de la section → vert, puis les trois preuves.
+- [ ] **Étape 3** : commit `refactor(achievement): move the rarity badge to shared components`.
+
+### Tâche 20 : Le test de la touche Espace protège le `preventDefault`
+
+Constat 5 de la revue : le test vérifie seulement que `onOpen` est appelé ; sans `event.preventDefault()`, il reste vert
+alors que la page défilerait à l'ouverture du détail.
+
+**Fichiers** :
+
+- Tester : `achievement-card/AchievementCard.test.tsx`
+
+- [ ] **Étape 1** : ajouter `expect(fireEvent.keyDown(card, { key: ' ' })).toBe(false)` (`fireEvent` renvoie `false`
+      quand l'action par défaut est annulée).
+- [ ] **Étape 2** : vérifier que le test échoue si l'on retire le `preventDefault` de `AchievementCard.tsx`, puis le
+      remettre ; tests de la section → vert, puis les trois preuves.
+- [ ] **Étape 3** : commit `test(achievement): check that Space does not scroll the page`.
+
+### Tâche 21 : Texte du niveau et couleur de barre calculés une fois
+
+Constat 6 de la revue : « Niveau N / M » ou « Non obtenu », et le repli `rarityColor ?? 'var(--ant-color-text-tertiary)'`
+de la barre, sont écrits dans `AchievementCard.tsx` et dans `AchievementDetail.tsx`.
+
+**Fichiers** :
+
+- Modifier : `achievement-section/AchievementSection.utils.tsx`, `achievement-card/AchievementCard.tsx`,
+  `achievement-detail/AchievementDetail.tsx`
+- Tester : `AchievementSection.utils.test.tsx`
+
+**Interfaces** :
+
+- Fournit : `levelText: string` et `barColor: string` dans `AchievementView`.
+
+- [ ] **Étape 1** : calculer `levelText` (« Niveau 2 / 7 », « Non obtenu » au niveau 0) et `barColor` (couleur de
+      rareté, gris neutre au niveau 0) dans `toAchievementViews` ; tests (niveau 0, niveau atteint, niveau maximal).
+- [ ] **Étape 2** : la carte et le détail lisent ces deux champs, sans changer le rendu.
+- [ ] **Étape 3** : vérifier : tests de la section → vert, puis les trois preuves.
+- [ ] **Étape 4** : commit `refactor(achievement): compute the level text and bar colour once`.
+
+### Tâche 22 : Squelette desktop sans saut de mise en page
+
+Constaté en conditions réelles : le squelette desktop ne suit pas la carte (116 px). Le commit `792e615` (squelette de
+trois lignes) ramène le saut au chargement de 56 à 8 px à 3 colonnes et de 92 à 36 px à 4 colonnes, sans l'annuler,
+car le bouton « Voir plus » n'a pas de place réservée.
+
+**Fichiers** :
+
+- Modifier : `achievement-section/AchievementSection.tsx`, `AchievementSection.style.tsx`
+- Tester : `AchievementSection.test.tsx` (si le squelette du bouton change l'état testé)
+
+- [ ] **Étape 1** : carte de squelette à la hauteur d'une carte chargée, sans valeur en pixels écrite en dur (tokens
+      antd ou structure de la carte).
+- [ ] **Étape 2** : réserver la place du bouton « Voir plus » quand le catalogue dépasse les lignes visibles
+      (`Skeleton.Button` centré, par exemple).
+- [ ] **Étape 3** : vérifier dans le navigateur, en retardant la seule lecture des succès dans la page : hauteur de la
+      section en chargement et chargée identique (à 2 px près) à 3 et à 4 colonnes, et lignes compactes inchangées à
+      390 px ; puis tests de la section et les trois preuves.
+- [ ] **Étape 4** : commit `fix(achievement): match the desktop skeleton to the loaded grid`.
