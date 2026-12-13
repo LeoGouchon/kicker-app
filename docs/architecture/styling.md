@@ -19,7 +19,9 @@ graphiques et dates.
   disponibles en variables CSS (`--ant-color-bg-container`, `--ant-border-radius-lg`…). Aucun token n'est surchargé.
 - Variables propres au projet, injectées via `ConfigProvider tag={{ style }}` :
     - `--kicker-tag-{gold,silver,bronze,top,bottom}-{bg,color}` ;
-    - utilisées par les tags de classement (`EnhancedTable.style.tsx`).
+    - utilisées par les tags de classement (`EnhancedTable.style.tsx`) ;
+    - définies seulement sur les éléments `Tag` (style en ligne posé par le `ConfigProvider`) : un composant qui en a
+      besoin passe par un `Tag` stylé.
 - `<AntdApp>` fournit le contexte de `App.useApp()` (`message`, `modal`, `notification`).
 - Le thème emotion (`isDarkTheme`) est fourni mais n'est lu par aucun composant stylé.
 
@@ -71,7 +73,9 @@ Les règles à suivre (nommage, interdiction du style inline, couleurs) sont dan
 
 ## Dates
 
-- **Affichage** : surtout l'API native, `toLocaleDateString('fr-FR')` et `Intl.DateTimeFormat('fr-FR')`.
+- **Affichage** : surtout l'API native, `toLocaleDateString('fr-FR')` et `Intl.DateTimeFormat('fr-FR')`, au fuseau
+  du navigateur. Seules les dates de succès sont en `Europe/Paris`, quel que soit le navigateur
+  (`formatAchievementDate`, `AchievementSection.utils.tsx`) ; l'écart est en dette.
 - **`dayjs`** : utilisé uniquement là où antd l'impose (`DatePicker` de `KickerMatchCodes`).
-- **Saisons** : le calcul année/trimestre (« saison ») est réimplémenté à plusieurs endroits
-  (voir [../tech-debt.md](../tech-debt.md)).
+- **Saisons** : `getCurrentSeason` (`src/utils/currentSeason.ts`) donne la saison en cours (année, trimestre), en
+  UTC comme hubscore. Le calcul est encore réimplémenté à plusieurs endroits (voir [../tech-debt.md](../tech-debt.md)).

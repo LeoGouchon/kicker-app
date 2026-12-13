@@ -17,8 +17,6 @@ import { PublicNewMatch } from '../modules/publicNewMatch/PublicNewMatch.tsx';
 import { StatHelper } from '../modules/statHelper/StatHelper.tsx';
 import { ROUTES } from './constant.ts';
 
-export const uuidRegex = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-
 export type BreadcrumbConfig = {
     label: string;
     parents?: { label: string; path?: string }[];

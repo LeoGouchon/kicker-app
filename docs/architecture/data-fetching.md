@@ -8,7 +8,7 @@ Comment un composant obtient ou modifie des données de l'API : client axios, in
 - `src/utils/api.ts` : ré-export de `api`, le point d'import pour tous les hooks.
 - `src/main.tsx` : `new QueryClient()` (options par défaut).
 - `src/hooks/useApiEndPoint/use<Resource>.ts` : un fichier de hooks par ressource (`useMatch`, `usePlayer`,
-  `useStats`, `useKickerMatchAccessCode`…).
+  `useStats`, `useKickerMatchAccessCode`…). Les nouveaux hooks vont dans `src/hooks/api/` (`usePlayerAchievement`).
 - `src/types/<Name>.type.ts` : types des réponses et payloads.
 
 ## Client HTTP
@@ -22,7 +22,8 @@ Une seule instance axios, `realApi`, avec `baseURL: import.meta.env.VITE_API_URL
     - ce refresh est partagé : des 401 simultanés attendent le même `signinSilent()` ;
     - si le refresh échoue, `logout()` redirige vers l'identity server.
     - L'option `skipAuthRefresh: true` désactive ce comportement, par exemple pour la création de match publique
-      (`useCreatePublicMatch`).
+      (`useCreatePublicMatch`) ou la lecture des succès d'un joueur (`useGetPlayerAchievements`). Cette lecture ne
+      fait en plus aucune nouvelle tentative sur `401` / `404` (`isMissingResourceError`, `src/utils/apiError.ts`).
 - Options personnalisées déclarées par augmentation de module :
   `declare module 'axios' { interface AxiosRequestConfig { skipAuthRefresh?; skipAuth?; _authRetry? } }`.
 
@@ -41,13 +42,23 @@ export const api = import.meta.env.VITE_MOCK_API === 'true' ? mockApi : realApi;
     - la matrice de score a `staleTime` 1 h.
 - **Hooks** : `useGet<X>` (lecture), `useCreate<X>` / `useDelete<X>` / `useRevoke<X>` (mutations), plus
   `useGetInfiniteMatches` (`useInfiniteQuery`).
-- **Query keys** : tableaux plats commençant par le nom de la ressource en kebab-case (`['matches', page, size, …]`,
-  `['player-stats', playerId]`). Seul `useKickerMatchAccessCode.ts` partage une constante
-  (`['admin', 'kicker-match-codes']`). La convention cible est décrite dans
-  [../conventions/api-hooks.md](../conventions/api-hooks.md).
-- **Invalidation** : dans le `onSuccess` du hook de mutation. Par exemple, créer ou supprimer un match invalide
-  `['matches']`. Le feedback utilisateur (message, reset du formulaire) se fait dans le composant via
-  `mutate(vars, { onSuccess, onError })`.
+- **Query keys** : trois fabriques, préfixées par le nom de la ressource en kebab-case :
+    - `statsKeys` (`useStats.ts`) : `['stats']`, puis `global`, `seasons`, `player` et `duo` ;
+    - `matchKeys` (`useMatch.ts`) : `['matches']`, suivi des paramètres positionnels (`[...matchKeys.all, page, size, …]`) ;
+    - `playerAchievementKeys` (`usePlayerAchievement.ts`) : `['player-achievements', playerId]`.
+
+    Les autres hooks gardent des tableaux inline ; `useKickerMatchAccessCode.ts` partage une constante
+    (`['admin', 'kicker-match-codes']`). La convention cible est décrite dans
+    [../conventions/api-hooks.md](../conventions/api-hooks.md).
+
+- **Invalidation** : dans le `onSuccess` du hook de mutation, qui renvoie sa promesse :
+    - créer un match (connecté ou par code d'accès) invalide `matchKeys.all`, `statsKeys.all` et les succès des
+      joueurs du match ;
+    - supprimer un match ou recalculer l'ELO invalide `statsKeys.all` et les succès de tous les joueurs
+      (`playerAchievementKeys.all`), plus `matchKeys.all` pour la suppression.
+
+    Le feedback utilisateur (message, reset du formulaire) se fait dans le composant via
+    `mutate(vars, { onSuccess, onError })`.
 
 ### Parcours d'un GET (carte « Historique » du dashboard)
 

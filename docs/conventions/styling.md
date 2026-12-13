@@ -8,6 +8,8 @@ Règles pour écrire du style. Le fonctionnement du thème est décrit dans
 - `src/context/ThemeProvider.tsx` : thème antd (algorithme, `cssVar`) et variables `--kicker-*`.
 - `src/App.style.tsx` : `FlexFullWidth`, primitive de mise en page partagée.
 - `src/components/typography/Typography.style.tsx` : `TitleWithoutMargin`.
+- `src/components/rarity-badge/RarityBadge.style.tsx` : `RarityBadge`, carré teinté d'une couleur de rareté (chaque
+  usage fixe sa taille), partagé par la carte et la fenêtre de détail des succès.
 
 ## Où écrire le style
 
@@ -55,6 +57,9 @@ export const MatchCardScoreTag = styled(Tag)`…`; // habille un composant antd 
 - **En JavaScript** (options chart.js…) : `const { token } = theme.useToken();`.
 - **Espacements** : préférer les props antd (`gap="small" | "middle" | "large"`, `Flex vertical`) ou les tokens
   (`var(--ant-margin-sm)`) aux valeurs en pixels.
+- **Proximité** : ce qui va ensemble est plus proche que ce qui est séparé. Un titre et son sous-titre sont serrés
+  (interligne réduit, pas d'écart) ; un écart plus grand les sépare du groupe suivant. En pratique : un `Flex vertical`
+  par groupe, et le `gap` du parent entre les groupes. Exemple : `AchievementCard.tsx`.
 
 ## Surcharger antd
 

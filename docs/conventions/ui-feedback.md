@@ -19,7 +19,7 @@ const { message, modal, notification } = App.useApp();
   d'`antd`) ne reçoivent pas le contexte du `ConfigProvider` (thème sombre, tokens). `useMessage()` oblige à rendre
   un `contextHolder` dans chaque composant. Voir [App](https://ant.design/components/app).
 - **À ne pas utiliser** : `message.useMessage()`, `notification.useNotification()`, `Modal.confirm` statique.
-  ⚠️ `Logged`, `CreatePlayer`, `Invite` et `AppContent` utilisent encore `useMessage` ou `useNotification`.
+  ⚠️ `CreatePlayer`, `Invite` et `AppContent` utilisent encore `useMessage` ou `useNotification`.
 - **Quel outil pour quel cas** :
     - `message` : retour bref d'une action (succès, erreur) ;
     - `notification` : information longue ou persistante (processus en cours) ;
@@ -48,12 +48,12 @@ if (matches.length === 0) return <Empty description="Aucun match dans l'historiq
 return matches.map((match) => <MatchCard key={match.id} match={match} />);
 ```
 
-| État       | Composant antd                                                                                                    | Règle                                                                                                |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Erreur     | `Result status="error"` + bouton « Réessayer » (`refetch`)                                                        | **Obligatoire** : jamais de spinner infini. ⚠️ `Player.tsx` tourne indéfiniment si la requête échoue |
-| Chargement | `Skeleton` (ou `.skeleton.tsx`) pour du contenu, `Spin` pour une attente courte, prop `loading` de `Table`/`Card` | La mise en page ne doit pas sauter                                                                   |
-| Vide       | `Empty description="…"`                                                                                           | Texte explicite, pas un tableau vide muet                                                            |
-| Données    | Le rendu normal                                                                                                   | —                                                                                                    |
+| État       | Composant antd                                                                                                    | Règle                                       |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Erreur     | `Result status="error"` + bouton « Réessayer » (`refetch`)                                                        | **Obligatoire** : jamais de spinner infini. |
+| Chargement | `Skeleton` (ou `.skeleton.tsx`) pour du contenu, `Spin` pour une attente courte, prop `loading` de `Table`/`Card` | La mise en page ne doit pas sauter          |
+| Vide       | `Empty description="…"`                                                                                           | Texte explicite, pas un tableau vide muet   |
+| Données    | Le rendu normal                                                                                                   | —                                           |
 
 Avec `placeholderData: keepPreviousData`, on garde l'ancien rendu pendant le chargement de la page suivante.
 
@@ -65,8 +65,8 @@ Avec `placeholderData: keepPreviousData`, on garde l'ancien rendu pendant le cha
     ```
 - **Succès** : `message.success('Match supprimé')`. Un formulaire réussi est réinitialisé (`form.resetFields()`) ou
   redirige.
-- **Échec** : toujours un `message.error(…)`. Une mutation ne doit jamais échouer en silence. ⚠️ `NewMatch`, le reset
-  ELO de `Logged` et `useLogout` échouent sans message.
+- **Échec** : toujours un `message.error(…)`. Une mutation ne doit jamais échouer en silence. ⚠️ `NewMatch` et
+  `useLogout` échouent sans message.
 - **Message d'erreur** : afficher celui de l'API quand il existe, sinon un texte générique :
     ```ts
     const getErrorMessage = (error: unknown, fallback: string) =>

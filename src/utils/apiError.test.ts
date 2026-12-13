@@ -1,0 +1,32 @@
+import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
+import { describe, expect, it } from 'vitest';
+
+import { isMissingResourceError } from './apiError.ts';
+
+const config: InternalAxiosRequestConfig = { headers: new AxiosHeaders() };
+
+const buildHttpError = (status: number) =>
+    new AxiosError(`Request failed with status code ${status}`, undefined, config, undefined, {
+        status,
+        statusText: '',
+        headers: {},
+        config,
+        data: null,
+    });
+
+const networkError = new AxiosError('Network Error', AxiosError.ERR_NETWORK, config);
+
+describe('isMissingResourceError', () => {
+    it.each<[string, unknown, boolean]>([
+        ['a 401 response', buildHttpError(401), true],
+        ['a 404 response', buildHttpError(404), true],
+        ['a 400 response', buildHttpError(400), false],
+        ['a 500 response', buildHttpError(500), false],
+        ['a 503 response', buildHttpError(503), false],
+        ['a network error without response', networkError, false],
+        ['a plain error', new Error('boom'), false],
+        ['null', null, false],
+    ])('returns the expected value for %s', (_, error, expected) => {
+        expect(isMissingResourceError(error)).toBe(expected);
+    });
+});

@@ -5,7 +5,7 @@ Comment une URL devient une page : déclaration, protection, breadcrumb et menu.
 ## Fichiers clés
 
 - `src/routes/constant.ts` : objet `ROUTES` (chemins) et type `Route`.
-- `src/routes/index.tsx` : tableau `routes` (`AppRouteObject[]`), `breadcrumbRoutes` et `uuidRegex`.
+- `src/routes/index.tsx` : tableau `routes` (`AppRouteObject[]`) et `breadcrumbRoutes`.
 - `src/components/withProtectionRoute/WithProtectionRoute.tsx` : garde d'authentification et de rôle.
 - `src/utils/roles.ts` : `hasRole`, `hasAnyRole`, `isAdmin`, `isModeratorOrAdmin`.
 - `src/hooks/useMenuItems.tsx` : entrées du menu (Sider desktop et Drawer mobile).
@@ -36,7 +36,8 @@ export const ROUTES = { HISTORY: '/history', KICKER_MATCH_CODES: '/admin/kicker-
 
 - Le tableau est passé à `useRoutes(routes)` dans `AppContent.tsx`. Les pages sont importées statiquement (pas de
   lazy loading).
-- Paramètres : `${ROUTES.PLAYER}/:uuid` (validé dans la page avec `uuidRegex`) et `${ROUTES.RANKING}/*` (sous-chemins
+- Paramètres : `${ROUTES.PLAYER}/:uuid` (la page exige un UUID entier avec `isPlayerId`,
+  `modules/player/Player.utils.tsx`, avant tout appel à l'API) et `${ROUTES.RANKING}/*` (sous-chemins
   année/trimestre analysés à la main dans `MainStats`).
 - `ROUTES.NOT_FOUND` (`*`) attrape toutes les URL inconnues.
 

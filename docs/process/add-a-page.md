@@ -86,7 +86,8 @@ SEASON_AWARDS: '/season-awards',
 - **Page d'administration** : `breadcrumb: { label: '…', parents: [{ label: 'Admin' }] }`.
 - **Paramètre d'URL** :
     - `path: \`${ROUTES.X}/:id\``, lu avec `useParams()` ;
-    - valider la valeur, par exemple avec `uuidRegex`, et passer `enabled` à la query tant qu'elle n'est pas valide.
+    - valider la valeur entière avec une regex ancrée (`^…$`, exemple : `isPlayerId` dans
+      `src/modules/player/Player.utils.tsx`), et passer `enabled` à la query tant qu'elle n'est pas valide.
 
 ## 4. Ajouter au menu (si la page y figure)
 

@@ -5,10 +5,21 @@ import type { GlobalStats } from '../../types/GlobalStats.type.ts';
 import type { PlayerStats } from '../../types/PlayerStats.type.ts';
 import type { SeasonsStats } from '../../types/SeasonsStats.type.ts';
 import { api } from '../../utils/api.ts';
+import { playerAchievementKeys } from '../api/usePlayerAchievement.ts';
 
-export const useGetGlobalStats = ({ year, quarter }: { year?: number; quarter?: number } = {}) => {
+type GlobalStatsParams = { year?: number; quarter?: number };
+
+export const statsKeys = {
+    all: ['stats'] as const,
+    global: (params: GlobalStatsParams) => [...statsKeys.all, 'global', params] as const,
+    seasons: () => [...statsKeys.all, 'seasons'] as const,
+    player: (playerId: string | undefined) => [...statsKeys.all, 'player', playerId] as const,
+    duo: () => [...statsKeys.all, 'duo'] as const,
+};
+
+export const useGetGlobalStats = ({ year, quarter }: GlobalStatsParams = {}) => {
     return useQuery({
-        queryKey: ['global-stats', year, quarter],
+        queryKey: statsKeys.global({ year, quarter }),
         queryFn: async (): Promise<GlobalStats[]> => {
             const endpoint = year && quarter ? `/kicker/stats/season/${year}/${quarter}` : '/kicker/stats/global';
             const res = await api.get(endpoint);
@@ -24,15 +35,18 @@ export const useResetElo = () => {
         mutationFn: async () => {
             await api.post('/kicker/matches/recalculate-elo');
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['global-stats'], exact: false });
-        },
+        // The recalculation re-evaluates every player's achievements, so all of them are refreshed
+        onSuccess: () =>
+            Promise.all([
+                queryClient.invalidateQueries({ queryKey: statsKeys.all }),
+                queryClient.invalidateQueries({ queryKey: playerAchievementKeys.all }),
+            ]),
     });
 };
 
 export const useGetSeasonsStats = () => {
     return useQuery({
-        queryKey: ['seasons-stats'],
+        queryKey: statsKeys.seasons(),
         queryFn: async (): Promise<SeasonsStats> => {
             const res = await api.get('/kicker/stats/season');
             return res.data;
@@ -49,19 +63,20 @@ export const useGetSeasonsStats = () => {
     });
 };
 
-export const useGetPlayerStats = ({ playerId }: { playerId: string }) => {
+export const useGetPlayerStats = ({ playerId }: { playerId: string | undefined }) => {
     return useQuery({
-        queryKey: ['player-stats', playerId],
+        queryKey: statsKeys.player(playerId),
         queryFn: async (): Promise<PlayerStats> => {
             const res = await api.get(`/kicker/stats/player/${playerId}`);
             return res.data;
         },
+        enabled: Boolean(playerId),
     });
 };
 
 export const useGetDuoStats = () => {
     return useQuery({
-        queryKey: ['duo-stats'],
+        queryKey: statsKeys.duo(),
         queryFn: async (): Promise<DuoStats[]> => {
             const res = await api.get('/kicker/stats/duo');
             return res.data;

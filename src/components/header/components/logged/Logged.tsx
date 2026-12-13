@@ -1,4 +1,4 @@
-import { Button, Flex, message, Popover } from 'antd';
+import { App, Button, Flex, Popover } from 'antd';
 import { type ReactElement, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -14,7 +14,7 @@ export const Logged = () => {
     const { user }: { user?: UserType } = useContext(UserContext);
     const logoutMutation = useLogout();
     const navigate = useNavigate();
-    const [messageApi, contextHolder] = message.useMessage();
+    const { message } = App.useApp();
 
     const resetEloMutation = useResetElo();
 
@@ -29,10 +29,11 @@ export const Logged = () => {
     const handleResetELO = () => {
         resetEloMutation.mutate(undefined, {
             onSuccess: () => {
-                messageApi.open({
-                    type: 'success',
-                    content: 'Recalcul des ELOs effectué avec succès !',
-                });
+                message.success("Recalcul de l'ELO effectué");
+            },
+            // Fixed text: hubscore error messages are in English (accepted deviation from ui-feedback.md)
+            onError: () => {
+                message.error("Impossible de recalculer l'ELO");
             },
         });
     };
@@ -55,11 +56,8 @@ export const Logged = () => {
     );
 
     return (
-        <>
-            <Popover content={popoverContent} placement={'bottom'} trigger={'click'}>
-                <ClickyAvatar>{user?.email?.slice(0, 1).toUpperCase()}</ClickyAvatar>
-            </Popover>
-            {contextHolder}
-        </>
+        <Popover content={popoverContent} placement={'bottom'} trigger={'click'}>
+            <ClickyAvatar>{user?.email?.slice(0, 1).toUpperCase()}</ClickyAvatar>
+        </Popover>
     );
 };

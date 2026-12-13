@@ -22,7 +22,7 @@ export const PartnerList = React.memo(({ data }: { data: PlayerStats['statsPerPa
             <Title level={4} style={{ margin: 0 }}>
                 Partenaires
             </Title>
-            <Text type={'secondary'}>Du + performant au - performant</Text>
+            <Text type={'secondary'}>Au moins {MINIMUM_GAME_WITH_PLAYER} matchs ensemble, du + au - performant</Text>
             <List
                 dataSource={visiblePartner}
                 renderItem={(partner) => (
