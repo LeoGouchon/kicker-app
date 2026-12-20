@@ -38,6 +38,7 @@ Pas d'ADR pour un choix local à une feature ni pour un détail de style : ceux-
 | [0006](0006-workflow-feature.md)         | Workflow feature en quatre phases (`/gouchon:feature`), specs versionnées dans `specs/`, glossaire métier                     | Remplacé en partie par 0008 |
 | [0007](0007-tests-automatises.md)        | Tests avec Vitest, Testing Library et jsdom, obligatoires pour la logique pure, vérifiés en CI sur chaque PR                  | Proposé                     |
 | [0008](0008-plugin-workflow.md)          | Workflow feature partagé par le plugin `gouchon` (dépôt privé `claude-workflow`), profil `.claude/workflow.md` par projet     | Proposé                     |
+| [0009](0009-identite-visuelle-par-configuration-antd.md) | Identité visuelle par la configuration d'antd (ordre des leviers, palette unique, `--kicker-*` sur `:root`), polices et symboles auto-hébergés | Proposé |
 
 _À lire si_ :
 
@@ -48,4 +49,5 @@ _À lire si_ :
 - **0005** : tu crées ou déplaces des fichiers ;
 - **0006** : tu modifies le déroulé du workflow feature ou le dossier `specs/` ;
 - **0007** : tu écris des tests, tu touches à la CI ou tu remets en cause l'exigence de tests ;
-- **0008** : tu modifies les skills du workflow, le profil `.claude/workflow.md` ou l'installation du plugin.
+- **0008** : tu modifies les skills du workflow, le profil `.claude/workflow.md` ou l'installation du plugin ;
+- **0009** : tu changes le thème, la palette, les polices ou la façon de surcharger antd.

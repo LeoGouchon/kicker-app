@@ -152,4 +152,11 @@ d'un succès, où le contexte suffit (« Victoires, niveau 2 ») ; palier ; rang
 **Part des joueurs** (`unlockedRatio`, affichée « 61 % des joueurs ») :
 La part des joueurs ayant joué au moins un match qui ont obtenu un niveau de succès donné, entre 0 et 1, calculée par le
 backend. Un joueur sans match ne compte pas ; un joueur inactif compte.
-_À éviter_ : rareté (réservée à la couleur de rareté des cartes, qui dépend du numéro du niveau), taux de déblocage.
+_À éviter_ : rareté (réservée à la marque de rareté d'un niveau, qui ne dépend pas de la part des joueurs), taux de
+déblocage.
+
+**Rareté** (d'un niveau de succès) :
+La marque qui situe un niveau de succès obtenu par rapport au dernier niveau de ce succès : plus il en est proche,
+plus elle est marquée, et le dernier niveau se distingue de tous les autres. Elle dépend du numéro du niveau et du
+nombre de niveaux du succès, et non de la part des joueurs qui l'ont obtenu.
+_À éviter_ : couleur de rareté ; rareté pour parler de la part des joueurs.
