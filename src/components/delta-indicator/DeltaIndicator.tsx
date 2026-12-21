@@ -1,6 +1,8 @@
-import { faCaretDown, faCaretUp } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Typography } from 'antd';
+
+import { GLYPHS } from '../../constants.tsx';
+import { Glyph } from '../glyph/Glyph.tsx';
+import { DeltaIndicatorChip } from './DeltaIndicator.style.tsx';
 
 type DeltaIndicatorProps = {
     delta: number | null;
@@ -12,16 +14,22 @@ export const DeltaIndicator = ({ delta }: DeltaIndicatorProps) => {
     }
 
     if (delta === 0) {
-        return <Typography.Text type="secondary">= 0</Typography.Text>;
+        return (
+            <DeltaIndicatorChip tone="neutral">
+                <Glyph glyph={GLYPHS.EQUAL} />0
+            </DeltaIndicatorChip>
+        );
     }
 
     return delta > 0 ? (
-        <Typography.Text type="success">
-            <FontAwesomeIcon icon={faCaretUp} /> {delta}
-        </Typography.Text>
+        <DeltaIndicatorChip tone="positive">
+            <Glyph glyph={GLYPHS.UP} />
+            {delta}
+        </DeltaIndicatorChip>
     ) : (
-        <Typography.Text type="danger">
-            <FontAwesomeIcon icon={faCaretDown} /> {-delta}
-        </Typography.Text>
+        <DeltaIndicatorChip tone="negative">
+            <Glyph glyph={GLYPHS.DOWN} />
+            {-delta}
+        </DeltaIndicatorChip>
     );
 };

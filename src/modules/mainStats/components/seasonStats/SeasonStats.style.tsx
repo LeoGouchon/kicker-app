@@ -12,3 +12,20 @@ export const SeasonStatsBlurredEloText = styled(Typography.Text)`
     pointer-events: none;
     user-select: none;
 `;
+
+type SeasonStatsResultChipProps = {
+    isWin: boolean;
+};
+
+export const SeasonStatsResultChip = styled('span', {
+    shouldForwardProp: (prop) => prop !== 'isWin',
+})<SeasonStatsResultChipProps>`
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 2px;
+    border-radius: var(--ant-border-radius-sm);
+    line-height: 1.6;
+    background-color: ${({ isWin }) => (isWin ? 'var(--kicker-positive-bg)' : 'var(--kicker-negative)')};
+    color: ${({ isWin }) => (isWin ? 'var(--kicker-positive-on)' : 'var(--kicker-negative-on)')};
+`;

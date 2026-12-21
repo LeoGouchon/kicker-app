@@ -1,18 +1,44 @@
-import { Badge, Result, Skeleton, Space, Table, Tag, Typography } from 'antd';
-import React, { useCallback } from 'react';
+import { Result, Skeleton, Space, Table, Tag, Typography } from 'antd';
+import { memo, useCallback } from 'react';
 
 import { FlexFullWidth } from '../../../../App.style.tsx';
 import { DeltaIndicator } from '../../../../components/delta-indicator/DeltaIndicator.tsx';
+import { Glyph } from '../../../../components/glyph/Glyph.tsx';
 import { LinkPlayer } from '../../../../components/linkPlayer/LinkPlayer.tsx';
+import { GLYPHS } from '../../../../constants.tsx';
 import { useGetGlobalStats } from '../../../../hooks/useApiEndPoint/useStats.ts';
 import type { GlobalStats } from '../../../../types/GlobalStats.type.ts';
 import type { Player } from '../../../../types/Player.type.ts';
 import { getEloDelta } from '../../../../utils/eloDelta.ts';
-import { SeasonStatsBlurredEloText, SeasonStatsNewText } from './SeasonStats.style.tsx';
+import { SeasonStatsBlurredEloText, SeasonStatsNewText, SeasonStatsResultChip } from './SeasonStats.style.tsx';
 import { compareNullableNumbers, getRankEvolution, getUnrankedTag } from './SeasonStats.utils.tsx';
 
-export const SeasonStats = React.memo(
-    ({ year: selectedYear, quarter: selectedQuarter }: { year: number; quarter: number }) => {
+// Oldest result first, as before
+const renderLastMatches = (results?: boolean[]) => (
+    <Space size={'small'}>
+        {results
+            ?.slice()
+            .reverse()
+            .map((isWin, index) => (
+                <SeasonStatsResultChip
+                    key={index + isWin.toString()}
+                    isWin={isWin}
+                    role="img"
+                    aria-label={isWin ? 'Victoire' : 'Défaite'}
+                >
+                    <Glyph glyph={isWin ? GLYPHS.UP : GLYPHS.DOWN} />
+                </SeasonStatsResultChip>
+            ))}
+    </Space>
+);
+
+type SeasonStatsProps = {
+    year: number;
+    quarter: number;
+};
+
+export const SeasonStats = memo(
+    ({ year: selectedYear, quarter: selectedQuarter }: SeasonStatsProps) => {
         const isCurrentSeason = useCallback(() => {
             const currentYear = new Date().getFullYear();
             const currentQuarter = Math.floor(new Date().getMonth() / 3) + 1;
@@ -138,20 +164,7 @@ export const SeasonStats = React.memo(
                             dataIndex: 'lastMatches',
                             title: 'Dernier matches',
                             hidden: !(isCurrentSeason() || isAllTime),
-                            render: (variable) => (
-                                <Space size={'small'}>
-                                    {variable
-                                        ?.slice()
-                                        ?.reverse()
-                                        ?.map((result: boolean, index: number) => (
-                                            <Badge
-                                                key={index + result.toString()}
-                                                color={result ? 'green' : 'red'}
-                                                style={{ opacity: (index + 1) / 5 }}
-                                            />
-                                        ))}
-                                </Space>
-                            ),
+                            render: (variable?: boolean[]) => renderLastMatches(variable),
                         },
                     ]}
                 />
@@ -164,7 +177,6 @@ export const SeasonStats = React.memo(
 
                 <Table
                     loading={isLoading}
-                    style={{ width: '100%' }}
                     size={'small'}
                     dataSource={playerData?.filter((player) => player.rank === 0)}
                     pagination={false}
@@ -241,20 +253,7 @@ export const SeasonStats = React.memo(
                             dataIndex: 'lastMatches',
                             title: 'Dernier matches',
                             hidden: !(isCurrentSeason() || isAllTime),
-                            render: (variable) => (
-                                <Space size={'small'}>
-                                    {variable
-                                        ?.slice()
-                                        ?.reverse()
-                                        ?.map((result: boolean, index: number) => (
-                                            <Badge
-                                                key={index + result.toString()}
-                                                color={result ? 'green' : 'red'}
-                                                style={{ opacity: (index + 1) / 5 }}
-                                            />
-                                        ))}
-                                </Space>
-                            ),
+                            render: (variable?: boolean[]) => renderLastMatches(variable),
                         },
                     ]}
                 />

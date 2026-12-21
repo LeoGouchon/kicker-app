@@ -35,6 +35,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   code exactement (▲ ▼ ◆ ◇ ◈ ✦ ❖) ; `subset-font` 2.10.0 (BSD-3-Clause) en `devDependencies`, appelé par aucun
   script ni aucune installation ; build → `dist/assets/kicker-symbols-*.woff2` ; `Glyph.test.tsx` (8 cas), lint
   (0 erreur), `npm test` ok (307 tests).
+- **Tâche 8** : faite. Commit `style(results): show wins and losses as lime and terracotta chips`. Vérification :
+  `DeltaIndicator.test.tsx` réécrit selon le plan (4 cas au lieu de 8, d'où 303 tests au total), seul autre appelant
+  `RankingSummaryCard.tsx` inchangé (même API), tests `SeasonStats` inchangés et verts ; lint (0 erreur), build,
+  `npm test` ok (303 tests).
 
 ## Décisions
 
@@ -83,6 +87,14 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 7** : pas de `font-variant-emoji: text` : aucun des sept symboles n'est un caractère emoji Unicode et
   l'`unicode-range` les envoie d'abord à « Kicker Symbols » ; à confirmer à la vérification (Windows, puis Android et
   iOS dans la checklist). TTF source : variante `googlefonts/ttf` de l'archive.
+- **Tâche 8** : puce neutre (« = 0 ») sur fond transparent en texte secondaire. Texte rendu « =0 » / « ▲5 » sans
+  espace : la boîte de 1,2 em du glyphe et un écart de 2 px donnent l'espace visuel sans casser l'alignement.
+- **Tâche 8** : `SeasonStats` : les deux colonnes « Dernier matches » identiques passent par une fonction locale
+  `renderLastMatches` ; `React.memo` → `memo`, `type SeasonStatsProps`, `style={{ width: '100%' }}` du second tableau
+  retiré (prévu en tâche 17 ; le parent flex vertical l'étire déjà, à confirmer à l'œil).
+- **Tâche 8** : le signe d'une variation reste porté par le glyphe, masqué aux lecteurs d'écran, comme l'icône
+  FontAwesome d'avant (pas de régression). Point à regarder à la vérification : un libellé accessible (« +5 »,
+  « −3 ») sur la puce.
 
 ## Raccourcis
 
