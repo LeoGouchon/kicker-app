@@ -1,4 +1,4 @@
-import { Alert, Button, Result, Spin } from 'antd';
+import { Alert, Button, Flex, Result, Spin } from 'antd';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -19,16 +19,18 @@ export const AuthCallbackPage = () => {
     return (
         <FullscreenPage>
             {error ? (
-                <Result
-                    status="error"
-                    title="Échec de la connexion"
-                    subTitle={error}
-                    extra={<Button onClick={() => void login()}>Réessayer</Button>}
-                />
+                <Flex vertical gap="middle">
+                    <Result
+                        status="error"
+                        title="Échec de la connexion"
+                        subTitle={error}
+                        extra={<Button onClick={() => void login()}>Réessayer</Button>}
+                    />
+                    <Alert type="warning" title="Aucun token n’a été accepté." showIcon />
+                </Flex>
             ) : (
                 <Spin description="Finalisation de la connexion…" />
             )}
-            {error && <Alert type="warning" title="Aucun token n’a été accepté." showIcon />}
         </FullscreenPage>
     );
 };
