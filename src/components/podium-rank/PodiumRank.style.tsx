@@ -52,7 +52,7 @@ export const PodiumRankBox = styled('span', {
 
 export const PodiumRankBoundaryLabel = styled.span`
     margin-left: 6px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;

@@ -139,7 +139,7 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
             colorBorderSecondary: palette.borderSecondary,
             fontFamily: FONT_BODY,
             fontFamilyCode: FONT_BODY,
-            fontSize: 13,
+            fontSize: 14,
             borderRadius: 7,
             borderRadiusSM: 7,
             borderRadiusLG: 7,
@@ -280,7 +280,7 @@ const KEY_FIGURE_STYLE: CSSProperties = {
 
 // Small spaced uppercase label used for table headers, card and statistic titles.
 const LABEL_STYLE: CSSProperties = {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: 600,
     letterSpacing: '0.12em',
     textTransform: 'uppercase',

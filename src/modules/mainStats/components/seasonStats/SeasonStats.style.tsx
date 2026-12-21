@@ -38,7 +38,7 @@ export const SeasonStatsResultChip = styled('span', {
     min-width: 18px;
     border-radius: var(--ant-border-radius-sm);
     font-family: var(--kicker-font-display);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     line-height: 18px;
     background-color: ${({ isWin }) => (isWin ? 'var(--kicker-positive-bg)' : 'var(--kicker-negative)')};

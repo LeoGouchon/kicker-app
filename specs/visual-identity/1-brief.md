@@ -48,7 +48,7 @@ porteuse de sens. Aucune URL, aucun parcours ni aucune donnée ne change.
   une comparaison de quatre harmonies (complémentaire, analogue, triade, carré) puis de trois variantes avec du jaune.
 - **Formes** : trait de 1 px, rayon de 7 px, pas d'ombre dure. Espacements actuels conservés, sans effet de grille ni
   trame de points.
-- **Typographie** : JetBrains Mono pour le texte, à 13 px partout. Unbounded pour les titres (graisse 500 à 600) et les
+- **Typographie** : JetBrains Mono pour le texte, à 14 px partout (amendement du 21/12/2026 : 13 px jugé trop petit). Unbounded pour les titres (graisse 500 à 600) et les
   chiffres-clés (700, chiffres tabulaires). Étiquettes en petites capitales espacées sur les en-têtes de tableau et les
   titres de carte et de statistique. Les chiffres-clés passent par le `Statistic` d'antd, habillé une seule fois.
 - **Thèmes** : clair et sombre. Un nouveau visiteur arrive en sombre ; un choix mémorisé est respecté. Le menu latéral et
@@ -280,7 +280,7 @@ Les numéros renvoient à `cadrage/tours.md`.
   losanges (Q53) ; rendu unique par niveau, porté par la teinte et les crans (Q51). **Écart accepté** à « style
   seul » (Q5) : c'est une nouvelle règle métier d'affichage, demandée explicitement par le demandeur.
 - **Typographie** : JetBrains Mono et Unbounded (Q19, Q33), Unbounded aussi pour les titres et les chiffres-clés
-  (Q20), texte à 13 px (Q23), chiffres-clés sur `Statistic` (Q27).
+  (Q20), texte à 13 px (Q23, relevé à 14 px par l'amendement du 21/12/2026), chiffres-clés sur `Statistic` (Q27).
 - **Symboles** : Unicode autorisés, ▲ ▼ pleins (Q47), servis par un sous-ensemble auto-hébergé (Q50) de Noto Sans
   Symbols 2, dans un composant « symbole » de largeur fixe (Q55).
 - **Polices** : auto-hébergées, sans CDN (Q10).

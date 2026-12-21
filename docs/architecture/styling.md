@@ -21,7 +21,7 @@ graphiques et dates.
   valeur (absente, vide, corrompue) donne le **sombre, thème par défaut**. `useAntdTheme()` expose
   `{ isDarkTheme, mode, toggleTheme }` ; le sélecteur est `header/components/themeSwitcher`.
 - **Tokens antd** : `ConfigProvider theme={getThemeConfig(mode)}` choisit l'algorithme (sombre ou par défaut) et
-  surcharge les tokens globaux (couleurs « forêt et lime » avec action jaune (aplat seulement en clair) et accent framboise, police JetBrains Mono 13 px, rayon 7 px, trait 1 px,
+  surcharge les tokens globaux (couleurs « forêt et lime » avec action jaune (aplat seulement en clair) et accent framboise, police JetBrains Mono 14 px, rayon 7 px, trait 1 px,
   aucune ombre) et des tokens de composant (`Layout`, `Menu`, `Button`…). `cssVar` est actif : les tokens sont lus
   en variables CSS (`--ant-color-bg-container`, `--ant-border-radius-lg`…).
 - **Styles sémantiques** : `SEMANTIC_COMPONENT_CONFIG` est étalé sur le même `ConfigProvider`. Il met les titres

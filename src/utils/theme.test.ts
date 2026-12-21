@@ -51,7 +51,7 @@ describe('getThemeConfig', () => {
         expect(config.cssVar).toBeDefined();
         expect(config.token).toMatchObject({
             fontFamily: FONT_BODY,
-            fontSize: 13,
+            fontSize: 14,
             borderRadius: 7,
             borderRadiusSM: 7,
             borderRadiusLG: 7,

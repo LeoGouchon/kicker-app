@@ -100,6 +100,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   amendé, voir décisions). Vérification : `theme.test.ts` (contrastes de l'azur, du magenta, de l'item actif du menu
   et de l'action sur le panneau d'encre), `chart.test.ts`, captures avant/après dans les deux thèmes ; lint
   (0 erreur), build, `npm test` ok (376 tests, 2 ignorés).
+- **Retour de revue (taille du texte)** : fait. Commit `style(theme): raise the body text to 14 px`. Texte à 14 px
+  (au lieu de 13), titres de carte à 14 px, étiquettes en petites capitales et pastilles à 12 px (au lieu de 11) ;
+  brief amendé (21/12/2026). Vérification : `npx vitest run src/utils` (167 tests), lint (0 erreur), build ok.
 - **Retour de revue (item actif du menu)** : fait. Commit `style(shell): mark the active menu item with a tinted
   pill`. Vérification : `theme.test.ts` (84 tests, dont le contraste de l'azur sur la pastille ≥ 4,5), lint
   (0 erreur), build ok.
