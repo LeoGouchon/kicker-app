@@ -80,25 +80,21 @@ export const parseThemeMode = (value: unknown): ThemeMode =>
 const getBaseAlgorithm = (mode: ThemeMode): MappingAlgorithm =>
     mode === THEME_MODES.DARK ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm;
 
-// The dark algorithm regenerates the brand colours from a dark palette (ink, lime and terracotta drift): pin them back.
-const pinPaletteColors =
-    (palette: Palette): MappingAlgorithm =>
-    (seed, mapToken) => ({
-        ...(mapToken ?? antdTheme.defaultAlgorithm(seed)),
-        colorPrimary: palette.ink,
-        colorSuccess: palette.positive,
-        colorSuccessText: palette.positive,
-        colorError: palette.negative,
-        colorErrorText: palette.negative,
-        colorInfo: palette.ink,
-        colorWarning: palette.ink,
-        colorLink: palette.ink,
-    });
+// The dark algorithm regenerates the brand colours from a dark palette (ink, lime and terracotta drift): put back the
+// seed colours. Read from the seed, so a nested ConfigProvider (Panel) keeps its own colours.
+const keepSeedColors: MappingAlgorithm = (seed, mapToken) => ({
+    ...(mapToken ?? antdTheme.defaultAlgorithm(seed)),
+    colorPrimary: seed.colorPrimary,
+    colorSuccess: seed.colorSuccess,
+    colorSuccessText: seed.colorSuccess,
+    colorError: seed.colorError,
+    colorErrorText: seed.colorError,
+    colorInfo: seed.colorInfo,
+    colorWarning: seed.colorWarning,
+    colorLink: seed.colorLink,
+});
 
-const getAlgorithm = (mode: ThemeMode): MappingAlgorithm[] => [
-    getBaseAlgorithm(mode),
-    pinPaletteColors(PALETTES[mode]),
-];
+const getAlgorithm = (mode: ThemeMode): MappingAlgorithm[] => [getBaseAlgorithm(mode), keepSeedColors];
 
 export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
     const palette = PALETTES[mode];

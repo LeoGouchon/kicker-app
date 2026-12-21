@@ -166,6 +166,20 @@ describe('contrast (graphics, >= 3)', () => {
 });
 
 describe('getPanelThemeConfig', () => {
+    it.each(MODES.flatMap((mode) => PANEL_TONE_VALUES.map((tone) => [mode, tone] as const)))(
+        'keeps the panel colours in a nested provider (%s mode, %s tone)',
+        (mode, tone) => {
+            const root = getThemeConfig(mode);
+            const panel = getPanelThemeConfig(tone, mode);
+            // A nested ConfigProvider inherits the algorithm and merges its tokens over the parent's
+            const token = antdTheme.getDesignToken({ ...root, token: { ...root.token, ...panel.token } });
+
+            expect(token.colorPrimary).toBe(panel.token?.colorPrimary);
+            expect(token.colorText).toBe(panel.token?.colorText);
+            expect(token.colorBgContainer).toBe(panel.token?.colorBgContainer);
+        }
+    );
+
     const cases = PANEL_TONE_VALUES.flatMap((tone) => MODES.map((mode) => [tone, mode] as const));
 
     it.each(cases)('keeps text readable on the %s panel in %s mode', (tone, mode) => {

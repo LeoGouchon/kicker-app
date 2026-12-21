@@ -73,6 +73,11 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   tabulation et `aria-disabled="true"`, clic sur un lien interne, carte sans action) ; navigation inchangée (dont
   `PUBLIC_NEW_MATCH` sans utilisateur) ; `grep "kicker-panel-\|!important" src/modules/dashboard` vide ; lint
   (0 erreur), build, `npm test` ok (354 tests). Maquette de l'accueil reprise et commitée ici.
+- **Correction du thème, suite (après la tâche 14)** : faite. Commit `fix(theme): let panels keep their own colours`.
+  Vérification : le sous-agent de la tâche 14 a vu `--ant-color-primary` = encre dans le panneau `ink` (encre sur
+  encre) : l'algorithme ajouté reposait les couleurs de la palette racine, héritées par le `ConfigProvider` imbriqué.
+  Il reprend désormais les couleurs de la graine (`seed`) de chaque fournisseur. Nouveau test `keeps the panel
+  colours in a nested provider` (2 modes × 2 tons) ; lint (0 erreur), build, `npm test` ok (358 tests).
 
 ## Décisions
 
