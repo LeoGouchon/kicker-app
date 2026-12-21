@@ -1,4 +1,5 @@
 import { type ConfigProviderProps, theme as antdTheme, type ThemeConfig } from 'antd';
+import type { MappingAlgorithm } from 'antd/es/theme/interface';
 import type { CSSProperties } from 'react';
 
 export const THEME_MODES = { LIGHT: 'light', DARK: 'dark' } as const;
@@ -76,8 +77,28 @@ export const SIDER_PALETTE = {
 export const parseThemeMode = (value: unknown): ThemeMode =>
     value === THEME_MODES.LIGHT ? THEME_MODES.LIGHT : THEME_MODES.DARK;
 
-const getAlgorithm = (mode: ThemeMode) =>
+const getBaseAlgorithm = (mode: ThemeMode): MappingAlgorithm =>
     mode === THEME_MODES.DARK ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm;
+
+// The dark algorithm regenerates the brand colours from a dark palette (ink, lime and terracotta drift): pin them back.
+const pinPaletteColors =
+    (palette: Palette): MappingAlgorithm =>
+    (seed, mapToken) => ({
+        ...(mapToken ?? antdTheme.defaultAlgorithm(seed)),
+        colorPrimary: palette.ink,
+        colorSuccess: palette.positive,
+        colorSuccessText: palette.positive,
+        colorError: palette.negative,
+        colorErrorText: palette.negative,
+        colorInfo: palette.ink,
+        colorWarning: palette.ink,
+        colorLink: palette.ink,
+    });
+
+const getAlgorithm = (mode: ThemeMode): MappingAlgorithm[] => [
+    getBaseAlgorithm(mode),
+    pinPaletteColors(PALETTES[mode]),
+];
 
 export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
     const palette = PALETTES[mode];

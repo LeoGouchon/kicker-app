@@ -63,6 +63,11 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   (11 tests : index 0 = saison en cours, index 1 = encre pleine, couples distincts de 0 à 7, rebouclage, contraste
   ≥ 3 sur le conteneur dans les deux modes, rangs de récence) ; `grep -rn "hsla" src` vide ; lint (0 erreur), build,
   `npm test` ok (347 tests).
+- **Correction du thème (après la tâche 13)** : faite. Commit `fix(theme): keep palette colours under the dark
+  algorithm`. Vérification : avant, `theme.getDesignToken` donnait en sombre `colorPrimary` `#c7d1c5` (au lieu de
+  l'encre `#e6f2e4`), `colorSuccess` `#9ed25d` (au lieu de `#b6f36a`), `colorError` `#c36450` (au lieu de
+  `#e2725b`) ; nouveau test `keeps the palette colours after the antd algorithm` dans les deux modes ; lint
+  (0 erreur), build, `npm test` ok (349 tests).
 
 ## Décisions
 
@@ -154,6 +159,12 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   Saison en cours lue par `getCurrentSeason()` (UTC, `src/utils/currentSeason.ts`) au lieu d'une fonction locale en
   heure locale. `style={{}}` des deux composants passés dans `SeasonedElo.style.tsx` et `GlobalElo.style.tsx`. Dans
   `GlobalElo`, min / max et quartiles gardent leurs tokens neutres (le plan ne vise que la courbe « Général »).
+- **Correction du thème** : écart au plan de la tâche 2 (qui posait les couleurs en tokens de base, régénérés par
+  l'algorithme sombre). Plus petit changement fidèle au brief : un second algorithme dans `algorithm`
+  (`pinPaletteColors`) qui remet `colorPrimary`, `colorSuccess(Text)`, `colorError(Text)`, `colorInfo`,
+  `colorWarning`, `colorLink` aux valeurs de la palette. Les teintes dérivées (survol, actif, fonds de tag) restent
+  générées par antd à partir de ces couleurs ; à regarder à l'œil en tâche 18. Les courbes (tâche 13) gardent
+  `PALETTES` : même résultat, sans dépendre du calcul d'antd.
 
 ## Raccourcis
 

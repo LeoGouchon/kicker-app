@@ -21,8 +21,27 @@ const PANEL_TONE_VALUES = Object.values(PANEL_TONES);
 
 describe('getThemeConfig', () => {
     it('uses the dark algorithm in dark mode and the default one in light mode', () => {
-        expect(getThemeConfig(THEME_MODES.DARK).algorithm).toBe(antdTheme.darkAlgorithm);
-        expect(getThemeConfig(THEME_MODES.LIGHT).algorithm).toBe(antdTheme.defaultAlgorithm);
+        expect((getThemeConfig(THEME_MODES.DARK).algorithm as unknown[])[0]).toBe(antdTheme.darkAlgorithm);
+        expect((getThemeConfig(THEME_MODES.LIGHT).algorithm as unknown[])[0]).toBe(antdTheme.defaultAlgorithm);
+    });
+
+    it.each(MODES)('keeps the palette colours after the antd algorithm in %s mode', (mode) => {
+        const palette = PALETTES[mode];
+        const token = antdTheme.getDesignToken(getThemeConfig(mode));
+
+        expect(token).toMatchObject({
+            colorPrimary: palette.ink,
+            colorSuccess: palette.positive,
+            colorSuccessText: palette.positive,
+            colorError: palette.negative,
+            colorErrorText: palette.negative,
+            colorLink: palette.ink,
+            colorText: palette.ink,
+            colorTextSecondary: palette.inkSecondary,
+            colorBgLayout: palette.page,
+            colorBgContainer: palette.container,
+            colorBorder: palette.border,
+        });
     });
 
     it.each(MODES)('defines CSS variables, fonts, radii and no shadow in %s mode', (mode) => {
@@ -128,19 +147,22 @@ describe('contrast (graphics, >= 3)', () => {
         expect(getContrastRatio(foreground, background)).toBeGreaterThanOrEqual(3);
     });
 
-    it.each(MODES)('gives each of the 9 ramp levels of an 11-level achievement a strictly rising contrast in %s mode', (mode) => {
-        const p = PALETTES[mode];
-        const ratios = Array.from({ length: 9 }, (_, index) =>
-            getContrastRatio(mixHex(p.rarityRampStart, p.ink, index / 8), p.container)
-        );
+    it.each(MODES)(
+        'gives each of the 9 ramp levels of an 11-level achievement a strictly rising contrast in %s mode',
+        (mode) => {
+            const p = PALETTES[mode];
+            const ratios = Array.from({ length: 9 }, (_, index) =>
+                getContrastRatio(mixHex(p.rarityRampStart, p.ink, index / 8), p.container)
+            );
 
-        ratios.forEach((ratio, index) => {
-            expect(ratio).toBeGreaterThanOrEqual(3);
-            if (index > 0) {
-                expect(ratio).toBeGreaterThan(ratios[index - 1]);
-            }
-        });
-    });
+            ratios.forEach((ratio, index) => {
+                expect(ratio).toBeGreaterThanOrEqual(3);
+                if (index > 0) {
+                    expect(ratio).toBeGreaterThan(ratios[index - 1]);
+                }
+            });
+        }
+    );
 });
 
 describe('getPanelThemeConfig', () => {
