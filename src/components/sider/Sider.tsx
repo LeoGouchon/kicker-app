@@ -1,12 +1,20 @@
 import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Button, Menu } from 'antd';
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
+import { useAntdTheme } from '../../context/ThemeProvider.tsx';
 import { type MenuItem, useGetMenuItemElements } from '../../hooks/useMenuItems.tsx';
 import { ROUTES } from '../../routes/constant.ts';
-import { StyledSider } from './Sider.style.tsx';
+import { Panel } from '../panel/Panel.tsx';
+import {
+    SiderContent,
+    SiderMenu,
+    SiderMenuArea,
+    SiderToggleArea,
+    SiderToggleButton,
+    StyledSider,
+} from './Sider.style.tsx';
 
 const IS_NAV_LEFT_BAR_OPEN_STORAGE_KEY = 'isNavLeftBarOpen';
 
@@ -15,6 +23,7 @@ export const Sider = () => {
         () => localStorage.getItem(IS_NAV_LEFT_BAR_OPEN_STORAGE_KEY) === 'true'
     );
     const menuItems: MenuItem[] = useGetMenuItemElements();
+    const { isDarkTheme } = useAntdTheme();
 
     const location = useLocation();
 
@@ -34,32 +43,39 @@ export const Sider = () => {
     };
 
     return (
-        <StyledSider collapsible defaultCollapsed collapsedWidth={60} trigger={null} collapsed={!isNavLeftBarOpen}>
-            <div style={{ height: '100%', paddingBottom: '32px' }}>
-                <div style={{ height: '100%' }}>
-                    <Menu
-                        selectedKeys={selectedKey ? [selectedKey as string] : []}
-                        theme="dark"
-                        mode="inline"
-                        items={menuItems}
-                    />
-                </div>
-                <div style={{ height: 'fit-content' }}>
-                    <Button
-                        block
-                        type="primary"
-                        style={{ backgroundColor: 'transparent', border: 'none', paddingBottom: '8px' }}
-                        icon={
-                            isNavLeftBarOpen ? (
-                                <FontAwesomeIcon icon={faArrowLeft} />
-                            ) : (
-                                <FontAwesomeIcon icon={faArrowRight} />
-                            )
-                        }
-                        onClick={handleToggleNavLeftBar}
-                    />
-                </div>
-            </div>
-        </StyledSider>
+        <Panel tone="forest">
+            <StyledSider
+                collapsible
+                defaultCollapsed
+                collapsedWidth={60}
+                trigger={null}
+                collapsed={!isNavLeftBarOpen}
+                hasBorder={isDarkTheme}
+            >
+                <SiderContent>
+                    <SiderMenuArea>
+                        <SiderMenu
+                            selectedKeys={selectedKey ? [selectedKey as string] : []}
+                            mode="inline"
+                            items={menuItems}
+                        />
+                    </SiderMenuArea>
+                    <SiderToggleArea>
+                        <SiderToggleButton
+                            block
+                            type="text"
+                            icon={
+                                isNavLeftBarOpen ? (
+                                    <FontAwesomeIcon icon={faArrowLeft} />
+                                ) : (
+                                    <FontAwesomeIcon icon={faArrowRight} />
+                                )
+                            }
+                            onClick={handleToggleNavLeftBar}
+                        />
+                    </SiderToggleArea>
+                </SiderContent>
+            </StyledSider>
+        </Panel>
     );
 };

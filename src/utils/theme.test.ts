@@ -153,4 +153,16 @@ describe('getPanelThemeConfig', () => {
         expect(getContrastRatio(token.colorText ?? '', background)).toBeGreaterThanOrEqual(4.5);
         expect(getContrastRatio(token.colorTextSecondary ?? '', background)).toBeGreaterThanOrEqual(4.5);
     });
+
+    it.each(MODES)('marks the active menu item with a pale ink bar on the forest panel in %s mode', (mode) => {
+        const menu = getPanelThemeConfig(PANEL_TONES.FOREST, mode).components?.Menu ?? {};
+
+        expect(menu.itemSelectedBg).toBe('transparent');
+        expect(menu.itemSelectedColor).toBe(SIDER_PALETTE.ink);
+        expect(menu.activeBarWidth).toBe(3);
+    });
+
+    it.each(MODES)('leaves the menu tokens untouched on the ink panel in %s mode', (mode) => {
+        expect(getPanelThemeConfig(PANEL_TONES.INK, mode).components).toBeUndefined();
+    });
 });

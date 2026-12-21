@@ -166,7 +166,25 @@ const getPanelPalette = (tone: PanelTone, mode: ThemeMode) => {
 export const getPanelThemeConfig = (tone: PanelTone, mode: ThemeMode): ThemeConfig => {
     const panel = getPanelPalette(tone, mode);
 
+    // Forest panels hold the side menu and the drawer: the active item is a pale bar in ink, on no background.
+    const components: ThemeConfig['components'] =
+        tone === PANEL_TONES.FOREST
+            ? {
+                  Menu: {
+                      itemColor: panel.inkSecondary,
+                      itemHoverColor: panel.ink,
+                      itemSelectedColor: panel.ink,
+                      itemSelectedBg: 'transparent',
+                      // Width of the bar on the selected item (inline mode); the root's own border is removed.
+                      activeBarWidth: 3,
+                      activeBarBorderWidth: 0,
+                      itemMarginInline: 0,
+                  },
+              }
+            : undefined;
+
     return {
+        components,
         token: {
             colorPrimary: panel.ink,
             colorTextBase: panel.ink,

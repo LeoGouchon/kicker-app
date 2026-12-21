@@ -21,6 +21,11 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 4** : faite. Commit `feat(theme): add a Panel to recolour a zone`. Vérification : lint (0 erreur), build,
   `npm test` ok (295 tests) au troisième passage, voir la décision sur le test `SeasonStats`. Le point de vigilance 1
   n'est vérifié ici que par écrit (convention) ; le rendu réel se vérifie en tâche 5.
+- **Tâche 5** : faite. Commit `style(shell): dress the sider, drawer and header`. Vérification : rendu de
+  `<Panel tone="forest">` autour d'un `Menu` et d'un `Drawer` dans un test jetable (supprimé) : couleur de l'item
+  actif `#e6f2e4`, fond transparent, barre de 3 px, fond du tiroir `#0c1a12` malgré le portail ; aucun `style={{}}`,
+  `!important`, `React.*`, `interface` ni hex dans les fichiers touchés ; lint (0 erreur), build, `npm test` ok
+  (299 tests). Vérification dans le navigateur (barre repliée et dépliée, tiroir, deux thèmes) : à faire en tâche 18.
 
 ## Décisions
 
@@ -49,6 +54,17 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   Même durée (≈ 3,7 s, premier rendu antd à froid) sur le commit d'avant la feature (`03438f1`) et sur la branche :
   lenteur préexistante sous charge, pas une régression. Ni le test ni son délai ne sont modifiés ; à reporter en dette
   à la vérification.
+- **Tâche 5** : barre de l'item actif par `activeBarWidth: 3` (et `activeBarBorderWidth: 0`), pas
+  `activeBarBorderWidth: 3` : dans antd 6.7.2, ce dernier est la bordure droite de tout le menu. `itemMarginInline: 0`
+  pour éviter le débordement des items avec la barre. Tokens `Menu` posés sur le ton `forest` de
+  `getPanelThemeConfig` (seul endroit autorisé pour les hex), avec deux tests.
+- **Tâche 5** : `itemColor` = texte secondaire du panneau, pour que l'item actif (encre, gras, barre) se distingue.
+- **Tâche 5** : menu replié : antd ne dessine pas la barre ; règle emotion `&&` commentée qui dessine la même barre de
+  3 px. Tiroir passé de `mode="vertical"` à `inline` pour avoir la même barre (aucun sous-menu).
+- **Tâche 5** : bouton de repli en `type="text"` au lieu de `primary` + fond transparent inline ; quatre `style={{}}`
+  dans `Sider.tsx` (pas trois), d'où `SiderToggleArea` en plus. `FlexFullWidth` existant (`App.style.tsx`) réutilisé.
+  Bordure 1 px de l'en-tête de la maquette gardée, assortie à celle du contenu. Noms `Styled*` existants non renommés
+  (hors tâche, dette).
 
 ## Raccourcis
 

@@ -1,13 +1,15 @@
 import { faBars } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Button, Drawer, Flex, Tag } from 'antd';
+import { Button, Drawer, Tag } from 'antd';
 import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
 import { useContext, useState } from 'react';
 
+import { FlexFullWidth } from '../../App.style.tsx';
 import { login } from '../../auth/client.ts';
 import { UserContext } from '../../context/UserContext.tsx';
 import { type MenuItem, useGetMenuItemElements } from '../../hooks/useMenuItems.tsx';
 import { isDev } from '../../utils/envChoice.ts';
+import { Panel } from '../panel/Panel.tsx';
 import { Logged } from './components/logged/Logged.tsx';
 import { ThemeSwitcher } from './components/themeSwitcher/ThemeSwitcher.tsx';
 import { StyledHeader, StyledMenu } from './Header.style.tsx';
@@ -25,9 +27,8 @@ export const Header = () => {
     return (
         <>
             <StyledHeader ismobile={isMobile}>
-                {!isMobile &&
-                    (isDev ? <Tag color={'error'}>Dev mode</Tag> : <Tag color={'success'}>Current live!</Tag>)}
-                <Flex gap={'middle'} justify={'space-between'} style={{ width: '100%' }}>
+                {!isMobile && <Tag>{isDev ? 'Dev mode' : 'Current live!'}</Tag>}
+                <FlexFullWidth gap={'middle'} justify={'space-between'}>
                     <ThemeSwitcher />
                     {user ? (
                         <Logged />
@@ -43,17 +44,19 @@ export const Header = () => {
                             onClick={() => setIsDrawerOpen(true)}
                         />
                     )}
-                </Flex>
+                </FlexFullWidth>
             </StyledHeader>
             {isMobile && (
-                <Drawer open={isDrawerOpen} onClose={() => setIsDrawerOpen(false)}>
-                    <StyledMenu
-                        selectedKeys={[location.pathname]}
-                        mode="vertical"
-                        items={menuItems}
-                        onClick={() => setIsDrawerOpen(false)}
-                    />
-                </Drawer>
+                <Panel tone="forest">
+                    <Drawer open={isDrawerOpen} onClose={() => setIsDrawerOpen(false)}>
+                        <StyledMenu
+                            selectedKeys={[location.pathname]}
+                            mode="inline"
+                            items={menuItems}
+                            onClick={() => setIsDrawerOpen(false)}
+                        />
+                    </Drawer>
+                </Panel>
             )}
         </>
     );
