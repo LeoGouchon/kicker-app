@@ -106,6 +106,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Retour de revue (couleurs d'action)** : fait. Commit `style(theme): take the action and accent colours from the
   forest square`. Vérification : `npx vitest run src/utils` (167 tests, contrastes texte et graphiques dans les deux
   modes, dont encre sur aplat jaune), lint (0 erreur), build ok.
+- **Retour de revue (colonnes du classement sur mobile)** : fait. Commit `fix(ranking): show every column on
+  mobile`. Vérification : plus aucun `responsive` dans `SeasonStats.tsx`, tests de `mainStats` (15), lint
+  (0 erreur), build ok.
 
 ## Décisions
 
@@ -259,6 +262,9 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   framboise » : action `#ffd83d`, accent `#ec79ba` / `#b82e7c`. Le jaune est illisible en texte sur fond clair
   (1,2:1) : nouveau rôle `actionFill` (aplat des boutons primaires et du segment choisi, via `Button.colorPrimary` et
   `algorithm: true`), et en clair `action` (liens, focus, contrôles cochés) vaut l'encre.
+- **Retours de revue** : la tâche 17 masquait trois colonnes par tableau sous `md` (`responsive: ['md']`), ce que le
+  brief ne demande pas (largeurs adaptées, défilement horizontal en dernier recours). Les colonnes sont remises ; le
+  `scroll.x` déjà en place fait défiler les tableaux sur téléphone.
 
 ## Raccourcis
 

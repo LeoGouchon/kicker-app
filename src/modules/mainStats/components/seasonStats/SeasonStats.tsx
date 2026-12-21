@@ -153,21 +153,18 @@ export const SeasonStats = memo(
                         {
                             key: 'count',
                             title: 'Nb. match',
-                            responsive: ['md'],
                             dataIndex: 'totalMatches',
                             sorter: (a, b) => a.totalMatches - b.totalMatches,
                         },
                         {
                             key: 'win',
                             title: 'Victoire',
-                            responsive: ['md'],
                             sorter: (a, b) => a.wins - b.wins,
                             dataIndex: 'wins',
                         },
                         {
                             key: 'lose',
                             title: 'Défaite',
-                            responsive: ['md'],
                             sorter: (a, b) => a.losses - b.losses,
                             dataIndex: 'losses',
                         },
@@ -243,7 +240,6 @@ export const SeasonStats = memo(
                         {
                             key: 'count',
                             title: 'Nb. match',
-                            responsive: ['md'],
                             dataIndex: 'totalMatches',
                             defaultSortOrder: 'descend',
                             sorter: (a, b) => a.totalMatches - b.totalMatches,
@@ -251,14 +247,12 @@ export const SeasonStats = memo(
                         {
                             key: 'win',
                             title: 'Victoire',
-                            responsive: ['md'],
                             sorter: (a, b) => a.wins - b.wins,
                             dataIndex: 'wins',
                         },
                         {
                             key: 'lose',
                             title: 'Défaite',
-                            responsive: ['md'],
                             sorter: (a, b) => a.losses - b.losses,
                             dataIndex: 'losses',
                         },
