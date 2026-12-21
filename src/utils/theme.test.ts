@@ -1,0 +1,156 @@
+import { theme as antdTheme } from 'antd';
+import { describe, expect, it } from 'vitest';
+
+import { getContrastRatio, mixHex } from './contrast.ts';
+import {
+    FONT_BODY,
+    getKickerCssVariables,
+    getPanelThemeConfig,
+    getThemeConfig,
+    isHeadingComponent,
+    PALETTES,
+    PANEL_TONES,
+    parseThemeMode,
+    SIDER_PALETTE,
+    THEME_MODES,
+    type ThemeMode,
+} from './theme.ts';
+
+const MODES = Object.values(THEME_MODES);
+const PANEL_TONE_VALUES = Object.values(PANEL_TONES);
+
+describe('getThemeConfig', () => {
+    it('uses the dark algorithm in dark mode and the default one in light mode', () => {
+        expect(getThemeConfig(THEME_MODES.DARK).algorithm).toBe(antdTheme.darkAlgorithm);
+        expect(getThemeConfig(THEME_MODES.LIGHT).algorithm).toBe(antdTheme.defaultAlgorithm);
+    });
+
+    it.each(MODES)('defines CSS variables, fonts, radii and no shadow in %s mode', (mode) => {
+        const config = getThemeConfig(mode);
+
+        expect(config.cssVar).toBeDefined();
+        expect(config.token).toMatchObject({
+            fontFamily: FONT_BODY,
+            fontSize: 13,
+            borderRadius: 7,
+            borderRadiusSM: 7,
+            borderRadiusLG: 7,
+            boxShadow: 'none',
+            boxShadowSecondary: 'none',
+            boxShadowTertiary: 'none',
+        });
+    });
+
+    it('defines the same token keys in both modes', () => {
+        const darkKeys = Object.keys(getThemeConfig(THEME_MODES.DARK).token ?? {}).sort();
+        const lightKeys = Object.keys(getThemeConfig(THEME_MODES.LIGHT).token ?? {}).sort();
+
+        expect(darkKeys).toEqual(lightKeys);
+    });
+});
+
+describe('getKickerCssVariables', () => {
+    it('defines the same variables in both modes, without any tag variable', () => {
+        const darkKeys = Object.keys(getKickerCssVariables(THEME_MODES.DARK)).sort();
+        const lightKeys = Object.keys(getKickerCssVariables(THEME_MODES.LIGHT)).sort();
+
+        expect(darkKeys).toEqual(lightKeys);
+        expect(darkKeys.filter((key) => key.startsWith('--kicker-tag-'))).toEqual([]);
+    });
+});
+
+describe('parseThemeMode', () => {
+    it.each<[unknown, ThemeMode]>([
+        ['light', THEME_MODES.LIGHT],
+        ['dark', THEME_MODES.DARK],
+        [undefined, THEME_MODES.DARK],
+        [null, THEME_MODES.DARK],
+        ['', THEME_MODES.DARK],
+        ['blue', THEME_MODES.DARK],
+    ])('returns the expected mode for %j', (value, expected) => {
+        expect(parseThemeMode(value)).toBe(expected);
+    });
+});
+
+describe('isHeadingComponent', () => {
+    it('matches h1 to h5 only', () => {
+        expect(['h1', 'h2', 'h3', 'h4', 'h5'].every(isHeadingComponent)).toBe(true);
+        expect(isHeadingComponent('span')).toBe(false);
+        expect(isHeadingComponent('h6')).toBe(false);
+        expect(isHeadingComponent(undefined)).toBe(false);
+    });
+});
+
+type ContrastCase = [string, ThemeMode, string, string];
+
+type ModePalette = (typeof PALETTES)[ThemeMode];
+
+const getTextPairs = (p: ModePalette): [string, string, string][] => [
+    ['ink on page', p.ink, p.page],
+    ['ink on container', p.ink, p.container],
+    ['secondary text on page', p.inkSecondary, p.page],
+    ['secondary text on container', p.inkSecondary, p.container],
+    ['container on ink (action, 1st place)', p.container, p.ink],
+    ['positiveOn on positiveBg', p.positiveOn, p.positiveBg],
+    ['positive on container', p.positive, p.container],
+    ['negative on container', p.negative, p.container],
+    ['negativeOn on negative', p.negativeOn, p.negative],
+    ['sider ink on sider', SIDER_PALETTE.ink, SIDER_PALETTE.bg],
+    ['sider secondary text on sider', SIDER_PALETTE.inkSecondary, SIDER_PALETTE.bg],
+    ['"Non obtenu" on container', p.inkSecondary, p.container],
+];
+
+const getGraphicPairs = (p: ModePalette): [string, string, string][] => [
+    ['ink on container (podium, focus, previous curve)', p.ink, p.container],
+    ['positive on container (top outline, current curve)', p.positive, p.container],
+    ['negative on container (bottom outline)', p.negative, p.container],
+    ['border on container', p.border, p.container],
+    ['rarity top on container', p.rarityTop, p.container],
+    ['rarity penultimate on container', p.rarityPenultimate, p.container],
+    ['rarity ramp start on container', p.rarityRampStart, p.container],
+];
+
+const buildCases = (getPairs: typeof getTextPairs): ContrastCase[] =>
+    MODES.flatMap((mode) => getPairs(PALETTES[mode]).map(([name, fg, bg]): ContrastCase => [name, mode, fg, bg]));
+
+describe('contrast (text, >= 4.5)', () => {
+    const cases = buildCases(getTextPairs);
+
+    it.each(cases)('%s in %s mode', (_, __, foreground, background) => {
+        expect(getContrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
+    });
+});
+
+describe('contrast (graphics, >= 3)', () => {
+    const cases = buildCases(getGraphicPairs);
+
+    it.each(cases)('%s in %s mode', (_, __, foreground, background) => {
+        expect(getContrastRatio(foreground, background)).toBeGreaterThanOrEqual(3);
+    });
+
+    it.each(MODES)('gives each of the 9 ramp levels of an 11-level achievement a strictly rising contrast in %s mode', (mode) => {
+        const p = PALETTES[mode];
+        const ratios = Array.from({ length: 9 }, (_, index) =>
+            getContrastRatio(mixHex(p.rarityRampStart, p.ink, index / 8), p.container)
+        );
+
+        ratios.forEach((ratio, index) => {
+            expect(ratio).toBeGreaterThanOrEqual(3);
+            if (index > 0) {
+                expect(ratio).toBeGreaterThan(ratios[index - 1]);
+            }
+        });
+    });
+});
+
+describe('getPanelThemeConfig', () => {
+    const cases = PANEL_TONE_VALUES.flatMap((tone) => MODES.map((mode) => [tone, mode] as const));
+
+    it.each(cases)('keeps text readable on the %s panel in %s mode', (tone, mode) => {
+        const token = getPanelThemeConfig(tone, mode).token ?? {};
+        const background = token.colorBgContainer ?? '';
+
+        expect(getContrastRatio(token.colorText ?? '', background)).toBeGreaterThanOrEqual(4.5);
+        expect(getContrastRatio(token.colorTextSecondary ?? '', background)).toBeGreaterThanOrEqual(4.5);
+    });
+});

@@ -10,6 +10,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 1** : faite. Commit `feat(theme): add WCAG contrast and sRGB mix helpers`. Vérification :
   `npx vitest run src/utils/contrast.test.ts` (9 tests, `#e6f2e4` sur `#13251a` = 13,91), lint (0 erreur, 32
   avertissements existants), build, `npm test` ok (244 tests, 2 ignorés déjà en dette).
+- **Tâche 2** : faite. Commit `feat(theme): define the forest and lime palette`. Vérification :
+  `theme.test.ts` (56 tests : configuration, variables, `parseThemeMode`, contrastes texte ≥ 4,5 et graphiques ≥ 3
+  dans les deux modes, rampe de rareté à 11 niveaux, panneaux), lint (0 erreur), build, `npm test` ok (295 tests).
+  Tous les noms de tokens du plan existent dans antd 6.7.2.
 
 ## Décisions
 
@@ -21,6 +25,15 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   (habillage), tâche 14 (accueil). Les sous-agents ne commitent pas : chaque commit est fait à la main, fichier par
   fichier, pour ne pas embarquer la maquette d'une tâche suivante ; un commit intermédiaire peut donc ne pas compiler
   seul, seul l'état de la branche après chaque tâche est prouvé.
+
+- **Tâche 2** : tokens de la maquette absents de la liste du plan retirés (tailles de titres `fontSizeHeading1-5`,
+  `wireframe`, `Layout.footerBg`/`triggerBg`/`headerHeight`, `Table.headerSplitColor`, `letterSpacing` du display) ;
+  la liste du plan fait foi ; si un écran en souffre, la tâche 18 le corrige par token.
+- **Tâche 2** : `getPanelThemeConfig` pose fond (`colorBgContainer`, `colorBgElevated`, `colorBgLayout`), texte
+  (`colorText`, `colorTextSecondary`, `colorTextBase`), bordures et aussi `colorPrimary` = encre du panneau, sinon
+  l'encre héritée du thème clair serait illisible sur le fond forêt. Panneau `ink` : texte et texte secondaire =
+  conteneur, bordure = encre (aplat sans contour visible).
+- **Tâche 2** : `isHeadingComponent` de la maquette gardé et exporté (utilisé par les styles sémantiques des titres).
 
 ## Raccourcis
 

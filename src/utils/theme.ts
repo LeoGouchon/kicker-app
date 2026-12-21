@@ -1,0 +1,249 @@
+import { type ConfigProviderProps, theme as antdTheme, type ThemeConfig } from 'antd';
+import type { CSSProperties } from 'react';
+
+export const THEME_MODES = { LIGHT: 'light', DARK: 'dark' } as const;
+export type ThemeMode = (typeof THEME_MODES)[keyof typeof THEME_MODES];
+
+export const FONT_BODY = '\'JetBrains Mono Variable\', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+export const FONT_DISPLAY = '\'Unbounded Variable\', \'JetBrains Mono Variable\', system-ui, sans-serif';
+export const FONT_SYMBOLS = '\'Kicker Symbols\'';
+
+// "Forest and lime" palette: tinted neutrals, lime for positive, terracotta for negative, amber for achievement tops.
+type Palette = {
+    page: string;
+    container: string;
+    ink: string;
+    inkSecondary: string;
+    border: string;
+    borderSecondary: string;
+    positive: string;
+    positiveBg: string;
+    positiveOn: string;
+    negative: string;
+    negativeOn: string;
+    rarityTop: string;
+    rarityPenultimate: string;
+    rarityOff: string;
+    rarityRampStart: string;
+};
+
+export const PALETTES: Record<ThemeMode, Palette> = {
+    dark: {
+        page: '#0c1a12',
+        container: '#13251a',
+        ink: '#e6f2e4',
+        inkSecondary: '#9fb8a6',
+        border: '#5f7a67',
+        borderSecondary: '#24392b',
+        positive: '#b6f36a',
+        positiveBg: '#b6f36a',
+        positiveOn: '#0c1a12',
+        negative: '#e2725b',
+        negativeOn: '#0c1a12',
+        rarityTop: '#f2a93b',
+        rarityPenultimate: '#99742e',
+        rarityOff: '#3a5243',
+        rarityRampStart: '#5f7a67',
+    },
+    light: {
+        page: '#eef3e8',
+        container: '#f9fbf5',
+        ink: '#10291b',
+        inkSecondary: '#4a6352',
+        border: '#7d9284',
+        borderSecondary: '#d3ddd0',
+        positive: '#2f6b12',
+        positiveBg: '#b6f36a',
+        positiveOn: '#10291b',
+        negative: '#a8482a',
+        negativeOn: '#f9fbf5',
+        rarityTop: '#8f5400',
+        rarityPenultimate: '#aa7e3d',
+        rarityOff: '#c2cec5',
+        rarityRampStart: '#7d9284',
+    },
+};
+
+// The side menu and the mobile drawer keep the darkest tint of the family in both modes.
+export const SIDER_PALETTE = {
+    bg: '#0c1a12',
+    ink: '#e6f2e4',
+    inkSecondary: '#9fb8a6',
+    border: '#24392b',
+} as const;
+
+/** Reads a stored theme: only `'light'` gives the light mode, anything else falls back to dark. */
+export const parseThemeMode = (value: unknown): ThemeMode =>
+    value === THEME_MODES.LIGHT ? THEME_MODES.LIGHT : THEME_MODES.DARK;
+
+const getAlgorithm = (mode: ThemeMode) =>
+    mode === THEME_MODES.DARK ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm;
+
+export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
+    const palette = PALETTES[mode];
+
+    return {
+        algorithm: getAlgorithm(mode),
+        cssVar: {},
+        token: {
+            colorPrimary: palette.ink,
+            colorSuccess: palette.positive,
+            colorError: palette.negative,
+            colorInfo: palette.ink,
+            colorWarning: palette.ink,
+            colorLink: palette.ink,
+            colorTextBase: palette.ink,
+            colorText: palette.ink,
+            colorTextSecondary: palette.inkSecondary,
+            colorBgLayout: palette.page,
+            colorBgContainer: palette.container,
+            colorBgElevated: palette.container,
+            colorBorder: palette.border,
+            colorBorderSecondary: palette.borderSecondary,
+            fontFamily: FONT_BODY,
+            fontFamilyCode: FONT_BODY,
+            fontSize: 13,
+            borderRadius: 7,
+            borderRadiusSM: 7,
+            borderRadiusLG: 7,
+            borderRadiusXS: 4,
+            lineWidth: 1,
+            lineWidthFocus: 2,
+            boxShadow: 'none',
+            boxShadowSecondary: 'none',
+            boxShadowTertiary: 'none',
+            fontWeightStrong: 600,
+        },
+        components: {
+            Layout: {
+                siderBg: SIDER_PALETTE.bg,
+                headerBg: palette.container,
+                bodyBg: palette.page,
+            },
+            Menu: {
+                itemBorderRadius: 7,
+            },
+            Button: {
+                primaryColor: palette.container,
+                primaryShadow: 'none',
+                defaultShadow: 'none',
+                dangerShadow: 'none',
+                fontWeight: 600,
+            },
+            Card: {
+                headerFontSize: 13,
+            },
+            Table: {
+                headerBg: 'transparent',
+            },
+            Segmented: {
+                itemSelectedBg: palette.ink,
+                itemSelectedColor: palette.container,
+            },
+            Statistic: {
+                contentFontSize: 28,
+            },
+            Progress: {
+                remainingColor: palette.borderSecondary,
+            },
+        },
+    };
+};
+
+export const PANEL_TONES = { FOREST: 'forest', INK: 'ink' } as const;
+export type PanelTone = (typeof PANEL_TONES)[keyof typeof PANEL_TONES];
+
+const getPanelPalette = (tone: PanelTone, mode: ThemeMode) => {
+    if (tone === PANEL_TONES.FOREST) {
+        return SIDER_PALETTE;
+    }
+    const palette = PALETTES[mode];
+    // Flat ink surface: container-coloured text, border blended into the surface.
+    return { bg: palette.ink, ink: palette.container, inkSecondary: palette.container, border: palette.ink };
+};
+
+/** Theme of a recoloured subtree (nested ConfigProvider): background, text and border tokens. */
+export const getPanelThemeConfig = (tone: PanelTone, mode: ThemeMode): ThemeConfig => {
+    const panel = getPanelPalette(tone, mode);
+
+    return {
+        token: {
+            colorPrimary: panel.ink,
+            colorTextBase: panel.ink,
+            colorText: panel.ink,
+            colorTextSecondary: panel.inkSecondary,
+            colorBgLayout: panel.bg,
+            colorBgContainer: panel.bg,
+            colorBgElevated: panel.bg,
+            colorBorder: panel.border,
+            colorBorderSecondary: panel.border,
+        },
+    };
+};
+
+const HEADING_STYLE: CSSProperties = {
+    fontFamily: FONT_DISPLAY,
+    fontWeight: 600,
+};
+
+const KEY_FIGURE_STYLE: CSSProperties = {
+    fontFamily: FONT_DISPLAY,
+    fontWeight: 700,
+    fontVariantNumeric: 'tabular-nums',
+};
+
+// Small spaced uppercase label used for table headers, card and statistic titles.
+const LABEL_STYLE: CSSProperties = {
+    fontSize: 11,
+    fontWeight: 600,
+    letterSpacing: '0.12em',
+    textTransform: 'uppercase',
+    color: 'var(--ant-color-text-secondary)',
+};
+
+const HEADING_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5']);
+
+export const isHeadingComponent = (component: unknown): boolean =>
+    typeof component === 'string' && HEADING_TAGS.has(component);
+
+// Component-level semantic styles, spread on the ConfigProvider.
+export const SEMANTIC_COMPONENT_CONFIG = {
+    typography: {
+        styles: ({ props }) => (isHeadingComponent(props.component) ? { root: HEADING_STYLE } : {}),
+    },
+    statistic: {
+        styles: { title: LABEL_STYLE, content: KEY_FIGURE_STYLE },
+    },
+    card: {
+        styles: { title: LABEL_STYLE },
+    },
+    table: {
+        styles: { header: { cell: LABEL_STYLE } },
+    },
+    modal: {
+        styles: { title: HEADING_STYLE },
+    },
+    drawer: {
+        styles: { title: HEADING_STYLE },
+    },
+} satisfies Pick<ConfigProviderProps, 'typography' | 'statistic' | 'card' | 'table' | 'modal' | 'drawer'>;
+
+// Project-specific CSS variables, read by styled components as `var(--kicker-*)`.
+export const getKickerCssVariables = (mode: ThemeMode): Record<string, string> => {
+    const palette = PALETTES[mode];
+
+    return {
+        '--kicker-positive': palette.positive,
+        '--kicker-positive-bg': palette.positiveBg,
+        '--kicker-positive-on': palette.positiveOn,
+        '--kicker-negative': palette.negative,
+        '--kicker-negative-on': palette.negativeOn,
+        '--kicker-rarity-top': palette.rarityTop,
+        '--kicker-rarity-penultimate': palette.rarityPenultimate,
+        '--kicker-rarity-off': palette.rarityOff,
+        '--kicker-rarity-ramp-start': palette.rarityRampStart,
+        '--kicker-rarity-ramp-end': palette.ink,
+        '--kicker-font-display': FONT_DISPLAY,
+        '--kicker-font-symbols': FONT_SYMBOLS,
+    };
+};
