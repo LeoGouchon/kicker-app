@@ -1,112 +1,28 @@
 import styled from '@emotion/styled';
-import { Card, Flex } from 'antd';
-import type { ComponentProps } from 'react';
+import { Flex, Typography } from 'antd';
 
-type DashboardCardType = 'primary' | 'secondary' | 'superior';
-type AntCardProps = Omit<ComponentProps<typeof Card>, 'type'>;
-
-type DashboardCardProps = AntCardProps & {
-    disabled?: boolean;
-    flex?: number;
-    type?: DashboardCardType;
+type DashboardCardContentProps = {
+    isCompact?: boolean;
 };
 
-const dashboardCardTypeStyles: Record<DashboardCardType, string> = {
-    primary: `
-        background: var(--ant-color-primary-bg);
-        border-color: var(--ant-color-primary-border);
-
-        * {
-            color: var(--ant-color-primary) !important;
-        }
-
-        &:hover {
-            background: var(--ant-color-primary-bg-hover);
-            border-color: var(--ant-color-primary-border-hover);
-        }
-
-        &:hover * {
-            color: var(--ant-color-primary-hover) !important;
-        }
-
-        &:active * {
-            color: var(--ant-color-primary-active) !important;
-        }
-    `,
-    secondary: `
-        border-color: var(--ant-color-border);
-
-        &:hover {
-            background: var(--ant-color-fill-secondary);
-            border-color: var(--ant-color-border);
-        }
-
-        &:active {
-            background: var(--ant-color-fill);
-        }
-    `,
-    superior: `
-        border-color: transparent;
-        background:
-            linear-gradient(45deg, var(--ant-blue-1), var(--ant-purple-1)) padding-box,
-            linear-gradient(45deg, var(--ant-color-primary), var(--ant-purple-5)) border-box;
-
-        * {
-            color: var(--ant-color-primary) !important;
-        }
-
-        &:hover {
-            background:
-                linear-gradient(135deg, var(--ant-blue-2), var(--ant-purple-2)) padding-box,
-                linear-gradient(135deg, var(--ant-color-primary-hover), var(--ant-purple-6)) border-box;
-        }
-
-        &:hover * {
-            color: var(--ant-purple-6) !important;
-        }
-
-        &:active {
-            background:
-                linear-gradient(135deg, var(--ant-blue-3), var(--ant-purple-3)) padding-box,
-                linear-gradient(135deg, var(--ant-color-primary-active), var(--ant-purple-7)) border-box;
-        }
-
-        &:active * {
-            color: var(--ant-purple-7) !important;
-        }
-    `,
-};
-
-const BaseDashboardCard = ({ disabled: _disabled, flex: _flex, type: _type, ...cardProps }: DashboardCardProps) => {
-    void _disabled;
-    void _flex;
-    void _type;
-
-    return <Card {...cardProps} />;
-};
-
-export const DashboardCard = styled(BaseDashboardCard)<DashboardCardProps>`
-    border-radius: 8px;
-    cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
-    opacity: ${({ disabled }) => (disabled ? 0.55 : 1)};
-    flex: ${({ flex }) => flex || 1};
-    ${({ type }) => type && dashboardCardTypeStyles[type]};
+export const DashboardCardContent = styled(Flex, {
+    shouldForwardProp: (prop) => prop !== 'isCompact',
+})<DashboardCardContentProps>`
+    min-height: ${({ isCompact }) => (isCompact ? 'unset' : '104px')};
 `;
 
-export const HoverableDashboardCard = styled(DashboardCard)<DashboardCardProps>`
-    ${({ type = 'primary' }) => dashboardCardTypeStyles[type]};
+export const DashboardCardTitle = styled(Typography.Title)`
+    && {
+        margin: 0;
+    }
 `;
 
-export const CardContent = styled(Flex)`
-    min-height: 104px;
-`;
-
-export const IconWrapper = styled(Flex)`
+export const DashboardIconWrapper = styled(Flex)`
     width: 40px;
     height: 40px;
-    border-radius: 8px;
-    color: var(--ant-color-primary);
-    background: var(--ant-color-primary-bg);
+    border-radius: var(--ant-border-radius);
+    color: var(--ant-color-text);
+    background: var(--ant-color-bg-container);
     flex: 0 0 auto;
     font-size: var(--ant-font-size-lg);
 `;

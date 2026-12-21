@@ -1,6 +1,6 @@
 import { faSquarePlus } from '@fortawesome/free-regular-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Flex, Typography } from 'antd';
+import { Flex } from 'antd';
 import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
 import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -9,9 +9,10 @@ import { FlexFullWidth } from '../../App.style.tsx';
 import { TitleWithoutMargin } from '../../components/typography/Typography.style.tsx';
 import { UserContext } from '../../context/UserContext.tsx';
 import { type Route, ROUTES } from '../../routes/constant.ts';
+import { DashboardCard } from './components/dashboard-card/DashboardCard.tsx';
 import { HistorySummaryCard } from './components/HistorySummaryCard.tsx';
 import { RankingSummaryCard } from './components/RankingSummaryCard.tsx';
-import { CardContent, HoverableDashboardCard, IconWrapper } from './Dashboard.style.tsx';
+import { DashboardCardContent, DashboardCardTitle, DashboardIconWrapper } from './Dashboard.style.tsx';
 
 export const Dashboard = () => {
     const navigate = useNavigate();
@@ -29,41 +30,21 @@ export const Dashboard = () => {
             <TitleWithoutMargin>{user ? `Bonjour ${user.player?.firstname}` : 'Tableau de bord'}</TitleWithoutMargin>
             <FlexFullWidth vertical gap={'medium'}>
                 <FlexFullWidth gap={'medium'} vertical={isMobile} wrap={!isMobile}>
-                    <HoverableDashboardCard
-                        key={'new-match'}
-                        onClick={() => handleCardClick(ROUTES.NEW_MATCH)}
-                        flex={2}
-                        type={'superior'}
-                    >
-                        <CardContent gap="middle" align={'baseline'}>
+                    <DashboardCard tone="ink" flex={2} onActivate={() => handleCardClick(ROUTES.NEW_MATCH)}>
+                        <DashboardCardContent gap="middle" align={'baseline'}>
                             <Flex justify="space-between" align="flex-start" gap="small">
-                                <IconWrapper align="center" justify="center">
+                                <DashboardIconWrapper align="center" justify="center">
                                     <FontAwesomeIcon icon={faSquarePlus} />
-                                </IconWrapper>
+                                </DashboardIconWrapper>
                             </Flex>
-                            <Typography.Title level={4} style={{ margin: 0 }}>
-                                Enregistrer un nouveau match
-                            </Typography.Title>
-                        </CardContent>
-                    </HoverableDashboardCard>
-                    <HoverableDashboardCard
-                        key={'mathematics'}
-                        onClick={() => handleCardClick(ROUTES.STATS_HELPER)}
-                        flex={1}
-                        type={'secondary'}
-                    >
-                        <CardContent
-                            align={'baseline'}
-                            gap={isMobile ? undefined : 'middle'}
-                            style={{
-                                minHeight: 'unset',
-                            }}
-                        >
-                            <Typography.Title level={4} style={{ margin: 0 }}>
-                                Comprendre les points
-                            </Typography.Title>
-                        </CardContent>
-                    </HoverableDashboardCard>
+                            <DashboardCardTitle level={4}>Enregistrer un nouveau match</DashboardCardTitle>
+                        </DashboardCardContent>
+                    </DashboardCard>
+                    <DashboardCard tone="forest" flex={1} onActivate={() => handleCardClick(ROUTES.STATS_HELPER)}>
+                        <DashboardCardContent align={'baseline'} gap={isMobile ? undefined : 'middle'} isCompact>
+                            <DashboardCardTitle level={4}>Comprendre les points</DashboardCardTitle>
+                        </DashboardCardContent>
+                    </DashboardCard>
                 </FlexFullWidth>
                 <FlexFullWidth gap={'medium'} vertical={isMobile} wrap={!isMobile}>
                     <RankingSummaryCard />

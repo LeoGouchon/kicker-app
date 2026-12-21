@@ -1,16 +1,16 @@
-import { Empty, Skeleton, Typography } from 'antd';
-import type { MouseEvent } from 'react';
+import { Empty, Skeleton } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import { MatchLine } from '../../../components/matchLine/MatchLine.tsx';
 import { useGetMatches } from '../../../hooks/useApiEndPoint/useMatch.ts';
 import { ROUTES } from '../../../routes/constant.ts';
 import {
-    CardContent,
+    DashboardCardContent,
+    DashboardCardTitle,
     HistorySummaryList,
     HistorySummaryMatchLine,
-    HoverableDashboardCard,
 } from '../Dashboard.style.tsx';
+import { DashboardCard } from './dashboard-card/DashboardCard.tsx';
 
 export const HistorySummaryCard = () => {
     const navigate = useNavigate();
@@ -21,14 +21,6 @@ export const HistorySummaryCard = () => {
     });
 
     const matches = data?.content ?? [];
-
-    const handleCardClick = (event: MouseEvent<HTMLDivElement>) => {
-        if (event.target instanceof Element && event.target.closest('a')) {
-            return;
-        }
-
-        navigate(ROUTES.HISTORY);
-    };
 
     let content;
     if (isLoading) {
@@ -52,13 +44,11 @@ export const HistorySummaryCard = () => {
     }
 
     return (
-        <HoverableDashboardCard type={'secondary'} key={'history-summary'} onClick={handleCardClick} flex={1}>
-            <CardContent vertical justify="space-between" gap="middle">
-                <Typography.Title level={4} style={{ margin: 0 }}>
-                    Historique
-                </Typography.Title>
+        <DashboardCard flex={1} onActivate={() => navigate(ROUTES.HISTORY)}>
+            <DashboardCardContent vertical justify="space-between" gap="middle">
+                <DashboardCardTitle level={4}>Historique</DashboardCardTitle>
                 {content}
-            </CardContent>
-        </HoverableDashboardCard>
+            </DashboardCardContent>
+        </DashboardCard>
     );
 };

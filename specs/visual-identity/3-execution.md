@@ -68,6 +68,11 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   l'encre `#e6f2e4`), `colorSuccess` `#9ed25d` (au lieu de `#b6f36a`), `colorError` `#c36450` (au lieu de
   `#e2725b`) ; nouveau test `keeps the palette colours after the antd algorithm` dans les deux modes ; lint
   (0 erreur), build, `npm test` ok (349 tests).
+- **Tâche 14** : faite. Commit `style(dashboard): ink and forest cards reachable by keyboard`. Vérification :
+  `DashboardCard.test.tsx` (atteinte par `user.tab()`, Entrée puis Espace, clic, désactivée sans appel ni arrêt de
+  tabulation et `aria-disabled="true"`, clic sur un lien interne, carte sans action) ; navigation inchangée (dont
+  `PUBLIC_NEW_MATCH` sans utilisateur) ; `grep "kicker-panel-\|!important" src/modules/dashboard` vide ; lint
+  (0 erreur), build, `npm test` ok (354 tests). Maquette de l'accueil reprise et commitée ici.
 
 ## Décisions
 
@@ -165,6 +170,14 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   `colorWarning`, `colorLink` aux valeurs de la palette. Les teintes dérivées (survol, actif, fonds de tag) restent
   générées par antd à partir de ces couleurs ; à regarder à l'œil en tâche 18. Les courbes (tâche 13) gardent
   `PALETTES` : même résultat, sans dépendre du calcul d'antd.
+- **Tâche 14** : contour de focus en `token.colorPrimary` lu **hors** du `Panel` (encre du thème autour de la
+  carte), pas `var(--ant-color-primary)` qui, dans la carte, vaudrait celui du panneau, peu visible sur la page.
+  Sans `onActivate`, la carte reste un `Card` simple (pas de `role="button"` ni d'arrêt de tabulation : la carte du
+  classement n'a pas d'action). Clic ou touche venant d'un lien ou bouton interne : pas d'activation de la carte
+  (généralise le `closest('a')` de `HistorySummaryCard`). `DashboardCardTitle` remplace `style={{ margin: 0 }}`.
+  Carré d'icône dans la carte encre : fond = encre du panneau, l'icône claire seule ressort (conforme au plan).
+- **Tâche 14** : à reporter en dette à la vérification : carte d'historique en `role="button"` qui contient des liens
+  (préexistant) ; `styling.md` parle encore d'« une douzaine » de `!important` (à mettre à jour en tâche 17).
 
 ## Raccourcis
 

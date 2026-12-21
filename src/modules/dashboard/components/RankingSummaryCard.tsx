@@ -8,12 +8,13 @@ import type { GlobalStats } from '../../../types/GlobalStats.type.ts';
 import type { Player } from '../../../types/Player.type.ts';
 import { getEloDelta } from '../../../utils/eloDelta.ts';
 import {
-    CardContent,
-    HoverableDashboardCard,
+    DashboardCardContent,
+    DashboardCardTitle,
     RankingSummaryList,
     RankingSummaryRow,
     RankingSummarySections,
 } from '../Dashboard.style.tsx';
+import { DashboardCard } from './dashboard-card/DashboardCard.tsx';
 
 const getCurrentSeason = () => {
     const now = new Date();
@@ -83,11 +84,9 @@ export const RankingSummaryCard = () => {
     const { isLoading: isOverallRankingLoading, data: overallRanking } = useGetGlobalStats();
 
     return (
-        <HoverableDashboardCard key={'ranking-summary'} flex={2} type={'secondary'}>
-            <CardContent vertical gap="middle">
-                <Typography.Title level={4} style={{ margin: 0 }}>
-                    Classement
-                </Typography.Title>
+        <DashboardCard flex={2}>
+            <DashboardCardContent vertical gap="middle">
+                <DashboardCardTitle level={4}>Classement</DashboardCardTitle>
                 <RankingSummarySections vertical={isMobile}>
                     <RankingSummary
                         isLoading={isSeasonRankingLoading}
@@ -100,7 +99,7 @@ export const RankingSummaryCard = () => {
                         title="General"
                     />
                 </RankingSummarySections>
-            </CardContent>
-        </HoverableDashboardCard>
+            </DashboardCardContent>
+        </DashboardCard>
     );
 };
