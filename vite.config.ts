@@ -5,6 +5,10 @@ import { defineConfig } from 'vite';
 // https://vite.dev/config/
 export default defineConfig({
     plugins: [react()],
+    build: {
+        // Fonts are always served as files, even the small symbol subset (only fetched when its unicode-range is used)
+        assetsInlineLimit: (filePath) => (filePath.endsWith('.woff2') ? false : undefined),
+    },
     test: {
         environment: 'jsdom',
         include: ['src/**/*.test.{ts,tsx}', 'middleware.test.ts'],

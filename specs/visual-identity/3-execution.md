@@ -29,6 +29,12 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 6** : faite. Commit `style(fullscreen): replace the Unsplash photo with a local backdrop`. Vérification :
   `grep -rn "unsplash" src` vide ; `/auth/callback` (chargement et erreur), déconnexion et invitation passent par
   `FullscreenPage` ; lint (0 erreur), build, `npm test` ok (299 tests).
+- **Tâche 7** : faite. Commit `feat(glyph): self-host the symbol subset and add a fixed-width Glyph`. Vérification :
+  source `NotoSansSymbols2-v2.008.zip` (release `NotoSansSymbols2-v2.008` de `notofonts/symbols`), table `name` lue :
+  « Version 2.008 », copyright Noto Project Authors, OFL 1.1 sans nom réservé ; woff2 de 2 680 octets, 7 points de
+  code exactement (▲ ▼ ◆ ◇ ◈ ✦ ❖) ; `subset-font` 2.10.0 (BSD-3-Clause) en `devDependencies`, appelé par aucun
+  script ni aucune installation ; build → `dist/assets/kicker-symbols-*.woff2` ; `Glyph.test.tsx` (8 cas), lint
+  (0 erreur), `npm test` ok (307 tests).
 
 ## Décisions
 
@@ -71,6 +77,12 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 6** : terrain sans barres de joueurs (contour, ligne médiane, rond central, deux buts) ; SVG positionné en
   absolu dans le `Card` plutôt qu'un sélecteur `.ant-card-body`. `tech-debt.md` : « `GlobalWrapper` ×3 » passé à ×2
   (un des trois renommé) ; Prettier a réaligné le tableau, seules trois cellules changent.
+- **Tâche 7** : `vite.config.ts` modifié (hors liste du plan) : `assetsInlineLimit` ne met jamais un `.woff2` en
+  ligne. Sans ça, le sous-ensemble (2,7 Ko < 4 Ko) était embarqué en `data:` dans le CSS : pas de fichier servi, et le
+  critère « vu dans l'onglet Réseau » du brief tombait. Les autres polices dépassent déjà 4 Ko.
+- **Tâche 7** : pas de `font-variant-emoji: text` : aucun des sept symboles n'est un caractère emoji Unicode et
+  l'`unicode-range` les envoie d'abord à « Kicker Symbols » ; à confirmer à la vérification (Windows, puis Android et
+  iOS dans la checklist). TTF source : variante `googlefonts/ttf` de l'archive.
 
 ## Raccourcis
 

@@ -4,3 +4,11 @@ body {
     margin: 0;
     padding: 0;
 }
+
+/* Only global font declaration: the self-hosted symbol subset (see src/assets/fonts/kicker-symbols/README.md) */
+@font-face {
+    font-family: 'Kicker Symbols';
+    src: url('./assets/fonts/kicker-symbols/kicker-symbols.woff2') format('woff2');
+    font-display: block;
+    unicode-range: U+25B2, U+25BC, U+25C6-25C8, U+2756, U+2726;
+}
