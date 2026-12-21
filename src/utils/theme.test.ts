@@ -30,12 +30,12 @@ describe('getThemeConfig', () => {
         const token = antdTheme.getDesignToken(getThemeConfig(mode));
 
         expect(token).toMatchObject({
-            colorPrimary: palette.ink,
+            colorPrimary: palette.action,
             colorSuccess: palette.positive,
             colorSuccessText: palette.positive,
             colorError: palette.negative,
             colorErrorText: palette.negative,
-            colorLink: palette.ink,
+            colorLink: palette.action,
             colorText: palette.ink,
             colorTextSecondary: palette.inkSecondary,
             colorBgLayout: palette.page,
@@ -109,19 +109,25 @@ const getTextPairs = (p: ModePalette): [string, string, string][] => [
     ['ink on container', p.ink, p.container],
     ['secondary text on page', p.inkSecondary, p.page],
     ['secondary text on container', p.inkSecondary, p.container],
-    ['container on ink (action, 1st place)', p.container, p.ink],
+    ['container on ink (1st place)', p.container, p.ink],
+    ['action on container (link)', p.action, p.container],
+    ['action on page (link)', p.action, p.page],
+    ['actionOn on action (primary button)', p.actionOn, p.action],
+    ['accentOn on accent (accent panel)', p.accentOn, p.accent],
     ['positiveOn on positiveBg', p.positiveOn, p.positiveBg],
     ['positive on container', p.positive, p.container],
     ['negative on container', p.negative, p.container],
     ['negativeOn on negative', p.negativeOn, p.negative],
     ['sider ink on sider', SIDER_PALETTE.ink, SIDER_PALETTE.bg],
     ['sider secondary text on sider', SIDER_PALETTE.inkSecondary, SIDER_PALETTE.bg],
+    ['active menu item on sider', PALETTES.dark.action, SIDER_PALETTE.bg],
     ['"Non obtenu" on container', p.inkSecondary, p.container],
 ];
 
 const getGraphicPairs = (p: ModePalette): [string, string, string][] => [
     ['ink on container (podium, focus, previous curve)', p.ink, p.container],
-    ['positive on container (top outline, current curve)', p.positive, p.container],
+    ['positive on container (top outline)', p.positive, p.container],
+    ['accent on container (current curve)', p.accent, p.container],
     ['negative on container (bottom outline)', p.negative, p.container],
     ['border on container', p.border, p.container],
     ['rarity top on container', p.rarityTop, p.container],
@@ -190,15 +196,22 @@ describe('getPanelThemeConfig', () => {
         expect(getContrastRatio(token.colorTextSecondary ?? '', background)).toBeGreaterThanOrEqual(4.5);
     });
 
-    it.each(MODES)('marks the active menu item with a pale ink bar on the forest panel in %s mode', (mode) => {
+    it.each(MODES)('marks the active menu item with an action-coloured bar on the forest panel in %s mode', (mode) => {
         const menu = getPanelThemeConfig(PANEL_TONES.FOREST, mode).components?.Menu ?? {};
 
         expect(menu.itemSelectedBg).toBe('transparent');
-        expect(menu.itemSelectedColor).toBe(SIDER_PALETTE.ink);
+        expect(menu.itemSelectedColor).toBe(PALETTES.dark.action);
         expect(menu.activeBarWidth).toBe(3);
     });
 
-    it.each(MODES)('leaves the menu tokens untouched on the ink panel in %s mode', (mode) => {
+    it.each(MODES)('leaves the menu tokens untouched on the ink and accent panels in %s mode', (mode) => {
         expect(getPanelThemeConfig(PANEL_TONES.INK, mode).components).toBeUndefined();
+        expect(getPanelThemeConfig(PANEL_TONES.ACCENT, mode).components).toBeUndefined();
+    });
+
+    it.each(MODES)('keeps the action colour visible on the ink panel in %s mode', (mode) => {
+        const token = getPanelThemeConfig(PANEL_TONES.INK, mode).token ?? {};
+
+        expect(getContrastRatio(token.colorPrimary ?? '', token.colorBgContainer ?? '')).toBeGreaterThanOrEqual(3);
     });
 });

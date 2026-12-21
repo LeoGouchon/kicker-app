@@ -16,16 +16,16 @@ const INK_DASHES = [[], [6, 4], [2, 3]];
 const INK_COMBINATION_COUNT = 7;
 
 /**
- * Curve colours of a theme, read from the palette: antd's dark algorithm alters `colorSuccess`
- * (`#b6f36a` becomes `#9ed25d`), so `theme.useToken()` would not give the brief's lime.
+ * Curve colours of a theme, read from the palette. The current season takes the accent colour: lime would read as
+ * a gain.
  */
 export const getChartSeriesColors = (mode: ThemeMode): ChartSeriesColors => {
     const palette = PALETTES[mode];
-    return { current: palette.positive, ink: palette.ink, background: palette.container };
+    return { current: palette.accent, ink: palette.ink, background: palette.container };
 };
 
 /**
- * Style of a season curve from its recency rank: 0 is the current season (positive colour, solid),
+ * Style of a season curve from its recency rank: 0 is the current season (accent colour, solid),
  * 1 to 7 are ink with three dashes per intensity step, beyond 7 the sequence loops back to 1.
  */
 export const getSeasonSeriesStyle = (recencyIndex: number, colors: ChartSeriesColors): SeriesStyle => {

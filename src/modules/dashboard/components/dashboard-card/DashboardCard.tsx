@@ -2,10 +2,11 @@ import { theme } from 'antd';
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 
 import { Panel } from '../../../../components/panel/Panel.tsx';
+import type { PanelTone } from '../../../../utils/theme.ts';
 import { DashboardCardRoot } from './DashboardCard.style.tsx';
 
 type DashboardCardProps = {
-    tone?: 'ink' | 'forest';
+    tone?: PanelTone;
     disabled?: boolean;
     flex?: number;
     onActivate?: () => void;

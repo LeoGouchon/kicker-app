@@ -8,8 +8,8 @@ Règles pour écrire du style. Le fonctionnement du thème est décrit dans
 - `src/utils/theme.ts` : **seul fichier qui contient la palette** (couleurs claires et sombres), tokens antd, styles
   sémantiques du `ConfigProvider` et variables `--kicker-*` (`getKickerCssVariables`).
 - `src/context/ThemeProvider.tsx` : applique le thème (`ConfigProvider`) et pose les variables `--kicker-*` sur `:root`.
-- `src/components/panel/Panel.tsx` : `Panel`, `ConfigProvider` imbriqué qui recolore une zone (tons `forest` et
-  `ink`, définis par `getPanelThemeConfig` dans `src/utils/theme.ts`).
+- `src/components/panel/Panel.tsx` : `Panel`, `ConfigProvider` imbriqué qui recolore une zone (tons `forest`, `ink`
+  et `accent`, définis par `getPanelThemeConfig` dans `src/utils/theme.ts`).
 - `src/App.style.tsx` : `FlexFullWidth`, primitive de mise en page partagée.
 - `src/components/typography/Typography.style.tsx` : `TitleWithoutMargin`.
 - `src/components/rarity-badge/` : rareté des succès, partagée par la carte et la fenêtre de détail.
@@ -97,7 +97,7 @@ Par ordre de préférence ([ADR 0009](../decisions/0009-identite-visuelle-par-co
 </Panel>
 ```
 
-- **Tons** : `PANEL_TONES` (`forest`, `ink`). Un nouveau ton se déclare dans `getPanelThemeConfig`, jamais dans le
+- **Tons** : `PANEL_TONES` (`forest`, `ink`, `accent`). Un nouveau ton se déclare dans `getPanelThemeConfig`, jamais dans le
   composant.
 - ⚠️ **Seuls les composants antd sont recolorés** : ils portent la classe de variables du `ConfigProvider`
   imbriqué. Un `div` stylé qui lit `var(--ant-*)` directement sous un `Panel` garde les couleurs du parent. La

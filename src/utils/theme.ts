@@ -9,7 +9,9 @@ export const FONT_BODY = '\'JetBrains Mono Variable\', ui-monospace, SFMono-Regu
 export const FONT_DISPLAY = '\'Unbounded Variable\', \'JetBrains Mono Variable\', system-ui, sans-serif';
 export const FONT_SYMBOLS = '\'Kicker Symbols\'';
 
-// "Forest and lime" palette: tinted neutrals, lime for positive, terracotta for negative, amber for achievement tops.
+// "Forest and lime" palette: neutrals (green-tinted in light, near-black in dark), lime for positive, terracotta for
+// negative, amber for achievement tops. Action (azure, 207°) and accent (magenta, 327°) complete the colour-wheel
+// triad of the lime (87°).
 type Palette = {
     page: string;
     container: string;
@@ -26,25 +28,33 @@ type Palette = {
     rarityPenultimate: string;
     rarityOff: string;
     rarityRampStart: string;
+    action: string;
+    actionOn: string;
+    accent: string;
+    accentOn: string;
 };
 
 export const PALETTES: Record<ThemeMode, Palette> = {
     dark: {
-        page: '#0c1a12',
-        container: '#13251a',
-        ink: '#e6f2e4',
-        inkSecondary: '#9fb8a6',
-        border: '#5f7a67',
-        borderSecondary: '#24392b',
+        page: '#0d0e0e',
+        container: '#161817',
+        ink: '#eceeed',
+        inkSecondary: '#a2a8a5',
+        border: '#636a66',
+        borderSecondary: '#2a2e2c',
         positive: '#b6f36a',
         positiveBg: '#b6f36a',
-        positiveOn: '#0c1a12',
+        positiveOn: '#0d0e0e',
         negative: '#e2725b',
-        negativeOn: '#0c1a12',
+        negativeOn: '#0d0e0e',
         rarityTop: '#f2a93b',
         rarityPenultimate: '#99742e',
-        rarityOff: '#3a5243',
-        rarityRampStart: '#5f7a67',
+        rarityOff: '#3c423f',
+        rarityRampStart: '#636a66',
+        action: '#6ab5f3',
+        actionOn: '#0d0e0e',
+        accent: '#f36ab5',
+        accentOn: '#0d0e0e',
     },
     light: {
         page: '#eef3e8',
@@ -62,6 +72,10 @@ export const PALETTES: Record<ThemeMode, Palette> = {
         rarityPenultimate: '#aa7e3d',
         rarityOff: '#c2cec5',
         rarityRampStart: '#7d9284',
+        action: '#1f6fb2',
+        actionOn: '#f9fbf5',
+        accent: '#b3367c',
+        accentOn: '#f9fbf5',
     },
 };
 
@@ -103,12 +117,12 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
         algorithm: getAlgorithm(mode),
         cssVar: {},
         token: {
-            colorPrimary: palette.ink,
+            colorPrimary: palette.action,
             colorSuccess: palette.positive,
             colorError: palette.negative,
-            colorInfo: palette.ink,
+            colorInfo: palette.action,
             colorWarning: palette.ink,
-            colorLink: palette.ink,
+            colorLink: palette.action,
             colorTextBase: palette.ink,
             colorText: palette.ink,
             colorTextSecondary: palette.inkSecondary,
@@ -141,7 +155,7 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
                 itemBorderRadius: 7,
             },
             Button: {
-                primaryColor: palette.container,
+                primaryColor: palette.actionOn,
                 primaryShadow: 'none',
                 defaultShadow: 'none',
                 dangerShadow: 'none',
@@ -154,11 +168,16 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
                 headerBg: 'transparent',
             },
             Segmented: {
-                itemSelectedBg: palette.ink,
-                itemSelectedColor: palette.container,
+                itemSelectedBg: palette.action,
+                itemSelectedColor: palette.actionOn,
             },
             Statistic: {
                 contentFontSize: 28,
+            },
+            // Tags carry figures (ELO, codes): antd's small size (fontSizeSM) is too small to read in JetBrains Mono.
+            Tag: {
+                fontSizeSM: 12,
+                lineHeightSM: 1.5,
             },
             Progress: {
                 remainingColor: palette.borderSecondary,
@@ -167,30 +186,49 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
     };
 };
 
-export const PANEL_TONES = { FOREST: 'forest', INK: 'ink' } as const;
+export const PANEL_TONES = { FOREST: 'forest', INK: 'ink', ACCENT: 'accent' } as const;
 export type PanelTone = (typeof PANEL_TONES)[keyof typeof PANEL_TONES];
+
+const INVERSE_MODE: Record<ThemeMode, ThemeMode> = { dark: THEME_MODES.LIGHT, light: THEME_MODES.DARK };
 
 const getPanelPalette = (tone: PanelTone, mode: ThemeMode) => {
     if (tone === PANEL_TONES.FOREST) {
-        return SIDER_PALETTE;
+        // The forest surface is dark in both modes: it takes the dark mode's action colour.
+        return { ...SIDER_PALETTE, action: PALETTES.dark.action };
     }
     const palette = PALETTES[mode];
-    // Flat ink surface: container-coloured text, border blended into the surface.
-    return { bg: palette.ink, ink: palette.container, inkSecondary: palette.container, border: palette.ink };
+    if (tone === PANEL_TONES.ACCENT) {
+        return {
+            bg: palette.accent,
+            ink: palette.accentOn,
+            inkSecondary: palette.accentOn,
+            border: palette.accent,
+            action: palette.accentOn,
+        };
+    }
+    // Flat ink surface: container-coloured text, border blended into the surface, and the action colour of the
+    // opposite mode, made for that surface's lightness.
+    return {
+        bg: palette.ink,
+        ink: palette.container,
+        inkSecondary: palette.container,
+        border: palette.ink,
+        action: PALETTES[INVERSE_MODE[mode]].action,
+    };
 };
 
 /** Theme of a recoloured subtree (nested ConfigProvider): background, text and border tokens. */
 export const getPanelThemeConfig = (tone: PanelTone, mode: ThemeMode): ThemeConfig => {
     const panel = getPanelPalette(tone, mode);
 
-    // Forest panels hold the side menu and the drawer: the active item is a pale bar in ink, on no background.
+    // Forest panels hold the side menu and the drawer: the active item is an action-coloured bar, on no background.
     const components: ThemeConfig['components'] =
         tone === PANEL_TONES.FOREST
             ? {
                   Menu: {
                       itemColor: panel.inkSecondary,
                       itemHoverColor: panel.ink,
-                      itemSelectedColor: panel.ink,
+                      itemSelectedColor: panel.action,
                       itemSelectedBg: 'transparent',
                       // Width of the bar on the selected item (inline mode); the root's own border is removed.
                       activeBarWidth: 3,
@@ -203,7 +241,8 @@ export const getPanelThemeConfig = (tone: PanelTone, mode: ThemeMode): ThemeConf
     return {
         components,
         token: {
-            colorPrimary: panel.ink,
+            colorPrimary: panel.action,
+            colorLink: panel.action,
             colorTextBase: panel.ink,
             colorText: panel.ink,
             colorTextSecondary: panel.inkSecondary,

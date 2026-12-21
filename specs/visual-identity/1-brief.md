@@ -16,25 +16,32 @@ voient sur tous les écrans.
 Un **néobrutalisme moderne, esprit néobanque** : typographie forte, gros chiffres, beaucoup d'air, couleur rare et
 porteuse de sens. Aucune URL, aucun parcours ni aucune donnée ne change.
 
-- **Palette « forêt et lime »** : des neutres teintés remplacent le noir et le blanc purs.
+- **Palette « forêt et lime »** : des neutres teintés remplacent le noir et le blanc purs (en sombre, un quasi-noir
+  neutre : amendement du 21/12/2026, voir plus bas).
 
   | Rôle                       | Sombre (défaut)      | Clair                            |
   | -------------------------- | -------------------- | -------------------------------- |
-  | Page                       | `#0c1a12`            | `#eef3e8`                        |
-  | Conteneur                  | `#13251a`            | `#f9fbf5`                        |
-  | Texte, encre               | `#e6f2e4`            | `#10291b`                        |
-  | Texte secondaire           | `#9fb8a6`            | `#4a6352`                        |
+  | Page                       | `#0d0e0e`            | `#eef3e8`                        |
+  | Conteneur                  | `#161817`            | `#f9fbf5`                        |
+  | Texte, encre               | `#eceeed`            | `#10291b`                        |
+  | Texte secondaire           | `#a2a8a5`            | `#4a6352`                        |
+  | Action (azur)              | `#6ab5f3`            | `#1f6fb2`                        |
+  | Accent (magenta)           | `#f36ab5`            | `#b3367c`                        |
   | Positif (lime)             | `#b6f36a`            | `#b6f36a` en fond, `#2f6b12` en texte |
   | Défaite, perte (terracotta)| `#e2725b`            | `#a8482a`                        |
   | Sommet de succès (ambre)   | `#f2a93b`            | `#8f5400`                        |
   | Avant-dernier (ambre atténué) | `#99742e`         | `#aa7e3d`                        |
 
 - **Une couleur, un sens** :
-    - **lime** = positif uniquement : victoire ▲, gain d'ELO, saison en cours des courbes, haut de classement ;
-    - **terracotta** = négatif uniquement : défaite ▼, perte d'ELO, bas de classement ;
+    - **lime** = positif uniquement : victoire, gain d'ELO, haut de classement ;
+    - **terracotta** = négatif uniquement : défaite, perte d'ELO, bas de classement ;
     - **ambre** = sommet d'un succès uniquement ;
-    - **action** (boutons, carte « Enregistrer un nouveau match ») = aplat d'encre plein. L'item actif du menu est
-      marqué en encre : barre latérale pâle et texte gras.
+    - **azur** = action : boutons primaires, liens, sélection, focus, item actif du menu (barre latérale et texte) ;
+    - **magenta** = accent de marque : carte « Enregistrer un nouveau match », saison en cours des courbes ELO.
+- **Amendement du 21/12/2026** (demande de l'utilisateur pendant la revue navigateur) : l'interface était jugée trop
+  monochrome et le sombre trop vert. Azur (207°) et magenta (327°) complètent la triade chromatique du lime (87°) ;
+  le fond sombre devient un quasi-noir neutre ; le menu latéral reste forêt. Les résultats des derniers matchs
+  s'écrivent « V » et « D » (pastilles lime et terracotta) au lieu de ▲ et ▼, jugés illisibles.
 - **Formes** : trait de 1 px, rayon de 7 px, pas d'ombre dure. Espacements actuels conservés, sans effet de grille ni
   trame de points.
 - **Typographie** : JetBrains Mono pour le texte, à 13 px partout. Unbounded pour les titres (graisse 500 à 600) et les
@@ -48,11 +55,12 @@ porteuse de sens. Aucune URL, aucun parcours ni aucune donnée ne change.
     - 3e place : contour pointillé ;
     - place ordinaire : chiffre seul.
 - **Haut et bas de classement** (duos) : contour lime ou terracotta, avec l'étiquette écrite et sans flèche.
-- **Résultats** : petit aplat lime ▲ pour une victoire ou un gain, terracotta ▼ pour une défaite ou une perte.
+- **Résultats** : petit aplat lime ▲ pour un gain, terracotta ▼ pour une perte ; pastille lime « V » pour une victoire,
+  terracotta « D » pour une défaite.
   « = 0 » et « – » restent neutres.
 - **Rareté des succès** : voir les règles métier. Elle se lit par la teinte, les crans de la jauge en segments et un
   symbole en losange.
-- **Courbes ELO** : saison en cours en lime, saison précédente en encre. Les suivantes varient en intensité et en type
+- **Courbes ELO** : saison en cours en magenta, saison précédente en encre. Les suivantes varient en intensité et en type
   de trait (plein, tireté, pointillé).
 - **Écrans** :
     - signature appliquée à l'habillage (menu, en-tête, fond), à l'accueil, au classement, à la fiche joueur et au

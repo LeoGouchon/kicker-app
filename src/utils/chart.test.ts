@@ -8,9 +8,9 @@ const MODES = Object.values(THEME_MODES);
 const RANKS = [0, 1, 2, 3, 4, 5, 6, 7];
 
 describe('getChartSeriesColors', () => {
-    it.each(MODES)('reads the positive, ink and container colours of the %s palette', (mode) => {
+    it.each(MODES)('reads the accent, ink and container colours of the %s palette', (mode) => {
         expect(getChartSeriesColors(mode)).toEqual({
-            current: PALETTES[mode].positive,
+            current: PALETTES[mode].accent,
             ink: PALETTES[mode].ink,
             background: PALETTES[mode].container,
         });
@@ -20,17 +20,17 @@ describe('getChartSeriesColors', () => {
 describe('getSeasonSeriesStyle', () => {
     const colors = getChartSeriesColors(THEME_MODES.DARK);
 
-    it('draws the current season in the positive colour, solid, with a 15 % fill', () => {
+    it('draws the current season in the accent colour, solid, with a 15 % fill', () => {
         expect(getSeasonSeriesStyle(0, colors)).toEqual({
-            borderColor: '#b6f36a',
+            borderColor: '#f36ab5',
             borderDash: [],
-            fillColor: '#b6f36a26',
+            fillColor: '#f36ab526',
         });
     });
 
     it('draws the previous season in full ink, solid, without fill', () => {
         expect(getSeasonSeriesStyle(1, colors)).toEqual({
-            borderColor: '#e6f2e4',
+            borderColor: '#eceeed',
             borderDash: [],
             fillColor: 'transparent',
         });

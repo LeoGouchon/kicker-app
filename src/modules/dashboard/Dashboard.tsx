@@ -30,7 +30,7 @@ export const Dashboard = () => {
             <TitleWithoutMargin>{user ? `Bonjour ${user.player?.firstname}` : 'Tableau de bord'}</TitleWithoutMargin>
             <FlexFullWidth vertical gap={'medium'}>
                 <FlexFullWidth gap={'medium'} vertical={isMobile} wrap={!isMobile}>
-                    <DashboardCard tone="ink" flex={2} onActivate={() => handleCardClick(ROUTES.NEW_MATCH)}>
+                    <DashboardCard tone="accent" flex={2} onActivate={() => handleCardClick(ROUTES.NEW_MATCH)}>
                         <DashboardCardContent gap="middle" align={'baseline'}>
                             <Flex justify="space-between" align="flex-start" gap="small">
                                 <DashboardIconWrapper align="center" justify="center">
