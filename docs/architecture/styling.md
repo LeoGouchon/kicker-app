@@ -5,25 +5,36 @@ graphiques et dates.
 
 ## Fichiers clés
 
-- `src/context/ThemeProvider.tsx` : `ConfigProvider` antd, `AntdApp`, thème emotion, hook `useAntdTheme()`.
+- `src/utils/theme.ts` : palette des deux thèmes, `getThemeConfig`, `SEMANTIC_COMPONENT_CONFIG`,
+  `getKickerCssVariables`, polices (`FONT_BODY`, `FONT_DISPLAY`, `FONT_SYMBOLS`), `parseThemeMode`.
+- `src/context/ThemeProvider.tsx` : `ConfigProvider` antd, `<Global>` des variables `--kicker-*`, `AntdApp`, hook
+  `useAntdTheme()`.
 - `src/App.style.tsx` : layout global et primitive `FlexFullWidth`.
 - `src/components/typography/Typography.style.tsx` : `TitleWithoutMargin`, `LinkTypographyStyled`.
-- `src/index.css` : reset du `body` (seul CSS global réellement importé).
-- `src/utils/chart.ts` : helpers chart.js ; `src/main.tsx` : enregistrement des modules chart.js.
+- `src/index.css` : reset du `body` (seul fichier CSS du projet).
+- `src/utils/chart.ts` : helpers chart.js ; `src/main.tsx` : polices Fontsource, enregistrement des modules chart.js
+  et police par défaut des graphiques.
 
 ## Thème
 
-- `ThemeProvider` stocke `'light' | 'dark'` dans `localStorage.theme` et l'expose via
-  `useAntdTheme()` → `{ isDarkTheme, toggleTheme }`. Le sélecteur est `header/components/themeSwitcher`.
-- `ConfigProvider` applique `algorithm: darkAlgorithm | defaultAlgorithm` et **`cssVar: {}`** : les tokens antd sont
-  disponibles en variables CSS (`--ant-color-bg-container`, `--ant-border-radius-lg`…). Aucun token n'est surchargé.
-- Variables propres au projet, injectées via `ConfigProvider tag={{ style }}` :
-    - `--kicker-tag-{gold,silver,bronze,top,bottom}-{bg,color}` ;
-    - utilisées par les tags de classement (`EnhancedTable.style.tsx`) ;
-    - définies seulement sur les éléments `Tag` (style en ligne posé par le `ConfigProvider`) : un composant qui en a
-      besoin passe par un `Tag` stylé.
+- **Mode** : `ThemeProvider` lit `localStorage.theme` avec `parseThemeMode` : `'light'` donne le clair, toute autre
+  valeur (absente, vide, corrompue) donne le **sombre, thème par défaut**. `useAntdTheme()` expose
+  `{ isDarkTheme, mode, toggleTheme }` ; le sélecteur est `header/components/themeSwitcher`.
+- **Tokens antd** : `ConfigProvider theme={getThemeConfig(mode)}` choisit l'algorithme (sombre ou par défaut) et
+  surcharge les tokens globaux (couleurs « forêt et lime », police JetBrains Mono 13 px, rayon 7 px, trait 1 px,
+  aucune ombre) et des tokens de composant (`Layout`, `Menu`, `Button`…). `cssVar` est actif : les tokens sont lus
+  en variables CSS (`--ant-color-bg-container`, `--ant-border-radius-lg`…).
+- **Styles sémantiques** : `SEMANTIC_COMPONENT_CONFIG` est étalé sur le même `ConfigProvider`. Il met les titres
+  (`h1`-`h5`, modale, tiroir) en Unbounded, les titres de carte, de `Statistic` et les en-têtes de tableau en
+  étiquette (petites capitales espacées), et les valeurs de `Statistic` en chiffres Unbounded `tabular-nums`.
+- **Variables du projet** : `getKickerCssVariables(mode)` est posé sur `:root` par un `<Global>` emotion
+  (`--kicker-positive`, `--kicker-negative`, `--kicker-rarity-*`, `--kicker-font-display`, `--kicker-font-symbols`…).
+  Sur `:root`, elles atteignent aussi les portails (modales, tiroirs, popovers), rendus hors de `.ant-app`.
+- **Polices** : JetBrains Mono et Unbounded sont auto-hébergées via Fontsource (`@fontsource-variable/*`, licence
+  OFL 1.1), importées dans `main.tsx`. chart.js reçoit `FONT_BODY` comme police par défaut.
 - `<AntdApp>` fournit le contexte de `App.useApp()` (`message`, `modal`, `notification`).
-- Le thème emotion (`isDarkTheme`) est fourni mais n'est lu par aucun composant stylé.
+- **Pas de thème emotion** : aucun `ThemeProvider` emotion. Un composant stylé lit `var(--ant-*)` ou
+  `var(--kicker-*)`, jamais `props.theme`.
 
 ## Écrire du style
 

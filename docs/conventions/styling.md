@@ -5,7 +5,9 @@ Règles pour écrire du style. Le fonctionnement du thème est décrit dans
 
 ## Fichiers clés
 
-- `src/context/ThemeProvider.tsx` : thème antd (algorithme, `cssVar`) et variables `--kicker-*`.
+- `src/utils/theme.ts` : **seul fichier qui contient la palette** (couleurs claires et sombres), tokens antd, styles
+  sémantiques du `ConfigProvider` et variables `--kicker-*` (`getKickerCssVariables`).
+- `src/context/ThemeProvider.tsx` : applique le thème (`ConfigProvider`) et pose les variables `--kicker-*` sur `:root`.
 - `src/App.style.tsx` : `FlexFullWidth`, primitive de mise en page partagée.
 - `src/components/typography/Typography.style.tsx` : `TitleWithoutMargin`.
 - `src/components/rarity-badge/RarityBadge.style.tsx` : `RarityBadge`, carré teinté d'une couleur de rareté (chaque
@@ -16,7 +18,9 @@ Règles pour écrire du style. Le fonctionnement du thème est décrit dans
 - **Tout le style d'un composant `Xxx` est dans `Xxx.style.tsx`**, à côté de lui.
 - **Pas de `style={{ … }}` inline**, même pour une seule propriété : on crée un composant stylé. ⚠️ Environ 70
   occurrences existent.
-- **Pas de CSS global** hors `src/index.css` (reset). Pas de nouveau fichier `.css`.
+- **Pas de CSS global** hors `src/index.css` (reset du `body` et `@font-face` de la police de symboles). Pas de
+  nouveau fichier `.css`. Seule exception : le `<Global>` emotion de `ThemeProvider`, qui pose sur `:root` les
+  variables `--kicker-*` et rien d'autre (il doit atteindre les portails : modales, tiroirs, popovers).
 - **Sous-composant** : il a son propre `.style.tsx`. Il n'importe pas le `.style.tsx` de son parent, sauf pour une
   primitive vraiment commune, qui doit alors aller dans `src/components/`.
 
@@ -47,11 +51,14 @@ export const MatchCardScoreTag = styled(Tag)`…`; // habille un composant antd 
 
 ## Couleurs, espacements et tokens
 
+- **Palette** : les valeurs de couleur n'existent que dans `src/utils/theme.ts`. Un composant ne connaît que des noms
+  de variables.
 - **Couleurs et rayons** : uniquement via les tokens antd en variables CSS, comme `var(--ant-color-text-secondary)`,
   `var(--ant-color-bg-container)` ou `var(--ant-border-radius-lg)`. Ces variables suivent le thème clair/sombre
   automatiquement.
-- **Couleur métier** (médailles, tendances) : ajouter une variable `--kicker-*` dans `ThemeProvider`, avec ses
-  valeurs claire et sombre.
+- **Couleur métier** (positif, négatif, rareté, polices d'affichage) : lire une variable `--kicker-*`. Pour en
+  ajouter une, la déclarer dans `getKickerCssVariables` (`src/utils/theme.ts`) avec ses valeurs claire et sombre, et
+  vérifier son contraste dans `theme.test.ts`.
 - **Pas de couleur en dur** (`'green'`, `#444444`, `rgba(...)` dans un composant). ⚠️ Plusieurs fichiers en
   contiennent, dont `SeasonStats` et `StatHelper.style.tsx`.
 - **En JavaScript** (options chart.js…) : `const { token } = theme.useToken();`.
@@ -63,13 +70,16 @@ export const MatchCardScoreTag = styled(Tag)`…`; // habille un composant antd 
 
 ## Surcharger antd
 
-Par ordre de préférence :
+Par ordre de préférence ([ADR 0009](../decisions/0009-identite-visuelle-par-configuration-antd.md)) :
 
 1. une prop du composant (`size`, `type`, `variant`…) ;
-2. un token de composant via `ConfigProvider theme={{ components: { … } }}` (voir
+2. un token global (`token` de `getThemeConfig`, dans `src/utils/theme.ts`) ;
+3. un token de composant (`components` de `getThemeConfig`, voir
    [Customize Theme](https://ant.design/docs/react/customize-theme)) ;
-3. un composant stylé avec le sélecteur doublé `&& { … }` pour gagner en spécificité ;
-4. en dernier recours, un sélecteur `.ant-*` imbriqué, commenté.
+4. les styles et classes sémantiques du `ConfigProvider` (`SEMANTIC_COMPONENT_CONFIG`), forme fonction comprise ;
+5. un `ConfigProvider` imbriqué, via le composant partagé de panneau, pour recolorer une zone ;
+6. un composant stylé avec le sélecteur doublé `&& { … }` pour gagner en spécificité ;
+7. en dernier recours, un sélecteur `.ant-*` imbriqué, commenté.
 
 **Pas de `!important`.** ⚠️ Une douzaine d'occurrences existent.
 

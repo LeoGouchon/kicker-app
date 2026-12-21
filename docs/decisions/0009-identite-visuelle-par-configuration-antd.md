@@ -1,6 +1,6 @@
 # 0009. Identité visuelle par la configuration d'antd
 
-- **Statut** : Proposé
+- **Statut** : Accepté
 - **Date** : 2026-12-20 (complète [0004](0004-antd-emotion-style.md))
 
 ## Contexte

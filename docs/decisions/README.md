@@ -28,17 +28,17 @@ Pas d'ADR pour un choix local à une feature ni pour un détail de style : ceux-
 
 ## Sommaire
 
-| N°                                       | Décision                                                                                                                      | Statut                      |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| [0001](0001-structure-documentation.md)  | Documentation dans `docs/`, sommaires progressifs, 200 lignes visées (découpage proposé), `CLAUDE.md` comme point d'entrée IA | Accepté                     |
-| [0002](0002-authentification-oidc.md)    | Authentification OIDC via `oidc-client-ts` (Authorization Code + PKCE), session en `localStorage`                             | Accepté                     |
-| [0003](0003-react-query-etat-serveur.md) | TanStack Query comme unique source d'état serveur, pas de store global                                                        | Accepté                     |
-| [0004](0004-antd-emotion-style.md)       | antd pour les composants et les tokens, emotion pour le style, FontAwesome pour les icônes                                    | Accepté                     |
-| [0005](0005-organisation-des-pages.md)   | Pages dans `src/pages/<kebab>/`, dossiers en kebab-case, satellites `.style` / `.utils` / `.reducer`                          | Accepté (migration à faire) |
-| [0006](0006-workflow-feature.md)         | Workflow feature en quatre phases (`/gouchon:feature`), specs versionnées dans `specs/`, glossaire métier                     | Remplacé en partie par 0008 |
-| [0007](0007-tests-automatises.md)        | Tests avec Vitest, Testing Library et jsdom, obligatoires pour la logique pure, vérifiés en CI sur chaque PR                  | Proposé                     |
-| [0008](0008-plugin-workflow.md)          | Workflow feature partagé par le plugin `gouchon` (dépôt privé `claude-workflow`), profil `.claude/workflow.md` par projet     | Proposé                     |
-| [0009](0009-identite-visuelle-par-configuration-antd.md) | Identité visuelle par la configuration d'antd (ordre des leviers, palette unique, `--kicker-*` sur `:root`), polices et symboles auto-hébergés | Proposé |
+| N°                                                       | Décision                                                                                                                                       | Statut                      |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| [0001](0001-structure-documentation.md)                  | Documentation dans `docs/`, sommaires progressifs, 200 lignes visées (découpage proposé), `CLAUDE.md` comme point d'entrée IA                  | Accepté                     |
+| [0002](0002-authentification-oidc.md)                    | Authentification OIDC via `oidc-client-ts` (Authorization Code + PKCE), session en `localStorage`                                              | Accepté                     |
+| [0003](0003-react-query-etat-serveur.md)                 | TanStack Query comme unique source d'état serveur, pas de store global                                                                         | Accepté                     |
+| [0004](0004-antd-emotion-style.md)                       | antd pour les composants et les tokens, emotion pour le style, FontAwesome pour les icônes                                                     | Accepté                     |
+| [0005](0005-organisation-des-pages.md)                   | Pages dans `src/pages/<kebab>/`, dossiers en kebab-case, satellites `.style` / `.utils` / `.reducer`                                           | Accepté (migration à faire) |
+| [0006](0006-workflow-feature.md)                         | Workflow feature en quatre phases (`/gouchon:feature`), specs versionnées dans `specs/`, glossaire métier                                      | Remplacé en partie par 0008 |
+| [0007](0007-tests-automatises.md)                        | Tests avec Vitest, Testing Library et jsdom, obligatoires pour la logique pure, vérifiés en CI sur chaque PR                                   | Proposé                     |
+| [0008](0008-plugin-workflow.md)                          | Workflow feature partagé par le plugin `gouchon` (dépôt privé `claude-workflow`), profil `.claude/workflow.md` par projet                      | Proposé                     |
+| [0009](0009-identite-visuelle-par-configuration-antd.md) | Identité visuelle par la configuration d'antd (ordre des leviers, palette unique, `--kicker-*` sur `:root`), polices et symboles auto-hébergés | Accepté                     |
 
 _À lire si_ :
 

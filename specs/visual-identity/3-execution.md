@@ -14,6 +14,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   `theme.test.ts` (56 tests : configuration, variables, `parseThemeMode`, contrastes texte ≥ 4,5 et graphiques ≥ 3
   dans les deux modes, rampe de rareté à 11 niveaux, panneaux), lint (0 erreur), build, `npm test` ok (295 tests).
   Tous les noms de tokens du plan existent dans antd 6.7.2.
+- **Tâche 3** : faite. Commit `feat(theme): apply the theme from :root with dark as default`. Vérification : plus
+  aucun lecteur du thème emotion (`useTheme`, `props.theme`) ; seul appelant de `useAntdTheme` : `ThemeSwitcher.tsx`,
+  inchangé ; `--kicker-(tag|panel)-` lu seulement par `Dashboard.style.tsx` et `EnhancedTable.style.tsx` (tâches 14
+  et 10) ; polices Fontsource en OFL-1.1 ; lint (0 erreur), build, `npm test` ok (295 tests).
 
 ## Décisions
 
@@ -25,7 +29,6 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   (habillage), tâche 14 (accueil). Les sous-agents ne commitent pas : chaque commit est fait à la main, fichier par
   fichier, pour ne pas embarquer la maquette d'une tâche suivante ; un commit intermédiaire peut donc ne pas compiler
   seul, seul l'état de la branche après chaque tâche est prouvé.
-
 - **Tâche 2** : tokens de la maquette absents de la liste du plan retirés (tailles de titres `fontSizeHeading1-5`,
   `wireframe`, `Layout.footerBg`/`triggerBg`/`headerHeight`, `Table.headerSplitColor`, `letterSpacing` du display) ;
   la liste du plan fait foi ; si un écran en souffre, la tâche 18 le corrige par token.
@@ -34,6 +37,11 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   l'encre héritée du thème clair serait illisible sur le fond forêt. Panneau `ink` : texte et texte secondaire =
   conteneur, bordure = encre (aplat sans contour visible).
 - **Tâche 2** : `isHeadingComponent` de la maquette gardé et exporté (utilisé par les styles sémantiques des titres).
+- **Tâche 3** : la ligne « fichiers inutiles » de `tech-debt.md` est modifiée, pas supprimée : elle cite encore
+  trois `.style.tsx` vides (`Footer`, `Invite`, `MainStats`) qui existent toujours.
+- **Tâche 3** : `docs/decisions/README.md` aussi mis à jour (0009 `Accepté` dans le sommaire), hors liste du plan.
+- **Tâche 3** : état initial paresseux `useState(() => parseThemeMode(localStorage.theme))`, même comportement ; valeur
+  par défaut du contexte passée en sombre.
 
 ## Raccourcis
 
