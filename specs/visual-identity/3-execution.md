@@ -59,6 +59,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   `var()` / `color-mix()` en `strokeColor` (couleur posée en ligne par cran) ; `grep` or / argent / bronze /
   `--ant-<couleur>` vide, tests compris ; aucune teinte sur `--ant-color-bg-layout` ; lint (0 erreur), build,
   `npm test` ok (336 tests). Rendu dans le navigateur (crans, contrastes, modale) : tâche 18.
+- **Tâche 13** : faite. Commit `feat(chart): colour ELO curves by season recency`. Vérification : `chart.test.ts`
+  (11 tests : index 0 = saison en cours, index 1 = encre pleine, couples distincts de 0 à 7, rebouclage, contraste
+  ≥ 3 sur le conteneur dans les deux modes, rangs de récence) ; `grep -rn "hsla" src` vide ; lint (0 erreur), build,
+  `npm test` ok (347 tests).
 
 ## Décisions
 
@@ -144,6 +148,12 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   comme en tâche 11 ; les icônes `faCheck` / `faLock` des marqueurs sont remplacées par le glyphe teinté.
 - **Tâche 12** : hors périmètre, laissé : bouton « Réessayer » primaire (aplat d'encre) de l'état d'erreur de
   `AchievementSection.tsx` ; c'est une action, l'encre y est voulue.
+- **Tâche 13** : couleurs des courbes lues dans `PALETTES[mode]` (via `getChartSeriesColors(mode)`, testée), pas
+  dans `theme.useToken()` : l'algorithme sombre d'antd transforme les couleurs de base (voir la correction du thème
+  ci-dessous). Dégradé vertical sous la courbe remplacé par `fillColor` uni (15 % au rang 0, transparent sinon).
+  Saison en cours lue par `getCurrentSeason()` (UTC, `src/utils/currentSeason.ts`) au lieu d'une fonction locale en
+  heure locale. `style={{}}` des deux composants passés dans `SeasonedElo.style.tsx` et `GlobalElo.style.tsx`. Dans
+  `GlobalElo`, min / max et quartiles gardent leurs tokens neutres (le plan ne vise que la courbe « Général »).
 
 ## Raccourcis
 
