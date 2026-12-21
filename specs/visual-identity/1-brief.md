@@ -289,6 +289,9 @@ Les numéros renvoient à `cadrage/tours.md`.
   les routes en clair, en sombre et sous 768 px (Q6, Q12, Q13).
 - **ADR** : [0009](../../docs/decisions/0009-identite-visuelle-par-configuration-antd.md), identité visuelle par la
   configuration d'antd (Q11). `conventions/styling.md` et `architecture/styling.md` sont mis à jour dans la PR.
+- **Jauge des succès** (ajouté à la planification) : la jauge à crans (rang du niveau sur N, toujours visible, 0 cran
+  au niveau 0, tous au sommet) s'ajoute à la barre fine de progression vers le prochain niveau, qui reste comme
+  aujourd'hui. Aucune information n'est perdue.
 - **Maquette existante** (`src/utils/theme.ts`, `ThemeProvider.tsx`, `main.tsx`, styles de l'habillage et de
   l'accueil) : elle porte l'ancienne direction « hardware rétro » (corail et vert). Ses mécanismes (module de thème,
   styles sémantiques, polices Fontsource) sont repris ; sa palette et ses `!important` sont remplacés.
