@@ -43,6 +43,11 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   couleurs de l'étape 5 → une seule ligne, `SeasonedElo.tsx:265` (`hsla`, traité en tâche 13) ; `HistoryColumns.tsx`
   importé nulle part ; progression de `ValueCell` identique (`rgba(…, (value + 0.05) × 0,8)` = 4 % à 84 %) ; lint
   (0 erreur), build, `npm test` ok (303 tests).
+- **Tâche 10** : faite. Commit `feat(ranking): render podium places in ink and top or bottom outlines`.
+  Vérification : `PodiumRank.utils.test.tsx` (`getPodiumTone` : 1, 2, 3, 4, 0, −1, 1,5) et `describe('renderRank')`
+  (ex æquo, haut, bas, entre les deux, podium prioritaire, étiquettes « Haut » / « Bas ») ; `grep` de `kicker-tag-`,
+  `RankTag`, `podiumTagTones` : seule l'assertion d'absence de `theme.test.ts` ; lint (0 erreur), build, `npm test`
+  ok (315 tests) au second passage, le premier ayant eu le dépassement de délai connu de `SeasonStats`.
 
 ## Décisions
 
@@ -104,6 +109,15 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   { padding: 0 } })` des colonnes restent (pas un `style={{}}` JSX, même usage que `RealResults.tsx` ; les retirer
   demanderait un sélecteur `.ant-*`, dernier levier). `tech-debt.md` : `HistoryColumns.tsx` retiré aussi de la ligne
   « fuseau du navigateur », et `StatHelper` retiré des exemples de la ligne `style={{}}`.
+- **Tâche 10** : étiquette écrite « Haut » / « Bas » ajoutée à côté de la place (petites capitales, texte
+  secondaire), hors de la boîte pour garder l'alignement : le brief demande « l'étiquette écrite » et le cadrage
+  (`tours.md`, réponse sur le podium) la nomme « Haut », « Bas ». Le sous-agent ne l'avait pas posée ; ajoutée à la
+  main, avec ses assertions.
+- **Tâche 10** : 3e place en contour **tireté** (`dashed`) : à 1 px, le pointillé se lit comme un trait plein.
+  `PODIUM_TONES` et `PodiumTone` dans `src/constants.tsx` (comme `GLYPHS`) : la règle `react-refresh/only-export-components`
+  refuse un objet en majuscules exporté avec une fonction depuis `PodiumRank.utils.tsx`. Colonne de rang de
+  `SeasonStats` passée de 30 à 64 px (tableau virtuel : la boîte serait coupée). Attributs `data-tone` /
+  `data-boundary` pour les tests.
 
 ## Raccourcis
 

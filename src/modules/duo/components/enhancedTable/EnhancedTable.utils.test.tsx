@@ -1,12 +1,15 @@
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { renderWithProviders } from '../../../../test/renderWithProviders.tsx';
 import type { TableData } from '../../types/TableData.type.ts';
-import type { MetricConfig } from './EnhancedTable.types.ts';
+import type { MetricConfig, MetricKey, TopBottomBoundary } from './EnhancedTable.types.ts';
 import {
     getStoredFilters,
     getTopBottomByMetric,
     metrics,
     renderMetricValue,
+    renderRank,
     storeFilters,
 } from './EnhancedTable.utils.tsx';
 
@@ -100,5 +103,66 @@ describe('renderMetricValue', () => {
 
     it('returns the raw value of another metric', () => {
         expect(renderMetricValue(buildRow(12), getMetric('matches'))).toBe(12);
+    });
+});
+
+describe('renderRank', () => {
+    const winRate = getMetric('winRate');
+
+    const buildRankedRow = (rank: number, value: number): TableData => ({
+        ...buildRow(value),
+        key: `row-${rank}-${value}`,
+        winRate: { rank, value },
+    });
+
+    const buildBoundaries = (boundary: TopBottomBoundary): Record<MetricKey, TopBottomBoundary> =>
+        metrics.reduce(
+            (boundaries, metric) => ({ ...boundaries, [metric.key]: boundary }),
+            {} as Record<MetricKey, TopBottomBoundary>
+        );
+
+    const renderRankOf = (row: TableData, boundary: TopBottomBoundary) =>
+        renderWithProviders(<>{renderRank(row, winRate, buildBoundaries(boundary))}</>);
+
+    it('renders tied rows with the same tone and label', () => {
+        const boundary = { top: 80, bottom: 20 };
+        renderRankOf(buildRankedRow(2, 70), boundary);
+        renderRankOf(buildRankedRow(2, 70), boundary);
+
+        const [first, second] = screen.getAllByText('2e');
+        expect(first).toHaveAttribute('data-tone', 'second');
+        expect(second).toHaveAttribute('data-tone', 'second');
+    });
+
+    it('outlines a value at or above the top boundary outside the podium as top', () => {
+        renderRankOf(buildRankedRow(4, 80), { top: 80, bottom: 20 });
+
+        const rank = screen.getByText('4e');
+        expect(rank).toHaveAttribute('data-tone', 'none');
+        expect(rank).toHaveAttribute('data-boundary', 'top');
+        expect(screen.getByText('Haut')).toBeInTheDocument();
+    });
+
+    it('outlines a value at or below the bottom boundary as bottom', () => {
+        renderRankOf(buildRankedRow(12, 20), { top: 80, bottom: 20 });
+
+        expect(screen.getByText('12e')).toHaveAttribute('data-boundary', 'bottom');
+        expect(screen.getByText('Bas')).toBeInTheDocument();
+    });
+
+    it('leaves a value between the boundaries without outline', () => {
+        renderRankOf(buildRankedRow(7, 50), { top: 80, bottom: 20 });
+
+        expect(screen.getByText('7e')).not.toHaveAttribute('data-boundary');
+        expect(screen.queryByText(/^(Haut|Bas)$/)).not.toBeInTheDocument();
+    });
+
+    it('gives the podium priority over the top outline', () => {
+        renderRankOf(buildRankedRow(1, 90), { top: 80, bottom: 20 });
+
+        const rank = screen.getByText('1er');
+        expect(rank).toHaveAttribute('data-tone', 'first');
+        expect(rank).not.toHaveAttribute('data-boundary');
+        expect(screen.queryByText('Haut')).not.toBeInTheDocument();
     });
 });

@@ -5,6 +5,7 @@ import { FlexFullWidth } from '../../../../App.style.tsx';
 import { DeltaIndicator } from '../../../../components/delta-indicator/DeltaIndicator.tsx';
 import { Glyph } from '../../../../components/glyph/Glyph.tsx';
 import { LinkPlayer } from '../../../../components/linkPlayer/LinkPlayer.tsx';
+import { PodiumRank } from '../../../../components/podium-rank/PodiumRank.tsx';
 import { GLYPHS } from '../../../../constants.tsx';
 import { useGetGlobalStats } from '../../../../hooks/useApiEndPoint/useStats.ts';
 import type { GlobalStats } from '../../../../types/GlobalStats.type.ts';
@@ -86,7 +87,8 @@ export const SeasonStats = memo(
                         {
                             key: 'rank',
                             dataIndex: 'rank',
-                            width: 30,
+                            width: 64,
+                            render: (rank: number) => <PodiumRank rank={rank} label={String(rank)} />,
                         },
                         {
                             key: 'rankLastWeek',

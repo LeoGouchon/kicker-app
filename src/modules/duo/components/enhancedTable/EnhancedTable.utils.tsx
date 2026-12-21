@@ -2,17 +2,11 @@ import { faInfoCircle } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Tooltip } from 'antd';
 
+import { PodiumRank } from '../../../../components/podium-rank/PodiumRank.tsx';
 import type { TableData } from '../../types/TableData.type';
-import { RankTag, type RankTone } from './EnhancedTable.style.tsx';
 import type { MetricConfig, MetricKey, StoredFilters, TopBottomBoundary } from './EnhancedTable.types.ts';
 
 const STORAGE_KEY = 'kicker.duo.enhancedTable.filters';
-
-const podiumTagTones: Record<number, RankTone> = {
-    1: 'gold',
-    2: 'silver',
-    3: 'bronze',
-};
 
 export const metrics: MetricConfig[] = [
     {
@@ -127,42 +121,26 @@ const formatFrenchOrdinalRank = (rank: number) => {
     return rank === 1 ? '1er' : `${rank}e`;
 };
 
+const getBoundary = (value: number, { top, bottom }: TopBottomBoundary): 'top' | 'bottom' | undefined => {
+    if (top !== undefined && value >= top) return 'top';
+    if (bottom !== undefined && value <= bottom) return 'bottom';
+    return undefined;
+};
+
 export const renderRank = (
     record: TableData,
     metric: MetricConfig,
     topBottomByMetric: Record<MetricKey, TopBottomBoundary>
 ) => {
-    const { top, bottom } = topBottomByMetric[metric.key];
-    const metricValue = record[metric.key].value;
-    const rank = record[metric.key].rank;
-    const formattedRank = formatFrenchOrdinalRank(rank);
-    const podiumTone = podiumTagTones[rank];
+    const { rank, value } = record[metric.key];
 
-    if (podiumTone) {
-        return (
-            <RankTag variant={'filled'} rankTone={podiumTone}>
-                {formattedRank}
-            </RankTag>
-        );
-    }
-
-    if (top !== undefined && metricValue >= top) {
-        return (
-            <RankTag variant={'filled'} rankTone="top">
-                {formattedRank}
-            </RankTag>
-        );
-    }
-
-    if (bottom !== undefined && metricValue <= bottom) {
-        return (
-            <RankTag variant={'filled'} rankTone="bottom">
-                {formattedRank}
-            </RankTag>
-        );
-    }
-
-    return formattedRank;
+    return (
+        <PodiumRank
+            rank={rank}
+            label={formatFrenchOrdinalRank(rank)}
+            boundary={getBoundary(value, topBottomByMetric[metric.key])}
+        />
+    );
 };
 
 export const renderMetricValue = (record: TableData, metric: MetricConfig) => {

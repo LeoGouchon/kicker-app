@@ -17,3 +17,13 @@ export const GLYPHS = {
 } as const;
 
 export type GlyphChar = (typeof GLYPHS)[keyof typeof GLYPHS];
+
+// PODIUM (rendering of the first three places)
+export const PODIUM_TONES = {
+    FIRST: 'first',
+    SECOND: 'second',
+    THIRD: 'third',
+    NONE: 'none',
+} as const;
+
+export type PodiumTone = (typeof PODIUM_TONES)[keyof typeof PODIUM_TONES];
