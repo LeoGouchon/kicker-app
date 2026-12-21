@@ -26,6 +26,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   actif `#e6f2e4`, fond transparent, barre de 3 px, fond du tiroir `#0c1a12` malgré le portail ; aucun `style={{}}`,
   `!important`, `React.*`, `interface` ni hex dans les fichiers touchés ; lint (0 erreur), build, `npm test` ok
   (299 tests). Vérification dans le navigateur (barre repliée et dépliée, tiroir, deux thèmes) : à faire en tâche 18.
+- **Tâche 6** : faite. Commit `style(fullscreen): replace the Unsplash photo with a local backdrop`. Vérification :
+  `grep -rn "unsplash" src` vide ; `/auth/callback` (chargement et erreur), déconnexion et invitation passent par
+  `FullscreenPage` ; lint (0 erreur), build, `npm test` ok (299 tests).
 
 ## Décisions
 
@@ -65,6 +68,9 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   dans `Sider.tsx` (pas trois), d'où `SiderToggleArea` en plus. `FlexFullWidth` existant (`App.style.tsx`) réutilisé.
   Bordure 1 px de l'en-tête de la maquette gardée, assortie à celle du contenu. Noms `Styled*` existants non renommés
   (hors tâche, dette).
+- **Tâche 6** : terrain sans barres de joueurs (contour, ligne médiane, rond central, deux buts) ; SVG positionné en
+  absolu dans le `Card` plutôt qu'un sélecteur `.ant-card-body`. `tech-debt.md` : « `GlobalWrapper` ×3 » passé à ×2
+  (un des trois renommé) ; Prettier a réaligné le tableau, seules trois cellules changent.
 
 ## Raccourcis
 
