@@ -78,6 +78,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   encre) : l'algorithme ajouté reposait les couleurs de la palette racine, héritées par le `ConfigProvider` imbriqué.
   Il reprend désormais les couleurs de la graine (`seed`) de chaque fournisseur. Nouveau test `keeps the panel
   colours in a nested provider` (2 modes × 2 tons) ; lint (0 erreur), build, `npm test` ok (358 tests).
+- **Tâche 15** : faite. Commit `style(player): key figures on Statistic`. Vérification : texte affiché identique
+  (`formatter` qui rend la chaîne déjà formatée, sinon antd écrirait `1,234`) ; états chargement, erreur et
+  redirection inchangés ; `grep` `style={{` / `!important` / `React.` / `interface` vide sur `Player.tsx` et
+  `Player.style.tsx` ; lint (0 erreur), build, `npm test` ok (358 tests, tâches 15 et 16 ensemble).
 
 ## Décisions
 
@@ -183,6 +187,12 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   Carré d'icône dans la carte encre : fond = encre du panneau, l'icône claire seule ressort (conforme au plan).
 - **Tâche 14** : à reporter en dette à la vérification : carte d'historique en `role="button"` qui contient des liens
   (préexistant) ; `styling.md` parle encore d'« une douzaine » de `!important` (à mettre à jour en tâche 17).
+- **Tâche 15** : `SmallCardStatNoBorder` supprimé (sans `!important` il ne portait plus rien) : `SmallCardStat
+  variant="borderless"`. `min-width: none` (invalide, ignoré) → `auto`. `useBreakpoint` lu par `Grid` comme le veut la
+  convention. `tech-debt.md` : ligne `style={{}}` recomptée (~33 occurrences dans ~15 fichiers) et ses exemples mis à
+  jour.
+- **Tâches 15 et 16** : menées en parallèle par deux sous-agents (fichiers disjoints), preuves relancées sur l'état
+  commun, puis deux commits séparés.
 
 ## Raccourcis
 
