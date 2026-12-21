@@ -18,6 +18,9 @@ export const GLYPHS = {
 
 export type GlyphChar = (typeof GLYPHS)[keyof typeof GLYPHS];
 
+// ACHIEVEMENTS: height in px of the thin progress line towards the next level
+export const ACHIEVEMENT_PROGRESS_HEIGHT = 3;
+
 // PODIUM (rendering of the first three places)
 export const PODIUM_TONES = {
     FIRST: 'first',

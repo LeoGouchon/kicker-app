@@ -7,6 +7,7 @@ import {
     RarityBadgeGlyph,
     RarityBadgeLevel,
 } from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
+import { ACHIEVEMENT_PROGRESS_HEIGHT } from '../../../../../../constants.tsx';
 import { type AchievementView, getRarityColor } from '../../AchievementSection.utils.tsx';
 import {
     AchievementDetailBadge,
@@ -86,6 +87,7 @@ export const AchievementDetail = ({ achievement, isCompact, onClose }: Achieveme
                                 <Progress
                                     percent={achievement.percent}
                                     showInfo={false}
+                                    size={{ height: ACHIEVEMENT_PROGRESS_HEIGHT }}
                                     strokeColor="var(--ant-color-text-secondary)"
                                 />
                             )}

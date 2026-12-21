@@ -8,6 +8,7 @@ import {
     RarityBadgeGlyph,
     RarityBadgeLevel,
 } from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
+import { ACHIEVEMENT_PROGRESS_HEIGHT } from '../../../../../../constants.tsx';
 import type { AchievementCode } from '../../../../../../types/PlayerAchievement.type.ts';
 import type { AchievementView } from '../../AchievementSection.utils.tsx';
 import {
@@ -72,7 +73,12 @@ export const AchievementCard = ({ achievement, isCompact, onOpen }: AchievementC
     );
     // Progress towards the next level, in a neutral colour: the rarity is carried by the gauge
     const bar = percent !== null && (
-        <Progress percent={percent} showInfo={false} size="small" strokeColor="var(--ant-color-text-secondary)" />
+        <Progress
+            percent={percent}
+            showInfo={false}
+            size={{ height: ACHIEVEMENT_PROGRESS_HEIGHT }}
+            strokeColor="var(--ant-color-text-secondary)"
+        />
     );
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

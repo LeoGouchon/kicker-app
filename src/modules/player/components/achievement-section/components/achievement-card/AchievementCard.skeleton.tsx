@@ -1,6 +1,7 @@
 import { Card, Flex, Progress, Skeleton, Typography } from 'antd';
 
 import { RarityBadgeGauge } from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
+import { ACHIEVEMENT_PROGRESS_HEIGHT } from '../../../../../../constants.tsx';
 import {
     AchievementCardHeading,
     AchievementCardSkeletonBody,
@@ -25,7 +26,7 @@ export const AchievementCardSkeleton = () => (
                 <Flex vertical>
                     <Text>&nbsp;</Text>
                     <RarityBadgeGauge steps={SKELETON_GAUGE_STEPS} percent={0} showInfo={false} size="small" />
-                    <Progress percent={0} showInfo={false} size="small" />
+                    <Progress percent={0} showInfo={false} size={{ height: ACHIEVEMENT_PROGRESS_HEIGHT }} />
                     <Text>&nbsp;</Text>
                 </Flex>
             </AchievementCardSkeletonLines>

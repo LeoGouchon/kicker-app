@@ -87,6 +87,20 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 17** : faite. Commit `style(ranking): fit ranking tables on mobile`. Vérification :
   `grep -rn "!important" src` vide ; lint (0 erreur), build, `npm test` ok (358 tests). Rendu à 375 px : tâche 18.
 
+- **Tâche 18** : faite. Commit `style(app): fix flagrant defects on inherited screens`. Vérification : revue dans le
+  navigateur intégré d'Orca (session sans connexion) des routes publiques en sombre, en clair et à 375 px : accueil,
+  classement, fiche joueur, historique, duos, mathématiques, nouveau match public, 404, retour de connexion ;
+  corrigés : pastille « Nouveau » des succès (terracotta → contour d'encre), saison sélectionnée (aplat gris à
+  ≈ 2,6:1 → contour), éléments de la carte de saison alignés (centrés au lieu de la ligne de base, faussée par les
+  icônes), « Réinitialiser les filtres » des duos en terracotta → bouton texte neutre (et deux `style={{}}` sortis
+  dans `Filters.style.tsx`), alerte du retour de connexion empilée sous le résultat au lieu d'une colonne étroite ;
+  lint (0 erreur), build, `npm test` ok (376 tests, 2 ignorés).
+- **Retours de revue** : faits. Commits `style(theme): add triadic action and accent colours on a near-black dark
+  mode` et `style(app): apply the browser review feedback`. Demandés par l'utilisateur pendant la tâche 18 (brief
+  amendé, voir décisions). Vérification : `theme.test.ts` (contrastes de l'azur, du magenta, de l'item actif du menu
+  et de l'action sur le panneau d'encre), `chart.test.ts`, captures avant/après dans les deux thèmes ; lint
+  (0 erreur), build, `npm test` ok (376 tests, 2 ignorés).
+
 ## Décisions
 
 Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
@@ -209,6 +223,26 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 17** : `TeamScore` de `MatchCard` en `&&&` (commenté) : la marge antd `.ant-typography + h2.ant-typography`
   bat `&&` ; `styling.md` décrit ce cas et ne parle plus d'une douzaine de `!important`. Rayon de `MatchCard` 8 → 7 px
   (token). `tech-debt.md` : ligne `!important` supprimée, `SeasonStats` retiré de la ligne `React.*`.
+
+- **Tâche 18** : `.env` copié depuis le dépôt principal dans le worktree (comme `make install`, ignoré par git, non
+  commité) : sans `VITE_IDENTITY_ISSUER`, l'app restait blanche.
+- **Tâche 18** : les routes qui demandent une connexion (nouveau match connecté, codes, création de joueur, invitation,
+  déconnexion) et les rôles n'ont pas été vus : pas de session dans le navigateur de revue. À la checklist de
+  l'utilisateur en vérification.
+- **Tâche 18** : dette ajoutée : carte de l'historique en `role="button"` contenant des liens, test `SeasonStats`
+  lent ; ligne de nommage des composants stylés mise à jour (`GlobalWrapper` des filtres renommé).
+- **Retours de revue (écart au brief accepté par l'utilisateur, brief amendé)** : interface jugée trop monochrome et
+  sombre trop vert. Triade chromatique du lime (87°) : azur 207° = action (primaire, liens, info, sélection, item
+  actif du menu, `Segmented`), magenta 327° = accent (nouveau ton `Panel` `accent` pour la carte « Enregistrer un
+  nouveau match », saison en cours des courbes ELO, à la place du lime qui se lisait comme un gain). Teintes ajustées
+  par mode pour les contrastes (clair `#1f6fb2` / `#b3367c`). Fond sombre en quasi-noir neutre ; menu latéral et
+  panneau forêt inchangés. Le panneau d'encre prend l'action du mode inverse (fond clair en sombre, et inversement).
+- **Retours de revue** : résultats des derniers matchs en « V » / « D » au lieu de ▲ / ▼ (illisibles comme résultat) ;
+  l'opacité baisse avec l'ancienneté (plancher 0,4) et le dernier match est cerclé d'encre. Écart accepté : les
+  lettres des résultats anciens passent sous 4,5:1 (demande explicite « se fondre avec le fond ») ; une désaturation,
+  qui gardait le contraste, a été essayée puis refusée.
+- **Retours de revue** : succès à trois par ligne au plus (colonne d'au moins un tiers de la ligne), barres de
+  progression à 3 px ; `Tag` à 12 px (token de composant `fontSizeSM`) pour lire les ELO.
 
 ## Raccourcis
 

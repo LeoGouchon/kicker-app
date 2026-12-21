@@ -3,10 +3,8 @@ import { memo, useCallback } from 'react';
 
 import { FlexFullWidth } from '../../../../App.style.tsx';
 import { DeltaIndicator } from '../../../../components/delta-indicator/DeltaIndicator.tsx';
-import { Glyph } from '../../../../components/glyph/Glyph.tsx';
 import { LinkPlayer } from '../../../../components/linkPlayer/LinkPlayer.tsx';
 import { PodiumRank } from '../../../../components/podium-rank/PodiumRank.tsx';
-import { GLYPHS } from '../../../../constants.tsx';
 import { useGetGlobalStats } from '../../../../hooks/useApiEndPoint/useStats.ts';
 import type { GlobalStats } from '../../../../types/GlobalStats.type.ts';
 import type { Player } from '../../../../types/Player.type.ts';
@@ -23,20 +21,22 @@ import { compareNullableNumbers, getRankEvolution, getUnrankedTag } from './Seas
 // the columns): below this width the ranking scrolls horizontally, above it the columns stretch to fill the row.
 const RANKED_TABLE_MIN_WIDTH = 640;
 
-// Oldest result first, as before
+// Oldest result first, as before: the latest match is the last chip
 const renderLastMatches = (results?: boolean[]) => (
     <Space size={'small'}>
         {results
             ?.slice()
             .reverse()
-            .map((isWin, index) => (
+            .map((isWin, index, ordered) => (
                 <SeasonStatsResultChip
                     key={index + isWin.toString()}
                     isWin={isWin}
+                    age={ordered.length - 1 - index}
                     role="img"
                     aria-label={isWin ? 'Victoire' : 'Défaite'}
                 >
-                    <Glyph glyph={isWin ? GLYPHS.UP : GLYPHS.DOWN} />
+                    {/* Form-guide letters: a triangle read as a trend, not as a result */}
+                    <span aria-hidden="true">{isWin ? 'V' : 'D'}</span>
                 </SeasonStatsResultChip>
             ))}
     </Space>

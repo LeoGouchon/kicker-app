@@ -20,6 +20,8 @@ export const AchievementSectionGrid = styled('div', {
     shouldForwardProp: (prop) => prop !== 'isCompact',
 })<CompactProps>`
     display: grid;
-    grid-template-columns: ${({ isCompact }) => (isCompact ? '1fr' : 'repeat(auto-fill, minmax(220px, 1fr))')};
+    /* At most three cards per row: a column is never narrower than a third of the row (minus the two gaps) */
+    grid-template-columns: ${({ isCompact }) =>
+        isCompact ? '1fr' : 'repeat(auto-fill, minmax(max(220px, calc((100% - 2 * var(--ant-margin-sm)) / 3)), 1fr))'};
     gap: var(--ant-margin-sm);
 `;
