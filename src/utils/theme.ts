@@ -12,8 +12,9 @@ export const FONT_DISPLAY = '\'Unbounded Variable\', \'JetBrains Mono Variable\'
 export const FONT_SYMBOLS = '\'Kicker Symbols\'';
 
 // "Forest and lime" palette: neutrals (green-tinted in light, near-black in dark), lime for positive, terracotta for
-// negative, amber for achievement tops. Action (azure, 207°) and accent (magenta, 327°) complete the colour-wheel
-// triad of the lime (87°).
+// negative, amber for achievement tops. Action (yellow, 56°) and accent (raspberry, 326°) come from the square of the
+// sider's forest green (146°). Yellow is unreadable as text on a light surface: in light mode it is only a fill
+// (`actionFill`, primary buttons, selected segment) and text-like action (links, focus, checked controls) is ink.
 type Palette = {
     page: string;
     container: string;
@@ -31,6 +32,7 @@ type Palette = {
     rarityOff: string;
     rarityRampStart: string;
     action: string;
+    actionFill: string;
     actionOn: string;
     accent: string;
     accentOn: string;
@@ -53,9 +55,10 @@ export const PALETTES: Record<ThemeMode, Palette> = {
         rarityPenultimate: '#99742e',
         rarityOff: '#3c423f',
         rarityRampStart: '#636a66',
-        action: '#6ab5f3',
+        action: '#ffd83d',
+        actionFill: '#ffd83d',
         actionOn: '#0d0e0e',
-        accent: '#f36ab5',
+        accent: '#ec79ba',
         accentOn: '#0d0e0e',
     },
     light: {
@@ -74,9 +77,10 @@ export const PALETTES: Record<ThemeMode, Palette> = {
         rarityPenultimate: '#aa7e3d',
         rarityOff: '#c2cec5',
         rarityRampStart: '#7d9284',
-        action: '#1f6fb2',
-        actionOn: '#f9fbf5',
-        accent: '#b3367c',
+        action: '#10291b',
+        actionFill: '#ffd83d',
+        actionOn: '#10291b',
+        accent: '#b82e7c',
         accentOn: '#f9fbf5',
     },
 };
@@ -156,7 +160,11 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
             Menu: {
                 itemBorderRadius: 7,
             },
+            // Primary buttons are filled with the action fill, which differs from colorPrimary in light mode; the
+            // algorithm derives their hover and active shades from it.
             Button: {
+                colorPrimary: palette.actionFill,
+                algorithm: true,
                 primaryColor: palette.actionOn,
                 primaryShadow: 'none',
                 defaultShadow: 'none',
@@ -170,7 +178,7 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
                 headerBg: 'transparent',
             },
             Segmented: {
-                itemSelectedBg: palette.action,
+                itemSelectedBg: palette.actionFill,
                 itemSelectedColor: palette.actionOn,
             },
             Statistic: {

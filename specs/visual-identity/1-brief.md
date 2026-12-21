@@ -25,8 +25,8 @@ porteuse de sens. Aucune URL, aucun parcours ni aucune donnée ne change.
   | Conteneur                  | `#161817`            | `#f9fbf5`                        |
   | Texte, encre               | `#eceeed`            | `#10291b`                        |
   | Texte secondaire           | `#a2a8a5`            | `#4a6352`                        |
-  | Action (azur)              | `#6ab5f3`            | `#1f6fb2`                        |
-  | Accent (magenta)           | `#f36ab5`            | `#b3367c`                        |
+  | Action (jaune)             | `#ffd83d`            | `#ffd83d` en aplat, encre `#10291b` en texte |
+  | Accent (framboise)         | `#ec79ba`            | `#b82e7c`                        |
   | Positif (lime)             | `#b6f36a`            | `#b6f36a` en fond, `#2f6b12` en texte |
   | Défaite, perte (terracotta)| `#e2725b`            | `#a8482a`                        |
   | Sommet de succès (ambre)   | `#f2a93b`            | `#8f5400`                        |
@@ -36,12 +36,16 @@ porteuse de sens. Aucune URL, aucun parcours ni aucune donnée ne change.
     - **lime** = positif uniquement : victoire, gain d'ELO, haut de classement ;
     - **terracotta** = négatif uniquement : défaite, perte d'ELO, bas de classement ;
     - **ambre** = sommet d'un succès uniquement ;
-    - **azur** = action : boutons primaires, liens, sélection, focus, item actif du menu (barre latérale et texte) ;
-    - **magenta** = accent de marque : carte « Enregistrer un nouveau match », saison en cours des courbes ELO.
+    - **jaune** = action : boutons primaires, liens, sélection, focus, item actif du menu latéral. En clair, le jaune
+      n'est qu'un aplat (boutons primaires, segment choisi) ; liens, focus et contrôles cochés passent en encre ;
+    - **framboise** = accent de marque : carte « Enregistrer un nouveau match », saison en cours des courbes ELO.
 - **Amendement du 21/12/2026** (demande de l'utilisateur pendant la revue navigateur) : l'interface était jugée trop
   monochrome et le sombre trop vert. Azur (207°) et magenta (327°) complètent la triade chromatique du lime (87°) ;
   le fond sombre devient un quasi-noir neutre ; le menu latéral reste forêt. Les résultats des derniers matchs
   s'écrivent « V » et « D » (pastilles lime et terracotta) au lieu de ▲ et ▼, jugés illisibles.
+- **Amendement du 22/12/2026** : la triade du lime (azur, magenta) ne plaît pas. Les couleurs viennent désormais du
+  carré du vert forêt du menu (146°) : jaune vif (56°) pour l'action, framboise (326°) pour l'accent. Choix fait sur
+  une comparaison de quatre harmonies (complémentaire, analogue, triade, carré) puis de trois variantes avec du jaune.
 - **Formes** : trait de 1 px, rayon de 7 px, pas d'ombre dure. Espacements actuels conservés, sans effet de grille ni
   trame de points.
 - **Typographie** : JetBrains Mono pour le texte, à 13 px partout. Unbounded pour les titres (graisse 500 à 600) et les
@@ -60,7 +64,7 @@ porteuse de sens. Aucune URL, aucun parcours ni aucune donnée ne change.
   « = 0 » et « – » restent neutres.
 - **Rareté des succès** : voir les règles métier. Elle se lit par la teinte, les crans de la jauge en segments et un
   symbole en losange.
-- **Courbes ELO** : saison en cours en magenta, saison précédente en encre. Les suivantes varient en intensité et en type
+- **Courbes ELO** : saison en cours en framboise, saison précédente en encre. Les suivantes varient en intensité et en type
   de trait (plein, tireté, pointillé).
 - **Écrans** :
     - signature appliquée à l'habillage (menu, en-tête, fond), à l'accueil, au classement, à la fiche joueur et au

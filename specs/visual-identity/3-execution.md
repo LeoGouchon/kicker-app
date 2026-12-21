@@ -103,6 +103,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Retour de revue (item actif du menu)** : fait. Commit `style(shell): mark the active menu item with a tinted
   pill`. Vérification : `theme.test.ts` (84 tests, dont le contraste de l'azur sur la pastille ≥ 4,5), lint
   (0 erreur), build ok.
+- **Retour de revue (couleurs d'action)** : fait. Commit `style(theme): take the action and accent colours from the
+  forest square`. Vérification : `npx vitest run src/utils` (167 tests, contrastes texte et graphiques dans les deux
+  modes, dont encre sur aplat jaune), lint (0 erreur), build ok.
 
 ## Décisions
 
@@ -251,6 +254,11 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   `SELECTED_ITEM_TINT`) ; texte azur et gras conservés. La règle emotion qui dessinait la barre en mode replié est
   supprimée, et `itemMarginInline` revient à la valeur d'antd pour que la pastille ne touche pas les bords. La
   « barre latérale » du brief (item actif) se lit désormais comme le menu latéral, pas comme un trait.
+- **Retours de revue (écart au brief accepté, brief amendé le 22/12/2026)** : triade du lime refusée. Après deux
+  comparaisons (harmonies du vert forêt, puis variantes avec un jaune demandé par l'utilisateur), choix « jaune +
+  framboise » : action `#ffd83d`, accent `#ec79ba` / `#b82e7c`. Le jaune est illisible en texte sur fond clair
+  (1,2:1) : nouveau rôle `actionFill` (aplat des boutons primaires et du segment choisi, via `Button.colorPrimary` et
+  `algorithm: true`), et en clair `action` (liens, focus, contrôles cochés) vaut l'encre.
 
 ## Raccourcis
 

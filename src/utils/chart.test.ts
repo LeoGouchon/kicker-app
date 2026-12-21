@@ -22,9 +22,9 @@ describe('getSeasonSeriesStyle', () => {
 
     it('draws the current season in the accent colour, solid, with a 15 % fill', () => {
         expect(getSeasonSeriesStyle(0, colors)).toEqual({
-            borderColor: '#f36ab5',
+            borderColor: '#ec79ba',
             borderDash: [],
-            fillColor: '#f36ab526',
+            fillColor: '#ec79ba26',
         });
     });
 

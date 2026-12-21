@@ -113,7 +113,7 @@ const getTextPairs = (p: ModePalette): [string, string, string][] => [
     ['container on ink (1st place)', p.container, p.ink],
     ['action on container (link)', p.action, p.container],
     ['action on page (link)', p.action, p.page],
-    ['actionOn on action (primary button)', p.actionOn, p.action],
+    ['actionOn on actionFill (primary button, selected segment)', p.actionOn, p.actionFill],
     ['accentOn on accent (accent panel)', p.accentOn, p.accent],
     ['positiveOn on positiveBg', p.positiveOn, p.positiveBg],
     ['positive on container', p.positive, p.container],
