@@ -53,6 +53,12 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   sommet, au plus un avant-dernier, groupes contigus, crans = niveau, rampe strictement croissante, rendus distincts,
   niveau 0, 12 sur 11, total 0) ; `grep` `--ant-(green|blue|purple|magenta|red|gold)` vide ; lint (0 erreur), build,
   `npm test` ok (332 tests).
+- **Tâche 12** : faite. Commit `style(achievement): show rarity with ink ramp, steps and diamond glyphs`.
+  Vérification : `AchievementCard.test.tsx` (7 / 7 → `✦` masqué, « Niveau 7 / 7 », 7 crans actifs ; 0 → `◇`,
+  « Non obtenu », 0 cran actif), `RarityBadge.utils.test.tsx` (2 tests) ; `Progress steps` d'antd 6.7.2 accepte
+  `var()` / `color-mix()` en `strokeColor` (couleur posée en ligne par cran) ; `grep` or / argent / bronze /
+  `--ant-<couleur>` vide, tests compris ; aucune teinte sur `--ant-color-bg-layout` ; lint (0 erreur), build,
+  `npm test` ok (336 tests). Rendu dans le navigateur (crans, contrastes, modale) : tâche 18.
 
 ## Décisions
 
@@ -127,6 +133,17 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   ~10 000 niveaux. `AchievementLevelView.rarity` suit le numéro (`item.level <= view.level`), pas `unlockedAt` ;
   `AchievementDetail` décide encore « atteint » par `unlockedAt` : la tâche 12 aligne les deux. Consommateurs
   (`AchievementCard`, `AchievementDetail`) seulement remis en compilation (`barColor` → `rarityColor`).
+- **Tâche 12** : `getRarityTint` dans `RarityBadge.utils.tsx` (testé), pas dans `.style.tsx` : la règle
+  `react-refresh/only-export-components` refuse une fonction exportée à côté de composants stylés. Part de teinte des
+  surfaces partagée (`SURFACE_TINT_PERCENT = 8`), badges à 15 % comme avant.
+- **Tâche 12** : glyphe et « Niveau n / total » dans une nouvelle puce teintée qui remplace la ligne de niveau ; le
+  petit badge carré garde son icône FontAwesome (aucune information perdue sur les écrans phares). Jauge à crans
+  `aria-hidden` (elle répète le texte du niveau), étirée en largeur par une règle `.ant-progress-steps-item` commentée
+  (dernier levier : en `size="small"`, antd fixe chaque cran à 2 px). Barre fine du détail aussi en texte secondaire.
+- **Tâche 12** : « atteint » décidé par le numéro de niveau (`rarity.tier !== 'none'`) dans la fenêtre de détail,
+  comme en tâche 11 ; les icônes `faCheck` / `faLock` des marqueurs sont remplacées par le glyphe teinté.
+- **Tâche 12** : hors périmètre, laissé : bouton « Réessayer » primaire (aplat d'encre) de l'état d'erreur de
+  `AchievementSection.tsx` ; c'est une action, l'encre y est voulue.
 
 ## Raccourcis
 

@@ -12,8 +12,11 @@ Règles pour écrire du style. Le fonctionnement du thème est décrit dans
   `ink`, définis par `getPanelThemeConfig` dans `src/utils/theme.ts`).
 - `src/App.style.tsx` : `FlexFullWidth`, primitive de mise en page partagée.
 - `src/components/typography/Typography.style.tsx` : `TitleWithoutMargin`.
-- `src/components/rarity-badge/RarityBadge.style.tsx` : `RarityBadge`, carré teinté d'une couleur de rareté (chaque
-  usage fixe sa taille), partagé par la carte et la fenêtre de détail des succès.
+- `src/components/rarity-badge/` : rareté des succès, partagée par la carte et la fenêtre de détail.
+  `RarityBadge.utils.tsx` : `getRarityTint(couleur, pourcentage)`, **seul** mélange d'une couleur de rareté, toujours
+  avec `--ant-color-bg-container` (jamais avec le fond de la page). `RarityBadge.style.tsx` : `RarityBadge`, carré
+  teinté (chaque usage fixe sa taille) ; `RarityBadgeLevel` et `RarityBadgeGlyph`, symbole teinté suivi du texte du
+  niveau ; `RarityBadgeGauge`, jauge à crans étirée sur la largeur.
 
 ## Où écrire le style
 

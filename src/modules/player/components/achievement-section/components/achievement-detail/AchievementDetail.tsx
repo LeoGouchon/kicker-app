@@ -1,7 +1,12 @@
-import { faCheck, faLock } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Button, Flex, Progress, Typography } from 'antd';
 
+import { Glyph } from '../../../../../../components/glyph/Glyph.tsx';
+import {
+    RarityBadgeGauge,
+    RarityBadgeGlyph,
+    RarityBadgeLevel,
+} from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
 import { type AchievementView, getRarityColor } from '../../AchievementSection.utils.tsx';
 import {
     AchievementDetailBadge,
@@ -56,8 +61,23 @@ export const AchievementDetail = ({ achievement, isCompact, onClose }: Achieveme
                                 <AchievementDetailValue strong>{achievement.value}</AchievementDetailValue>
                             </Flex>
                         )}
-                        <Text strong>{achievement.levelText}</Text>
+                        {/* The glyph is decorative: the level text next to it is what screen readers read */}
+                        <RarityBadgeLevel rarityColor={achievement.rarityColor}>
+                            <RarityBadgeGlyph rarityColor={achievement.rarityColor}>
+                                <Glyph glyph={achievement.rarity.glyph} />
+                            </RarityBadgeGlyph>
+                            <Text strong>{achievement.levelText}</Text>
+                        </RarityBadgeLevel>
                     </Flex>
+                    {/* Same gauge as the card, hidden from screen readers for the same reason */}
+                    <RarityBadgeGauge
+                        aria-hidden
+                        steps={achievement.rarity.total}
+                        percent={Math.min(100, (achievement.rarity.steps / achievement.rarity.total) * 100)}
+                        strokeColor={achievement.rarityColor}
+                        showInfo={false}
+                        size="small"
+                    />
                     {achievement.isMaxLevel ? (
                         <Text>Niveau maximal atteint</Text>
                     ) : (
@@ -66,7 +86,7 @@ export const AchievementDetail = ({ achievement, isCompact, onClose }: Achieveme
                                 <Progress
                                     percent={achievement.percent}
                                     showInfo={false}
-                                    strokeColor={achievement.rarityColor}
+                                    strokeColor="var(--ant-color-text-secondary)"
                                 />
                             )}
                             {achievement.nextGoal && <Text type="secondary">{achievement.nextGoal}</Text>}
@@ -77,13 +97,14 @@ export const AchievementDetail = ({ achievement, isCompact, onClose }: Achieveme
                     <AchievementDetailSubtitle level={5}>Niveaux</AchievementDetailSubtitle>
                     <AchievementDetailLevels>
                         {achievement.levels.map(({ level, rarity, threshold, unlockedAt, unlockedShare }) => {
-                            const isReached = unlockedAt !== null;
+                            // Reached by its number, like its rarity: a level at or below the level of the achievement
+                            const isReached = rarity.tier !== 'none';
 
                             return (
                                 <AchievementDetailLevel key={level}>
-                                    {/* Each reached level shows its own colour of the rarity scale */}
-                                    <AchievementDetailMarker rarityColor={isReached ? getRarityColor(rarity) : null}>
-                                        <FontAwesomeIcon icon={isReached ? faCheck : faLock} />
+                                    {/* Each reached level shows its own glyph and colour of the rarity scale */}
+                                    <AchievementDetailMarker rarityColor={getRarityColor(rarity)}>
+                                        <Glyph glyph={rarity.glyph} />
                                     </AchievementDetailMarker>
                                     <Flex vertical flex={1}>
                                         <Text strong={isReached} type={isReached ? undefined : 'secondary'}>
@@ -91,7 +112,11 @@ export const AchievementDetail = ({ achievement, isCompact, onClose }: Achieveme
                                         </Text>
                                         <Text type="secondary">{`${threshold} · ${unlockedShare}`}</Text>
                                     </Flex>
-                                    <Text type={isReached ? undefined : 'secondary'}>{unlockedAt ?? 'Non obtenu'}</Text>
+                                    {isReached ? (
+                                        unlockedAt && <Text>{unlockedAt}</Text>
+                                    ) : (
+                                        <Text type="secondary">Non obtenu</Text>
+                                    )}
                                 </AchievementDetailLevel>
                             );
                         })}

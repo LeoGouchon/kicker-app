@@ -3,8 +3,9 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Badge, Card, Flex, Typography } from 'antd';
 
 import { RarityBadge } from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
+import { getRarityTint, SURFACE_TINT_PERCENT } from '../../../../../../components/rarity-badge/RarityBadge.utils.tsx';
 
-type RarityProps = { rarityColor: string | null };
+type RarityProps = { rarityColor: string };
 
 type CompactProps = { isCompact: boolean };
 
@@ -18,13 +19,8 @@ export const AchievementCardWrapper = styled(Card, {
         position: relative;
         /* Keeps the background icon above the card background and below the text */
         isolation: isolate;
-        ${({ rarityColor }) =>
-            rarityColor
-                ? `
-                    border-color: ${rarityColor};
-                    background-color: color-mix(in srgb, ${rarityColor} 8%, var(--ant-color-bg-container));
-                `
-                : 'background-color: var(--ant-color-fill-quaternary);'}
+        border-color: ${({ rarityColor }) => rarityColor};
+        background-color: ${({ rarityColor }) => getRarityTint(rarityColor, SURFACE_TINT_PERCENT)};
     }
 
     &:focus-visible {
@@ -65,7 +61,7 @@ export const AchievementCardIcon = styled(FontAwesomeIcon, {
                     height: calc(var(--ant-control-height) * 4);
                     font-size: calc(var(--ant-control-height) * 4);
                 `}
-        color: ${({ rarityColor }) => rarityColor ?? 'var(--ant-color-text-quaternary)'};
+        color: ${({ rarityColor }) => rarityColor};
         opacity: 0.15;
         filter: blur(2px);
     }

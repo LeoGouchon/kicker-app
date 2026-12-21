@@ -2,8 +2,9 @@ import styled from '@emotion/styled';
 import { Modal, Typography } from 'antd';
 
 import { RarityBadge } from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
+import { getRarityTint, SURFACE_TINT_PERCENT } from '../../../../../../components/rarity-badge/RarityBadge.utils.tsx';
 
-type RarityProps = { rarityColor: string | null };
+type RarityProps = { rarityColor: string };
 
 export const AchievementDetailBadge = styled(RarityBadge)`
     width: calc(var(--ant-control-height-lg) * 1.5);
@@ -28,12 +29,9 @@ export const AchievementDetailPanel = styled('div', {
     flex-direction: column;
     gap: var(--ant-margin-xs);
     padding: var(--ant-padding-sm) var(--ant-padding);
-    border: var(--ant-line-width) solid ${({ rarityColor }) => rarityColor ?? 'var(--ant-color-border-secondary)'};
+    border: var(--ant-line-width) solid ${({ rarityColor }) => rarityColor};
     border-radius: var(--ant-border-radius-lg);
-    background-color: ${({ rarityColor }) =>
-        rarityColor
-            ? `color-mix(in srgb, ${rarityColor} 8%, var(--ant-color-bg-container))`
-            : 'var(--ant-color-fill-quaternary)'};
+    background-color: ${({ rarityColor }) => getRarityTint(rarityColor, SURFACE_TINT_PERCENT)};
 `;
 
 export const AchievementDetailValue = styled(Typography.Text)`

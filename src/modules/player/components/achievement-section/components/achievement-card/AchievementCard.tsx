@@ -2,6 +2,12 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Flex, Progress, Typography } from 'antd';
 import type { KeyboardEvent } from 'react';
 
+import { Glyph } from '../../../../../../components/glyph/Glyph.tsx';
+import {
+    RarityBadgeGauge,
+    RarityBadgeGlyph,
+    RarityBadgeLevel,
+} from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
 import type { AchievementCode } from '../../../../../../types/PlayerAchievement.type.ts';
 import type { AchievementView } from '../../AchievementSection.utils.tsx';
 import {
@@ -36,14 +42,37 @@ export const AchievementCard = ({ achievement, isCompact, onOpen }: AchievementC
         value,
         progress,
         percent,
+        rarity,
         rarityColor,
         hasRecentUnlock,
     } = achievement;
     const isObtained = level > 0;
     // At the maximum level there is no next level to reach: the current value stands alone
     const compactScore = isMaxLevel ? value : progress;
+    // The glyph is decorative: the level text next to it is what screen readers read
+    const levelBadge = (
+        <RarityBadgeLevel rarityColor={rarityColor}>
+            <RarityBadgeGlyph rarityColor={rarityColor}>
+                <Glyph glyph={rarity.glyph} />
+            </RarityBadgeGlyph>
+            <AchievementCardLine>{levelText}</AchievementCardLine>
+        </RarityBadgeLevel>
+    );
+    // Rank of the level on the level count, always shown; it repeats the level text, so it is hidden from screen
+    // readers. getRarity keeps at least 1 step and never more filled steps than the total
+    const gauge = (
+        <RarityBadgeGauge
+            aria-hidden
+            steps={rarity.total}
+            percent={Math.min(100, (rarity.steps / rarity.total) * 100)}
+            strokeColor={rarityColor}
+            showInfo={false}
+            size="small"
+        />
+    );
+    // Progress towards the next level, in a neutral colour: the rarity is carried by the gauge
     const bar = percent !== null && (
-        <Progress percent={percent} showInfo={false} size="small" strokeColor={rarityColor} />
+        <Progress percent={percent} showInfo={false} size="small" strokeColor="var(--ant-color-text-secondary)" />
     );
 
     const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -80,10 +109,11 @@ export const AchievementCard = ({ achievement, isCompact, onOpen }: AchievementC
                             <AchievementCardLine type="secondary">{definition.label}</AchievementCardLine>
                         </AchievementCardContent>
                         <Flex vertical align="end" flex="none">
-                            <AchievementCardLine>{levelText}</AchievementCardLine>
+                            {levelBadge}
                             {compactScore !== null && <AchievementCardLine>{compactScore}</AchievementCardLine>}
                         </Flex>
                     </Flex>
+                    {gauge}
                     {bar}
                 </AchievementCardCompactBody>
             ) : (
@@ -100,10 +130,11 @@ export const AchievementCard = ({ achievement, isCompact, onOpen }: AchievementC
                             <AchievementCardHeading type="secondary">{definition.label}</AchievementCardHeading>
                         </Flex>
                         <Flex vertical>
-                            <Flex justify="space-between" gap="small" wrap>
-                                <Text>{levelText}</Text>
+                            <Flex justify="space-between" align="center" gap="small" wrap>
+                                {levelBadge}
                                 {isObtained && unlockedAt && <Text>{unlockedAt}</Text>}
                             </Flex>
+                            {gauge}
                             {isMaxLevel ? (
                                 <>
                                     <Text>Niveau maximal</Text>
