@@ -82,6 +82,8 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   (`formatter` qui rend la chaîne déjà formatée, sinon antd écrirait `1,234`) ; états chargement, erreur et
   redirection inchangés ; `grep` `style={{` / `!important` / `React.` / `interface` vide sur `Player.tsx` et
   `Player.style.tsx` ; lint (0 erreur), build, `npm test` ok (358 tests, tâches 15 et 16 ensemble).
+- **Tâche 16** : faite. Commit `style(new-match): show scores in display digits`. Vérification : `grep`
+  `RadioGroupStyled|WrapperTeamSelection|FlexScoreWrapper` vide ; lint (0 erreur), build, `npm test` ok (358 tests).
 
 ## Décisions
 
@@ -193,6 +195,11 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   jour.
 - **Tâches 15 et 16** : menées en parallèle par deux sous-agents (fichiers disjoints), preuves relancées sur l'état
   commun, puis deux commits séparés.
+- **Tâche 16** : sélecteur `&& .ant-radio-button-wrapper` (commenté) pour que chaque bouton prenne la police, sans
+  compter sur l'héritage. Renommage propagé à `PublicNewMatch.tsx`, qui importe `NewMatchTeamPanel` depuis la page
+  `newMatch` (import entre pages ajouté à la ligne de dette existante) ; son `style={{ flex: 1 }}` passe dans un
+  nouveau `PublicNewMatch.style.tsx` (`PublicNewMatchCodeFormItem`). `CreatePlayer.tsx` garde un `style={{}}` (non
+  touché).
 
 ## Raccourcis
 
