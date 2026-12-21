@@ -188,7 +188,7 @@ export const SeasonStats = memo(
                             hidden: !isAllTime,
                             render: (_, player) =>
                                 getUnrankedTag(player) === 'new' ? (
-                                    <Tag color="processing">Nouveau</Tag>
+                                    <Tag>Nouveau</Tag>
                                 ) : (
                                     <Tag>Inactif</Tag>
                                 ),

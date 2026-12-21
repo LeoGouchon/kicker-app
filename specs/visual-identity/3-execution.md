@@ -39,6 +39,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   `DeltaIndicator.test.tsx` réécrit selon le plan (4 cas au lieu de 8, d'où 303 tests au total), seul autre appelant
   `RankingSummaryCard.tsx` inchangé (même API), tests `SeasonStats` inchangés et verts ; lint (0 erreur), build,
   `npm test` ok (303 tests).
+- **Tâche 9** : faite. Commit `style(tags): use theme colours for tags and stat cells`. Vérification : grep des
+  couleurs de l'étape 5 → une seule ligne, `SeasonedElo.tsx:265` (`hsla`, traité en tâche 13) ; `HistoryColumns.tsx`
+  importé nulle part ; progression de `ValueCell` identique (`rgba(…, (value + 0.05) × 0,8)` = 4 % à 84 %) ; lint
+  (0 erreur), build, `npm test` ok (303 tests).
 
 ## Décisions
 
@@ -95,6 +99,11 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 8** : le signe d'une variation reste porté par le glyphe, masqué aux lecteurs d'écran, comme l'icône
   FontAwesome d'avant (pas de régression). Point à regarder à la vérification : un libellé accessible (« +5 »,
   « −3 ») sur la puce.
+- **Tâche 9** : `KickerMatchCodes` : `variant="filled"` / `"outlined"` explicites (API `Tag` d'antd 6.7.2).
+  `StatHelper` : 9 `style={{}}` passés en `StatHelperTitle` et `StatHelperTableHeader` ; les `onCell: () => ({ style:
+  { padding: 0 } })` des colonnes restent (pas un `style={{}}` JSX, même usage que `RealResults.tsx` ; les retirer
+  demanderait un sélecteur `.ant-*`, dernier levier). `tech-debt.md` : `HistoryColumns.tsx` retiré aussi de la ligne
+  « fuseau du navigateur », et `StatHelper` retiré des exemples de la ligne `style={{}}`.
 
 ## Raccourcis
 
