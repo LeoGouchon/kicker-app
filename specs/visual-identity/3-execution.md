@@ -48,6 +48,11 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   (ex æquo, haut, bas, entre les deux, podium prioritaire, étiquettes « Haut » / « Bas ») ; `grep` de `kicker-tag-`,
   `RankTag`, `podiumTagTones` : seule l'assertion d'absence de `theme.test.ts` ; lint (0 erreur), build, `npm test`
   ok (315 tests) au second passage, le premier ayant eu le dépassement de délai connu de `SeasonStats`.
+- **Tâche 11** : faite. Commit `feat(achievement): compute rarity relative to the level count`. Vérification :
+  `AchievementSection.utils.test.tsx` (93 tests : groupes du brief pour 1, 2, 3, 5, 6, 7, 9 et 11 niveaux, un seul
+  sommet, au plus un avant-dernier, groupes contigus, crans = niveau, rampe strictement croissante, rendus distincts,
+  niveau 0, 12 sur 11, total 0) ; `grep` `--ant-(green|blue|purple|magenta|red|gold)` vide ; lint (0 erreur), build,
+  `npm test` ok (332 tests).
 
 ## Décisions
 
@@ -118,6 +123,10 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   refuse un objet en majuscules exporté avec une fonction depuis `PodiumRank.utils.tsx`. Colonne de rang de
   `SeasonStats` passée de 30 à 64 px (tableau virtuel : la boîte serait coupée). Attributs `data-tone` /
   `data-boundary` pour les tests.
+- **Tâche 11** : pourcentage du `color-mix` arrondi à 2 décimales (`33.33%`, `12.5%`), rendus distincts jusqu'à
+  ~10 000 niveaux. `AchievementLevelView.rarity` suit le numéro (`item.level <= view.level`), pas `unlockedAt` ;
+  `AchievementDetail` décide encore « atteint » par `unlockedAt` : la tâche 12 aligne les deux. Consommateurs
+  (`AchievementCard`, `AchievementDetail`) seulement remis en compilation (`barColor` → `rarityColor`).
 
 ## Raccourcis
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { GLYPHS } from '../../../../constants.tsx';
 import type { AchievementCode, AchievementLevel, PlayerAchievement } from '../../../../types/PlayerAchievement.type.ts';
 import {
     ACHIEVEMENT_CATALOG,
@@ -7,11 +8,13 @@ import {
     formatAchievementDate,
     formatQuantity,
     formatUnlockedShare,
+    getRarity,
     getRarityColor,
     getShowMoreLabel,
     getVisibleCount,
     hasRecentUnlock,
     isNoneObtained,
+    type RarityTier,
     sortByLevel,
     toAchievementViews,
 } from './AchievementSection.utils.tsx';
@@ -88,8 +91,8 @@ describe('toAchievementViews', () => {
             definition: ACHIEVEMENT_CATALOG.WINS,
             level: 2,
             levelText: 'Niveau 2 / 3',
-            rarityColor: 'var(--ant-green)',
-            barColor: 'var(--ant-green)',
+            rarity: { tier: 'penultimate', glyph: '❖', steps: 2, total: 3, inkRatio: null },
+            rarityColor: 'var(--kicker-rarity-penultimate)',
             nextGoal: 'Encore 3 victoires pour le niveau 3',
             hasRecentUnlock: false,
             unlockedAt: '18/06/2025',
@@ -100,17 +103,25 @@ describe('toAchievementViews', () => {
             levels: [
                 {
                     level: 1,
+                    rarity: { tier: 'low', glyph: '◈', steps: 1, total: 3, inkRatio: 1 },
                     threshold: '5 victoires',
                     unlockedAt: '04/03/2025',
                     unlockedShare: '61\u202f% des joueurs',
                 },
                 {
                     level: 2,
+                    rarity: { tier: 'penultimate', glyph: '❖', steps: 2, total: 3, inkRatio: null },
                     threshold: '20 victoires',
                     unlockedAt: '18/06/2025',
                     unlockedShare: '43\u202f% des joueurs',
                 },
-                { level: 3, threshold: '40 victoires', unlockedAt: null, unlockedShare: 'Aucun joueur' },
+                {
+                    level: 3,
+                    rarity: { tier: 'none', glyph: '◇', steps: 0, total: 3, inkRatio: null },
+                    threshold: '40 victoires',
+                    unlockedAt: null,
+                    unlockedShare: 'Aucun joueur',
+                },
             ],
         });
     });
@@ -135,8 +146,9 @@ describe('toAchievementViews', () => {
 
         expect(view.unlockedAt).toBeNull();
         expect(view.levelText).toBe('Non obtenu');
-        expect(view.rarityColor).toBeNull();
-        expect(view.barColor).toBe('var(--ant-color-text-tertiary)');
+        expect(view.rarity).toEqual({ tier: 'none', glyph: '◇', steps: 0, total: 2, inkRatio: null });
+        expect(view.rarityColor).toBe('var(--kicker-rarity-off)');
+        expect(view.levels.map(({ rarity }) => rarity.tier)).toEqual(['none', 'none']);
         expect(view.progress).toBe('3 / 8 matchs');
         expect(view.nextGoal).toBe('Encore 5 matchs pour le niveau 1');
         expect(view.percent).toBe(38);
@@ -155,7 +167,8 @@ describe('toAchievementViews', () => {
 
         expect(view.isMaxLevel).toBe(true);
         expect(view.levelText).toBe('Niveau 2 / 2');
-        expect(view.barColor).toBe('var(--ant-green)');
+        expect(view.rarity).toEqual({ tier: 'top', glyph: '✦', steps: 2, total: 2, inkRatio: null });
+        expect(view.rarityColor).toBe('var(--kicker-rarity-top)');
         expect(view.progress).toBeNull();
         expect(view.percent).toBeNull();
         expect(view.value).toBe('5\u202f120 matchs');
@@ -377,19 +390,113 @@ describe('getShowMoreLabel', () => {
     });
 });
 
+describe('getRarity', () => {
+    const range = (from: number, to: number): number[] =>
+        Array.from({ length: to - from + 1 }, (_, index) => from + index);
+
+    // Groups of the brief: [low ◈, high ◆, penultimate ❖, top ✦]
+    it.each<[number, number[], number[], number[], number[]]>([
+        [1, [], [], [], [1]],
+        [2, [], [], [1], [2]],
+        [3, [1], [], [2], [3]],
+        [5, range(1, 2), [3], [4], [5]],
+        [6, range(1, 3), [4], [5], [6]],
+        [7, range(1, 3), range(4, 5), [6], [7]],
+        [9, range(1, 5), range(6, 7), [8], [9]],
+        [11, range(1, 6), range(7, 9), [10], [11]],
+    ])('groups the %s levels as low %j, high %j, penultimate %j and top %j', (total, low, high, penultimate, top) => {
+        const levels = range(1, total);
+        const rarities = levels.map((level) => getRarity(level, total));
+        const levelsOf = (tier: RarityTier) => levels.filter((_, index) => rarities[index].tier === tier);
+
+        expect(levelsOf('low')).toEqual(low);
+        expect(levelsOf('high')).toEqual(high);
+        expect(levelsOf('penultimate')).toEqual(penultimate);
+        expect(levelsOf('top')).toEqual(top);
+        expect(levelsOf('none')).toEqual([]);
+    });
+
+    it.each([1, 2, 3, 5, 6, 7, 9, 11])('renders each of the %s levels uniquely', (total) => {
+        const levels = Array.from({ length: total }, (_, index) => index + 1);
+        const rarities = levels.map((level) => getRarity(level, total));
+        const glyphOf = { low: GLYPHS.LOW, high: GLYPHS.HIGH, penultimate: GLYPHS.PENULTIMATE, top: GLYPHS.TOP };
+
+        // A single top, the last level; at most one penultimate
+        expect(rarities.filter(({ tier }) => tier === 'top')).toHaveLength(1);
+        expect(rarities.at(-1)?.tier).toBe('top');
+        expect(rarities.filter(({ tier }) => tier === 'penultimate').length).toBeLessThanOrEqual(1);
+
+        // Contiguous groups: the tier never goes back to an earlier group
+        const order: RarityTier[] = ['low', 'high', 'penultimate', 'top'];
+        const ranks = rarities.map(({ tier }) => order.indexOf(tier));
+        expect(ranks.every((rank, index) => rank >= 0 && (index === 0 || rank >= ranks[index - 1]))).toBe(true);
+
+        rarities.forEach((rarity, index) => {
+            expect(rarity.steps).toBe(levels[index]);
+            expect(rarity.total).toBe(total);
+            expect(rarity.glyph).toBe(glyphOf[rarity.tier as keyof typeof glyphOf]);
+        });
+
+        // Levels 1 to N - 2 have a strictly increasing share of ink, ending at full ink
+        const inkRatios = rarities.slice(0, Math.max(total - 2, 0)).map(({ inkRatio }) => inkRatio);
+        inkRatios.forEach((inkRatio, index) => {
+            expect(inkRatio).not.toBeNull();
+            if (index > 0) expect(inkRatio as number).toBeGreaterThan(inkRatios[index - 1] as number);
+        });
+        if (inkRatios.length > 0) {
+            expect(inkRatios[0]).toBe(inkRatios.length === 1 ? 1 : 0);
+            expect(inkRatios.at(-1)).toBe(1);
+        }
+
+        const renderings = new Set(rarities.map((rarity) => `${getRarityColor(rarity)}|${rarity.steps}`));
+        expect(renderings.size).toBe(total);
+    });
+
+    it('renders level 0 as not obtained, with ◇ and no step', () => {
+        expect(getRarity(0, 7)).toEqual({ tier: 'none', glyph: '◇', steps: 0, total: 7, inkRatio: null });
+    });
+
+    it('renders level 12 of 11 as the top', () => {
+        expect(getRarity(12, 11)).toEqual({ tier: 'top', glyph: '✦', steps: 11, total: 11, inkRatio: null });
+    });
+
+    it('does not break on an empty level list', () => {
+        expect(getRarity(0, 0)).toEqual({ tier: 'none', glyph: '◇', steps: 0, total: 1, inkRatio: null });
+        expect(getRarity(2, 0)).toEqual({ tier: 'top', glyph: '✦', steps: 1, total: 1, inkRatio: null });
+    });
+});
+
 describe('getRarityColor', () => {
-    it.each<[number, string | null]>([
-        [0, null],
-        [1, 'var(--ant-color-text-tertiary)'],
-        [2, 'var(--ant-green)'],
-        [3, 'var(--ant-blue)'],
-        [4, 'var(--ant-purple)'],
-        [5, 'var(--ant-magenta)'],
-        [6, 'var(--ant-red)'],
-        [7, 'var(--ant-gold)'],
-        [9, 'var(--ant-gold)'],
-    ])('returns the colour of level %s', (level, expected) => {
-        expect(getRarityColor(level)).toBe(expected);
+    it.each<[string, number, string]>([
+        ['not obtained', 0, 'var(--kicker-rarity-off)'],
+        [
+            'level 1 of 7, start of the ramp',
+            1,
+            'color-mix(in srgb, var(--kicker-rarity-ramp-end) 0%, var(--kicker-rarity-ramp-start))',
+        ],
+        ['level 3 of 7', 3, 'color-mix(in srgb, var(--kicker-rarity-ramp-end) 50%, var(--kicker-rarity-ramp-start))'],
+        [
+            'level 5 of 7, full ink',
+            5,
+            'color-mix(in srgb, var(--kicker-rarity-ramp-end) 100%, var(--kicker-rarity-ramp-start))',
+        ],
+        ['level 6 of 7, penultimate', 6, 'var(--kicker-rarity-penultimate)'],
+        ['level 7 of 7, top', 7, 'var(--kicker-rarity-top)'],
+    ])('colours %s', (_, level, expected) => {
+        expect(getRarityColor(getRarity(level, 7))).toBe(expected);
+    });
+
+    it('rounds the share of ink to 2 decimals', () => {
+        expect(getRarityColor(getRarity(2, 11))).toBe(
+            'color-mix(in srgb, var(--kicker-rarity-ramp-end) 12.5%, var(--kicker-rarity-ramp-start))'
+        );
+        expect(getRarityColor(getRarity(2, 5))).toBe(
+            'color-mix(in srgb, var(--kicker-rarity-ramp-end) 50%, var(--kicker-rarity-ramp-start))'
+        );
+        // 1 / 3 of ink for level 2 of 6
+        expect(getRarityColor(getRarity(2, 6))).toBe(
+            'color-mix(in srgb, var(--kicker-rarity-ramp-end) 33.33%, var(--kicker-rarity-ramp-start))'
+        );
     });
 });
 

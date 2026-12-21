@@ -66,7 +66,7 @@ export const AchievementDetail = ({ achievement, isCompact, onClose }: Achieveme
                                 <Progress
                                     percent={achievement.percent}
                                     showInfo={false}
-                                    strokeColor={achievement.barColor}
+                                    strokeColor={achievement.rarityColor}
                                 />
                             )}
                             {achievement.nextGoal && <Text type="secondary">{achievement.nextGoal}</Text>}
@@ -76,13 +76,13 @@ export const AchievementDetail = ({ achievement, isCompact, onClose }: Achieveme
                 <Flex vertical gap="small">
                     <AchievementDetailSubtitle level={5}>Niveaux</AchievementDetailSubtitle>
                     <AchievementDetailLevels>
-                        {achievement.levels.map(({ level, threshold, unlockedAt, unlockedShare }) => {
+                        {achievement.levels.map(({ level, rarity, threshold, unlockedAt, unlockedShare }) => {
                             const isReached = unlockedAt !== null;
 
                             return (
                                 <AchievementDetailLevel key={level}>
                                     {/* Each reached level shows its own colour of the rarity scale */}
-                                    <AchievementDetailMarker rarityColor={isReached ? getRarityColor(level) : null}>
+                                    <AchievementDetailMarker rarityColor={isReached ? getRarityColor(rarity) : null}>
                                         <FontAwesomeIcon icon={isReached ? faCheck : faLock} />
                                     </AchievementDetailMarker>
                                     <Flex vertical flex={1}>

@@ -9,6 +9,7 @@ import {
     faRocket,
 } from '@fortawesome/free-solid-svg-icons';
 
+import { type GlyphChar, GLYPHS } from '../../../../constants.tsx';
 import type { AchievementCode, AchievementLevel, PlayerAchievement } from '../../../../types/PlayerAchievement.type.ts';
 
 export type AchievementUnit = { one: string; other: string };
@@ -77,8 +78,24 @@ export const ACHIEVEMENT_CATALOG: Record<AchievementCode, AchievementDefinition>
     },
 };
 
+export type RarityTier = 'none' | 'low' | 'high' | 'penultimate' | 'top';
+
+// Rendering of a level relative to the level count of its achievement
+export type Rarity = {
+    tier: RarityTier;
+    glyph: GlyphChar;
+    // Filled steps of the gauge: the rank of the level, 0 when not obtained
+    steps: number;
+    // Steps of the whole gauge, at least 1
+    total: number;
+    // Share of ink on the ramp, from 0 to 1; only for the low and high tiers
+    inkRatio: number | null;
+};
+
 export type AchievementLevelView = {
     level: number;
+    // Rendering of this level if reached, the « not obtained » one otherwise
+    rarity: Rarity;
     threshold: string;
     unlockedAt: string | null;
     unlockedShare: string;
@@ -90,10 +107,10 @@ export type AchievementView = {
     level: number;
     // « Niveau 2 / 7 », or « Non obtenu » at level 0
     levelText: string;
-    // Colour of the level reached on the rarity scale, null at level 0
-    rarityColor: string | null;
-    // Colour of the progress bar: the rarity colour, neutral at level 0 like the card
-    barColor: string;
+    // Rendering of the level reached, relative to the level count
+    rarity: Rarity;
+    // Colour of that rendering, muted at level 0
+    rarityColor: string;
     // What is left to reach the next level, null at the maximum level or without a value
     nextGoal: string | null;
     // A level was unlocked in the last 7 rolling days
@@ -106,19 +123,48 @@ export type AchievementView = {
     levels: AchievementLevelView[];
 };
 
-// Rarity scale, one colour per level from level 1; beyond it, the rarest colour is kept
-const RARITY_COLORS = [
-    'var(--ant-color-text-tertiary)',
-    'var(--ant-green)',
-    'var(--ant-blue)',
-    'var(--ant-purple)',
-    'var(--ant-magenta)',
-    'var(--ant-red)',
-    'var(--ant-gold)',
-];
+// Below the penultimate level, the low group takes two thirds of the levels and the high group the rest
+const getLowGroupSize = (rampLength: number): number => Math.round((2 * rampLength) / 3);
 
-export const getRarityColor = (level: number): string | null =>
-    level <= 0 ? null : RARITY_COLORS[Math.min(level, RARITY_COLORS.length) - 1];
+// Level 0 is not obtained; a level above the total, or any level of an empty list, renders as the top
+export const getRarity = (level: number, total: number): Rarity => {
+    const gaugeTotal = Math.max(total, 1);
+
+    if (level <= 0) return { tier: 'none', glyph: GLYPHS.NONE, steps: 0, total: gaugeTotal, inkRatio: null };
+    if (level >= total) return { tier: 'top', glyph: GLYPHS.TOP, steps: gaugeTotal, total: gaugeTotal, inkRatio: null };
+    if (level === total - 1) {
+        return { tier: 'penultimate', glyph: GLYPHS.PENULTIMATE, steps: level, total: gaugeTotal, inkRatio: null };
+    }
+
+    // Levels 1 to m = total - 2 are spread evenly on the ink ramp
+    const rampLength = total - 2;
+    const inkRatio = rampLength === 1 ? 1 : (level - 1) / (rampLength - 1);
+    const isLow = level <= getLowGroupSize(rampLength);
+
+    return {
+        tier: isLow ? 'low' : 'high',
+        glyph: isLow ? GLYPHS.LOW : GLYPHS.HIGH,
+        steps: level,
+        total: gaugeTotal,
+        inkRatio,
+    };
+};
+
+// Rounded to 2 decimals: neighbouring levels stay distinct below 10 000 levels
+const toPercent = (ratio: number): number => Math.round(ratio * 10_000) / 100;
+
+export const getRarityColor = (rarity: Rarity): string => {
+    switch (rarity.tier) {
+        case 'none':
+            return 'var(--kicker-rarity-off)';
+        case 'top':
+            return 'var(--kicker-rarity-top)';
+        case 'penultimate':
+            return 'var(--kicker-rarity-penultimate)';
+        default:
+            return `color-mix(in srgb, var(--kicker-rarity-ramp-end) ${toPercent(rarity.inkRatio ?? 0)}%, var(--kicker-rarity-ramp-start))`;
+    }
+};
 
 const numberFormat = new Intl.NumberFormat('fr-FR');
 
@@ -199,15 +245,16 @@ const toAchievementView = (achievement: PlayerAchievement & { code: AchievementC
     const reachedLevel = levels.find((candidate) => candidate.level === level);
     // At level 0, a bar starting from 0 would look almost full for the ELO peak
     const hasBar = currentValue !== null && nextLevel !== undefined && !(code === 'ELO_PEAK' && level === 0);
-    const rarityColor = getRarityColor(level);
+    const rarity = getRarity(level, levels.length);
+    const notObtained = getRarity(0, levels.length);
 
     return {
         code,
         definition,
         level,
         levelText: level > 0 ? `Niveau ${level} / ${levels.length}` : 'Non obtenu',
-        rarityColor,
-        barColor: rarityColor ?? 'var(--ant-color-text-tertiary)',
+        rarity,
+        rarityColor: getRarityColor(rarity),
         nextGoal: getNextGoal(currentValue, nextLevel, definition.unit),
         hasRecentUnlock: hasRecentUnlock(levels, now),
         unlockedAt: level === 0 ? null : formatUnlockedAt(reachedLevel?.unlockedAt ?? null),
@@ -220,6 +267,7 @@ const toAchievementView = (achievement: PlayerAchievement & { code: AchievementC
         percent: hasBar ? getPercent(currentValue, startThreshold, nextLevel.threshold) : null,
         levels: levels.map((item) => ({
             level: item.level,
+            rarity: item.level <= level ? getRarity(item.level, levels.length) : notObtained,
             threshold: formatQuantity(item.threshold, definition.unit),
             unlockedAt: formatUnlockedAt(item.unlockedAt),
             unlockedShare: formatUnlockedShare(item.unlockedRatio),
