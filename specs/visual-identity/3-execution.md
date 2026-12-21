@@ -100,6 +100,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   amendé, voir décisions). Vérification : `theme.test.ts` (contrastes de l'azur, du magenta, de l'item actif du menu
   et de l'action sur le panneau d'encre), `chart.test.ts`, captures avant/après dans les deux thèmes ; lint
   (0 erreur), build, `npm test` ok (376 tests, 2 ignorés).
+- **Retour de revue (item actif du menu)** : fait. Commit `style(shell): mark the active menu item with a tinted
+  pill`. Vérification : `theme.test.ts` (84 tests, dont le contraste de l'azur sur la pastille ≥ 4,5), lint
+  (0 erreur), build ok.
 
 ## Décisions
 
@@ -243,6 +246,11 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   qui gardait le contraste, a été essayée puis refusée.
 - **Retours de revue** : succès à trois par ligne au plus (colonne d'au moins un tiers de la ligne), barres de
   progression à 3 px ; `Tag` à 12 px (token de composant `fontSizeSM`) pour lire les ELO.
+- **Retours de revue** : le trait vertical de l'item actif (menu replié surtout) jugé bizarre. Remplacé, dans le
+  menu latéral replié et déplié comme dans le tiroir, par une pastille teintée (16 % d'azur sur le fond forêt,
+  `SELECTED_ITEM_TINT`) ; texte azur et gras conservés. La règle emotion qui dessinait la barre en mode replié est
+  supprimée, et `itemMarginInline` revient à la valeur d'antd pour que la pastille ne touche pas les bords. La
+  « barre latérale » du brief (item actif) se lit désormais comme le menu latéral, pas comme un trait.
 
 ## Raccourcis
 

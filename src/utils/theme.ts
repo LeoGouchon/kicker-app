@@ -2,6 +2,8 @@ import { type ConfigProviderProps, theme as antdTheme, type ThemeConfig } from '
 import type { MappingAlgorithm } from 'antd/es/theme/interface';
 import type { CSSProperties } from 'react';
 
+import { mixHex } from './contrast.ts';
+
 export const THEME_MODES = { LIGHT: 'light', DARK: 'dark' } as const;
 export type ThemeMode = (typeof THEME_MODES)[keyof typeof THEME_MODES];
 
@@ -162,7 +164,7 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
                 fontWeight: 600,
             },
             Card: {
-                headerFontSize: 13,
+                headerFontSize: 14,
             },
             Table: {
                 headerBg: 'transparent',
@@ -217,11 +219,15 @@ const getPanelPalette = (tone: PanelTone, mode: ThemeMode) => {
     };
 };
 
+// Share of the action colour in the active menu item's background.
+export const SELECTED_ITEM_TINT = 0.16;
+
 /** Theme of a recoloured subtree (nested ConfigProvider): background, text and border tokens. */
 export const getPanelThemeConfig = (tone: PanelTone, mode: ThemeMode): ThemeConfig => {
     const panel = getPanelPalette(tone, mode);
 
-    // Forest panels hold the side menu and the drawer: the active item is an action-coloured bar, on no background.
+    // Forest panels hold the side menu and the drawer: the active item is action-coloured text on an action-tinted
+    // pill, with no side bar (it looked detached from the item, mostly in the collapsed sider).
     const components: ThemeConfig['components'] =
         tone === PANEL_TONES.FOREST
             ? {
@@ -229,11 +235,9 @@ export const getPanelThemeConfig = (tone: PanelTone, mode: ThemeMode): ThemeConf
                       itemColor: panel.inkSecondary,
                       itemHoverColor: panel.ink,
                       itemSelectedColor: panel.action,
-                      itemSelectedBg: 'transparent',
-                      // Width of the bar on the selected item (inline mode); the root's own border is removed.
-                      activeBarWidth: 3,
+                      itemSelectedBg: mixHex(panel.bg, panel.action, SELECTED_ITEM_TINT),
+                      activeBarWidth: 0,
                       activeBarBorderWidth: 0,
-                      itemMarginInline: 0,
                   },
               }
             : undefined;

@@ -11,6 +11,7 @@ import {
     PALETTES,
     PANEL_TONES,
     parseThemeMode,
+    SELECTED_ITEM_TINT,
     SIDER_PALETTE,
     THEME_MODES,
     type ThemeMode,
@@ -196,13 +197,19 @@ describe('getPanelThemeConfig', () => {
         expect(getContrastRatio(token.colorTextSecondary ?? '', background)).toBeGreaterThanOrEqual(4.5);
     });
 
-    it.each(MODES)('marks the active menu item with an action-coloured bar on the forest panel in %s mode', (mode) => {
-        const menu = getPanelThemeConfig(PANEL_TONES.FOREST, mode).components?.Menu ?? {};
+    it.each(MODES)(
+        'marks the active menu item with a readable action-tinted pill on the forest panel in %s mode',
+        (mode) => {
+            const menu = getPanelThemeConfig(PANEL_TONES.FOREST, mode).components?.Menu ?? {};
 
-        expect(menu.itemSelectedBg).toBe('transparent');
-        expect(menu.itemSelectedColor).toBe(PALETTES.dark.action);
-        expect(menu.activeBarWidth).toBe(3);
-    });
+            expect(menu.itemSelectedBg).toBe(mixHex(SIDER_PALETTE.bg, PALETTES.dark.action, SELECTED_ITEM_TINT));
+            expect(menu.itemSelectedColor).toBe(PALETTES.dark.action);
+            expect(menu.activeBarWidth).toBe(0);
+            expect(getContrastRatio(menu.itemSelectedColor ?? '', menu.itemSelectedBg ?? '')).toBeGreaterThanOrEqual(
+                4.5
+            );
+        }
+    );
 
     it.each(MODES)('leaves the menu tokens untouched on the ink and accent panels in %s mode', (mode) => {
         expect(getPanelThemeConfig(PANEL_TONES.INK, mode).components).toBeUndefined();

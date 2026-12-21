@@ -37,15 +37,6 @@ export const SiderMenu = styled(Menu)<MenuProps>`
     && .ant-menu-item-selected {
         font-weight: 600;
     }
-
-    // antd only draws the active bar in expanded inline mode: draw the same bar when the sider is collapsed.
-    &&.ant-menu-inline-collapsed .ant-menu-item-selected::after {
-        content: '';
-        position: absolute;
-        inset-block: 0;
-        inset-inline-end: 0;
-        border-inline-end: 3px solid var(--ant-color-text);
-    }
 `;
 
 export const SiderToggleArea = styled.div`
