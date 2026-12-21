@@ -8,6 +8,8 @@ Règles pour écrire du style. Le fonctionnement du thème est décrit dans
 - `src/utils/theme.ts` : **seul fichier qui contient la palette** (couleurs claires et sombres), tokens antd, styles
   sémantiques du `ConfigProvider` et variables `--kicker-*` (`getKickerCssVariables`).
 - `src/context/ThemeProvider.tsx` : applique le thème (`ConfigProvider`) et pose les variables `--kicker-*` sur `:root`.
+- `src/components/panel/Panel.tsx` : `Panel`, `ConfigProvider` imbriqué qui recolore une zone (tons `forest` et
+  `ink`, définis par `getPanelThemeConfig` dans `src/utils/theme.ts`).
 - `src/App.style.tsx` : `FlexFullWidth`, primitive de mise en page partagée.
 - `src/components/typography/Typography.style.tsx` : `TitleWithoutMargin`.
 - `src/components/rarity-badge/RarityBadge.style.tsx` : `RarityBadge`, carré teinté d'une couleur de rareté (chaque
@@ -77,9 +79,27 @@ Par ordre de préférence ([ADR 0009](../decisions/0009-identite-visuelle-par-co
 3. un token de composant (`components` de `getThemeConfig`, voir
    [Customize Theme](https://ant.design/docs/react/customize-theme)) ;
 4. les styles et classes sémantiques du `ConfigProvider` (`SEMANTIC_COMPONENT_CONFIG`), forme fonction comprise ;
-5. un `ConfigProvider` imbriqué, via le composant partagé de panneau, pour recolorer une zone ;
+5. un `ConfigProvider` imbriqué, via `Panel` (voir ci-dessous), pour recolorer une zone ;
 6. un composant stylé avec le sélecteur doublé `&& { … }` pour gagner en spécificité ;
 7. en dernier recours, un sélecteur `.ant-*` imbriqué, commenté.
+
+### Recolorer une zone : `Panel`
+
+`Panel` enveloppe une zone dans un `ConfigProvider` imbriqué dont les tokens (fond, texte, bordure) viennent de
+`getPanelThemeConfig(tone, mode)`. Il ne rend aucun élément DOM et suit le mode clair/sombre.
+
+```tsx
+<Panel tone="forest">
+    <Layout.Sider>…</Layout.Sider>
+</Panel>
+```
+
+- **Tons** : `PANEL_TONES` (`forest`, `ink`). Un nouveau ton se déclare dans `getPanelThemeConfig`, jamais dans le
+  composant.
+- ⚠️ **Seuls les composants antd sont recolorés** : ils portent la classe de variables du `ConfigProvider`
+  imbriqué. Un `div` stylé qui lit `var(--ant-*)` directement sous un `Panel` garde les couleurs du parent. La
+  racine de la zone recolorée est donc un composant antd (`Card`, `Layout.Sider`, `Drawer`…), et les composants
+  stylés de la zone sont placés **à l'intérieur** de cette racine.
 
 **Pas de `!important`.** ⚠️ Une douzaine d'occurrences existent.
 

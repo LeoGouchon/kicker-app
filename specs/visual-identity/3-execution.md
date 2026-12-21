@@ -18,6 +18,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   aucun lecteur du thème emotion (`useTheme`, `props.theme`) ; seul appelant de `useAntdTheme` : `ThemeSwitcher.tsx`,
   inchangé ; `--kicker-(tag|panel)-` lu seulement par `Dashboard.style.tsx` et `EnhancedTable.style.tsx` (tâches 14
   et 10) ; polices Fontsource en OFL-1.1 ; lint (0 erreur), build, `npm test` ok (295 tests).
+- **Tâche 4** : faite. Commit `feat(theme): add a Panel to recolour a zone`. Vérification : lint (0 erreur), build,
+  `npm test` ok (295 tests) au troisième passage, voir la décision sur le test `SeasonStats`. Le point de vigilance 1
+  n'est vérifié ici que par écrit (convention) ; le rendu réel se vérifie en tâche 5.
 
 ## Décisions
 
@@ -42,6 +45,10 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 3** : `docs/decisions/README.md` aussi mis à jour (0009 `Accepté` dans le sommaire), hors liste du plan.
 - **Tâche 3** : état initial paresseux `useState(() => parseThemeMode(localStorage.theme))`, même comportement ; valeur
   par défaut du contexte passée en sombre.
+- **Tâche 4** : `SeasonStats.test.tsx > tags the unranked players…` a dépassé 5 s deux fois dans la suite complète.
+  Même durée (≈ 3,7 s, premier rendu antd à froid) sur le commit d'avant la feature (`03438f1`) et sur la branche :
+  lenteur préexistante sous charge, pas une régression. Ni le test ni son délai ne sont modifiés ; à reporter en dette
+  à la vérification.
 
 ## Raccourcis
 
