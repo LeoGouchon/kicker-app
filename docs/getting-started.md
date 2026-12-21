@@ -44,6 +44,8 @@ Vite n'expose au navigateur que les variables préfixées `VITE_`.
 | `VITE_MODE`                              | `dev` affiche le tag « Dev mode » dans le header (`src/utils/envChoice.ts`)            | non         |
 | `VITE_MOCK_API`                          | `true` remplace axios par `src/utils/mockApi.ts` (**non fonctionnel**, voir tech-debt) | non         |
 
+Les variables `MAINTENANCE_*` n'existent que sur Vercel : voir [process/](process/README.md).
+
 Les fichiers `.env*` sont ignorés par Git, sauf `.env.example`. Une nouvelle variable doit être ajoutée à
 `.env.example`, à `src/vite-env.d.ts` et à ce tableau.
 

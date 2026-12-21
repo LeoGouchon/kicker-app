@@ -30,7 +30,7 @@ Le test est **colocalisé** : même dossier, même nom, suffixe `.test` avant l'
 | `MatchLine.tsx`           | `MatchLine.test.tsx`           |
 | `EnhancedTable.utils.tsx` | `EnhancedTable.utils.test.tsx` |
 
-Vitest ne lit que `src/**/*.test.{ts,tsx}`. Les tests sont typés par `npm run build` et lintés par `npm run lint`,
+Vitest ne lit que `src/**/*.test.{ts,tsx}` et `middleware.test.ts` (à la racine, imposée par Vercel). Les tests sont typés par `npm run build` et lintés par `npm run lint`,
 comme le reste du code.
 
 ## Écrire un test
