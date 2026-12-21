@@ -8,6 +8,11 @@ export const SeasonStatsNewText = styled(Typography.Text)`
 `;
 
 export const SeasonStatsBlurredEloText = styled(Typography.Text)`
+    && {
+        font-family: var(--kicker-font-display);
+        font-variant-numeric: tabular-nums;
+    }
+
     filter: blur(3px);
     pointer-events: none;
     user-select: none;
@@ -28,4 +33,9 @@ export const SeasonStatsResultChip = styled('span', {
     line-height: 1.6;
     background-color: ${({ isWin }) => (isWin ? 'var(--kicker-positive-bg)' : 'var(--kicker-negative)')};
     color: ${({ isWin }) => (isWin ? 'var(--kicker-positive-on)' : 'var(--kicker-negative-on)')};
+`;
+
+export const SeasonStatsEloText = styled.span`
+    font-family: var(--kicker-font-display);
+    font-variant-numeric: tabular-nums;
 `;

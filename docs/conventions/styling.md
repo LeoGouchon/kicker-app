@@ -104,7 +104,8 @@ Par ordre de préférence ([ADR 0009](../decisions/0009-identite-visuelle-par-co
   racine de la zone recolorée est donc un composant antd (`Card`, `Layout.Sider`, `Drawer`…), et les composants
   stylés de la zone sont placés **à l'intérieur** de cette racine.
 
-**Pas de `!important`.** ⚠️ Une douzaine d'occurrences existent.
+**Pas de `!important`.** Il n'en reste plus dans `src/`. Quand une règle d'antd l'emporte sur `&&`, monter à
+`&&&` avec un commentaire qui cite la règle visée (exemple : `TeamScore` dans `MatchCard.style.tsx`).
 
 ## Props des composants stylés
 

@@ -11,8 +11,17 @@ import { useGetGlobalStats } from '../../../../hooks/useApiEndPoint/useStats.ts'
 import type { GlobalStats } from '../../../../types/GlobalStats.type.ts';
 import type { Player } from '../../../../types/Player.type.ts';
 import { getEloDelta } from '../../../../utils/eloDelta.ts';
-import { SeasonStatsBlurredEloText, SeasonStatsNewText, SeasonStatsResultChip } from './SeasonStats.style.tsx';
+import {
+    SeasonStatsBlurredEloText,
+    SeasonStatsEloText,
+    SeasonStatsNewText,
+    SeasonStatsResultChip,
+} from './SeasonStats.style.tsx';
 import { compareNullableNumbers, getRankEvolution, getUnrankedTag } from './SeasonStats.utils.tsx';
+
+// A virtual table only accepts a numeric `scroll.x` ('max-content' falls back to the container width and squeezes
+// the columns): below this width the ranking scrolls horizontally, above it the columns stretch to fill the row.
+const RANKED_TABLE_MIN_WIDTH = 640;
 
 // Oldest result first, as before
 const renderLastMatches = (results?: boolean[]) => (
@@ -81,6 +90,7 @@ export const SeasonStats = memo(
                     loading={isLoading}
                     size={'small'}
                     virtual
+                    scroll={{ x: RANKED_TABLE_MIN_WIDTH }}
                     dataSource={playerData?.filter((player) => player.rank > 0)}
                     pagination={false}
                     columns={[
@@ -123,12 +133,16 @@ export const SeasonStats = memo(
                         {
                             key: 'elo',
                             title: 'Elo',
-                            width: 50,
+                            width: 80,
                             align: 'center',
                             defaultSortOrder: 'descend',
                             sorter: (a, b) => compareNullableNumbers(a.currentElo, b.currentElo),
                             dataIndex: 'currentElo',
-                            render: (variable) => <Tag variant={'outlined'}>{variable}</Tag>,
+                            render: (variable) => (
+                                <Tag variant={'outlined'}>
+                                    <SeasonStatsEloText>{variable}</SeasonStatsEloText>
+                                </Tag>
+                            ),
                         },
                         {
                             title: 'Diff 7j',
@@ -139,18 +153,21 @@ export const SeasonStats = memo(
                         {
                             key: 'count',
                             title: 'Nb. match',
+                            responsive: ['md'],
                             dataIndex: 'totalMatches',
                             sorter: (a, b) => a.totalMatches - b.totalMatches,
                         },
                         {
                             key: 'win',
                             title: 'Victoire',
+                            responsive: ['md'],
                             sorter: (a, b) => a.wins - b.wins,
                             dataIndex: 'wins',
                         },
                         {
                             key: 'lose',
                             title: 'Défaite',
+                            responsive: ['md'],
                             sorter: (a, b) => a.losses - b.losses,
                             dataIndex: 'losses',
                         },
@@ -182,6 +199,7 @@ export const SeasonStats = memo(
                     size={'small'}
                     dataSource={playerData?.filter((player) => player.rank === 0)}
                     pagination={false}
+                    scroll={{ x: 'max-content' }}
                     rowKey={(record) => record.playerId}
                     columns={[
                         {
@@ -189,11 +207,7 @@ export const SeasonStats = memo(
                             width: 50,
                             hidden: !isAllTime,
                             render: (_, player) =>
-                                getUnrankedTag(player) === 'new' ? (
-                                    <Tag>Nouveau</Tag>
-                                ) : (
-                                    <Tag>Inactif</Tag>
-                                ),
+                                getUnrankedTag(player) === 'new' ? <Tag>Nouveau</Tag> : <Tag>Inactif</Tag>,
                         },
                         {
                             key: 'name',
@@ -216,7 +230,9 @@ export const SeasonStats = memo(
                             title: 'Elo',
                             render: (_, player) =>
                                 isAllTime && player.currentElo !== null ? (
-                                    <Tag variant={'outlined'}>{player.currentElo}</Tag>
+                                    <Tag variant={'outlined'}>
+                                        <SeasonStatsEloText>{player.currentElo}</SeasonStatsEloText>
+                                    </Tag>
                                 ) : (
                                     <Tag variant={'outlined'}>
                                         <SeasonStatsBlurredEloText>1500</SeasonStatsBlurredEloText>
@@ -227,6 +243,7 @@ export const SeasonStats = memo(
                         {
                             key: 'count',
                             title: 'Nb. match',
+                            responsive: ['md'],
                             dataIndex: 'totalMatches',
                             defaultSortOrder: 'descend',
                             sorter: (a, b) => a.totalMatches - b.totalMatches,
@@ -234,12 +251,14 @@ export const SeasonStats = memo(
                         {
                             key: 'win',
                             title: 'Victoire',
+                            responsive: ['md'],
                             sorter: (a, b) => a.wins - b.wins,
                             dataIndex: 'wins',
                         },
                         {
                             key: 'lose',
                             title: 'Défaite',
+                            responsive: ['md'],
                             sorter: (a, b) => a.losses - b.losses,
                             dataIndex: 'losses',
                         },

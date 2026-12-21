@@ -84,6 +84,8 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   `Player.style.tsx` ; lint (0 erreur), build, `npm test` ok (358 tests, tâches 15 et 16 ensemble).
 - **Tâche 16** : faite. Commit `style(new-match): show scores in display digits`. Vérification : `grep`
   `RadioGroupStyled|WrapperTeamSelection|FlexScoreWrapper` vide ; lint (0 erreur), build, `npm test` ok (358 tests).
+- **Tâche 17** : faite. Commit `style(ranking): fit ranking tables on mobile`. Vérification :
+  `grep -rn "!important" src` vide ; lint (0 erreur), build, `npm test` ok (358 tests). Rendu à 375 px : tâche 18.
 
 ## Décisions
 
@@ -200,6 +202,13 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   `newMatch` (import entre pages ajouté à la ligne de dette existante) ; son `style={{ flex: 1 }}` passe dans un
   nouveau `PublicNewMatch.style.tsx` (`PublicNewMatchCodeFormItem`). `CreatePlayer.tsx` garde un `style={{}}` (non
   touché).
+- **Tâche 17** : tableau classé `virtual` : `scroll.x` doit y être un nombre (sinon repli sur 1 et colonnes écrasées),
+  donc `scroll={{ x: 640 }}` (constante commentée) ; `'max-content'` seulement sur le tableau non classé. Colonne ELO
+  passée de 50 à 80 px (quatre chiffres Unbounded dans le `Tag`, estimé, à mesurer en tâche 18). Tableaux de duo
+  inchangés (colonnes mobiles et `scroll.x` déjà en place).
+- **Tâche 17** : `TeamScore` de `MatchCard` en `&&&` (commenté) : la marge antd `.ant-typography + h2.ant-typography`
+  bat `&&` ; `styling.md` décrit ce cas et ne parle plus d'une douzaine de `!important`. Rayon de `MatchCard` 8 → 7 px
+  (token). `tech-debt.md` : ligne `!important` supprimée, `SeasonStats` retiré de la ligne `React.*`.
 
 ## Raccourcis
 
