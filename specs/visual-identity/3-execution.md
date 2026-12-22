@@ -288,6 +288,10 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   **Décision** : sommet ramené de 20 à 18 % : le bout or du dégradé à 20 % donnait 4,42:1 au texte secondaire en
   sombre ; à 18 %, les deux bouts passent 4,5 (test). Rampe gris → framboise : contraste strictement croissant et
   ≥ 3 dans les deux modes (test). Rendu non vu dans le navigateur : à la checklist de l'utilisateur.
+- **Retours de revue** : sur mobile, les cartes de succès débordaient de l'écran (378 px de large dans une grille de
+  326 px). La colonne compacte en `1fr` prenait la largeur des lignes non coupées ; elle passe en `minmax(0, 1fr)`, et
+  le nom ou le libellé trop long est coupé par une ellipse. Mesuré dans Edge sur une vraie page joueur, en sombre :
+  cartes à la largeur de la grille à 360 et 320 px. Commit `fix(achievement): keep the compact cards within the screen`.
 
 ## Raccourcis
 
