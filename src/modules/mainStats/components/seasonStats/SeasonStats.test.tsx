@@ -254,7 +254,8 @@ describe('SeasonStats', () => {
         expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
     });
 
-    it('keeps the previous title when retrying a failed season', () => {
+    it('shows the skeleton when retrying a failed season', () => {
+        vi.useFakeTimers();
         const store = createStatsStore({
             0: { data: [rankedPlayer] },
             2025: { data: undefined, isLoadingError: true },
@@ -262,10 +263,21 @@ describe('SeasonStats', () => {
         renderWithProviders(<SeasonSwitcher from={0} to={2025} />);
         switchSeason();
 
-        store.update(2025, { data: [rankedPlayer], isPlaceholderData: true, isLoadingError: false });
+        store.update(2025, {
+            data: [rankedPlayer],
+            isPlaceholderData: true,
+            isLoadingError: false,
+            errorUpdateCount: 1,
+        });
+        act(() => vi.advanceTimersByTime(200));
 
-        expect(screen.getByText('Toutes les saisons cumulées')).toBeInTheDocument();
-        expect(screen.queryByText('Année 2025 - Trimestre 1')).not.toBeInTheDocument();
+        expect(screen.queryByText('Rita Classée', { exact: false })).not.toBeInTheDocument();
+        expect(screen.getByRole('status', { name: 'Chargement du classement' })).toBeInTheDocument();
+
+        store.update(2025, { data: [seasonPlayer], isPlaceholderData: false, errorUpdateCount: 1 });
+
+        expect(screen.getByText('Année 2025 - Trimestre 1')).toBeInTheDocument();
+        expect(screen.getByText('Sam Saison', { exact: false })).toBeInTheDocument();
     });
 
     it('shows the skeleton when leaving an empty season', () => {

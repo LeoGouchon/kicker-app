@@ -23,6 +23,9 @@
 - **Tâche 8** : faite. Commit `fix(ranking): keep the page still at every width while it loads`. Vérification : lint, build
   et tests ok ; navigateur (API réelle retardée) : écart de 0 px pour les titres et la première ligne, sur 45 cas (8 largeurs,
   menu replié et déplié, `/ranking`, saison en cours, saison passée).
+- **Tâche 9** : faite. Commit `fix(ranking): keep the previous ranking hidden after a failed season`. Vérification : lint,
+  build et tests ok ; le nouveau test échouait avant le correctif ; navigateur : saison en échec, puis retour sur l'onglet ou
+  « Réessayer » → skeleton, jamais l'ancien classement ; actualisation en échec → classement toujours affiché.
 
 ## Décisions
 
@@ -38,8 +41,7 @@
 - **Tâche 7** : la classe d'entrée est retirée après 1500 ms, pas 700 ms ; la première image peut arriver tard (320 ms mesurées
   en production), et 700 ms coupait les dernières lignes ; le mouvement et ses délais restent ceux du brief ; coût : une
   actualisation qui réordonne les lignes dans ce délai peut rejouer leur entrée.
-- **Tâche 7** : après l'échec d'une saison, « Réessayer » fait revenir l'ancien classement, qui rejoue sa cascade avant celle
-  du nouveau ; cas non tranché par le brief, laissé tel quel ; coût : une animation de trop.
+- **Tâche 7** : la cascade de l'ancien classement rejouée après « Réessayer » n'existe plus : remplacée par la tâche 9.
 - **Hors périmètre, à la demande de l'utilisateur** : les quatre cartes de l'accueil partagent une grille (commit
   `fix(dashboard): align the cards on a shared grid`) ; entre 768 et 1000 px, les noms de l'historique débordaient de leur
   carte ; coût : l'accueil est à vérifier aussi, à plusieurs largeurs, menu replié et déplié.

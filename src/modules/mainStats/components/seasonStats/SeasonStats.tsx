@@ -61,6 +61,7 @@ export const SeasonStats = memo(
     ({ year: selectedYear, quarter: selectedQuarter }: SeasonStatsProps) => {
         const {
             data: playerData,
+            errorUpdateCount,
             isLoadingError,
             isPlaceholderData,
             refetch,
@@ -86,8 +87,10 @@ export const SeasonStats = memo(
 
         const isAllTime = displayedSeason.year === 0;
 
-        // The "empty season" message of the previous season would be wrong for the awaited one
-        const hasRanking = playerData && !(isPlaceholderData && playerData.length === 0);
+        // The previous ranking is not kept when it is empty (its message would be wrong for the awaited season), nor once
+        // the awaited season has failed: retrying must not bring it back in place of the error
+        const isPreviousRankingHidden = isPlaceholderData && (playerData?.length === 0 || errorUpdateCount > 0);
+        const hasRanking = playerData && !isPreviousRankingHidden;
         const isWaiting = useDelayedFlag(!isLoadingError && (!hasRanking || isPlaceholderData));
 
         const rankingKey =
