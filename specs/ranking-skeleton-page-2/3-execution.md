@@ -7,6 +7,7 @@
 
 - **Tâche 1** : faite. Commit `fix(ranking): share the overall ranking cache with the dashboard`. Vérification : lint,
   build et tests ok.
+- **Tâche 2** : faite. Commit `feat(ranking): add a delayed loading flag`. Vérification : lint, build et tests ok.
 
 ## Décisions
 
