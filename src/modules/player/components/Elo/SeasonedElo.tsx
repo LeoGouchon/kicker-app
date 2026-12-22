@@ -1,18 +1,27 @@
 import type { CustomTagProps } from '@rc-component/select/es/BaseSelect';
-import { Empty, Tag, theme, TreeSelect } from 'antd';
-import type { ChartOptions, ScriptableContext } from 'chart.js';
+import { theme, TreeSelect } from 'antd';
+import type { ChartOptions } from 'chart.js';
 import { memo, useEffect, useMemo, useState } from 'react';
 import { Line } from 'react-chartjs-2';
 
 import { MATCH_PER_SEASON_MIN_NUMBER } from '../../../../constants.tsx';
+import { useAntdTheme } from '../../../../context/ThemeProvider.tsx';
 import {
-    getBackgroundColor,
-    getBorderColor,
+    getChartSeriesColors,
     getEloAxisRange,
-    getHue,
+    getSeasonRecencyIndexes,
+    getSeasonSeriesStyle,
     GLOBAL_CHART_DATASETS_OPTIONS,
+    QUARTILE_FILL_ALPHA,
     roundTickToStep,
 } from '../../../../utils/chart.ts';
+import { getCurrentSeason, getSeasonProgress } from '../../../../utils/currentSeason.ts';
+import {
+    SeasonedEloChartWrapper,
+    SeasonedEloEmpty,
+    SeasonedEloSeriesTag,
+    SeasonedEloTreeSelect,
+} from './SeasonedElo.style.tsx';
 
 export type EloHistory = {
     date: string;
@@ -38,22 +47,6 @@ export type AllTimeStats = {
     losses: number | null;
     rank: number;
     eloHistory: EloHistory[];
-};
-
-const getCurrentYearAndQuarter = () => {
-    const now = new Date();
-    const year = now.getFullYear();
-    const quarter = Math.floor(now.getMonth() / 3) + 1;
-    return { year, quarter: quarter };
-};
-
-const getSeasonProgress = () => {
-    const now = new Date();
-    const startMonth = Math.floor(now.getMonth() / 3) * 3;
-    const start = new Date(now.getFullYear(), startMonth, 1);
-    const end = new Date(start);
-    end.setMonth(start.getMonth() + 3);
-    return Math.min(1, Math.max(0, (now.getTime() - start.getTime()) / (end.getTime() - start.getTime())));
 };
 
 const normalizeEloToPercent = (eloHistory: EloHistory[], seasonProgress = 1) => {
@@ -96,10 +89,10 @@ const renderSelectedSeriesTag = ({ label, value, closable, onClose }: CustomTagP
     const parentValue = getParentValueFromSeriesValue(value);
 
     return (
-        <Tag closable={closable} style={{ marginInlineEnd: 4 }} onClose={onClose}>
+        <SeasonedEloSeriesTag closable={closable} onClose={onClose}>
             {parentValue ? `${parentValue} - ` : ''}
             {label}
-        </Tag>
+        </SeasonedEloSeriesTag>
     );
 };
 
@@ -107,13 +100,19 @@ export const SeasonedElo = memo(
     ({ data: seasonalStats, chartOptions }: { data: SeasonalStats[]; chartOptions: ChartOptions<'line'> }) => {
         const { token } = theme.useToken();
         const axisTitle = token.colorText;
+        const { mode } = useAntdTheme();
+        const seriesColors = getChartSeriesColors(mode);
         const anchorElo = 1500;
 
         const labels = Array.from({ length: 100 }, (_, i) => `${i + 1}%`);
-        const { year: currentYear, quarter: currentQuarter } = getCurrentYearAndQuarter();
+        const { year: currentYear, quarter: currentQuarter } = getCurrentSeason();
         const eligibleSeasons = useMemo(
             () => seasonalStats.filter((s) => getSeasonMatchCount(s) >= MATCH_PER_SEASON_MIN_NUMBER),
             [seasonalStats]
+        );
+        const recencyIndexes = useMemo(
+            () => getSeasonRecencyIndexes(eligibleSeasons, { year: currentYear, quarter: currentQuarter }),
+            [currentQuarter, currentYear, eligibleSeasons]
         );
         const defaultSelectedSeries = useMemo(() => {
             const currentSeason = eligibleSeasons.find(
@@ -227,6 +226,7 @@ export const SeasonedElo = memo(
                 const isCurrent = season.year === currentYear && season.quarter === currentQuarter;
                 const points = normalizeEloToPercent(season.eloHistory, isCurrent ? getSeasonProgress() : 1);
                 const seasonLabel = `${season.year} - ${season.quarter}`;
+                const seriesStyle = getSeasonSeriesStyle(recencyIndexes[idx], seriesColors);
                 const showPerformance = selectedSeriesSet.has(getSeriesValue(season, 'performance'));
                 const showQuartileArea =
                     selectedSeriesSet.has(getSeriesValue(season, 'quartile')) &&
@@ -262,7 +262,7 @@ export const SeasonedElo = memo(
                                       y: point.thirdQuartile ?? null,
                                   })),
                                   borderColor: 'transparent',
-                                  backgroundColor: `hsla(${getHue(idx)}, 70%, 55%, 0.1)`,
+                                  backgroundColor: `${seriesStyle.borderColor}${QUARTILE_FILL_ALPHA}`,
                                   pointRadius: 0,
                                   pointHoverRadius: 0,
                                   tension: 0.3,
@@ -278,7 +278,7 @@ export const SeasonedElo = memo(
                                       x: point.x,
                                       y: point.min ?? null,
                                   })),
-                                  borderColor: getBorderColor(idx),
+                                  borderColor: seriesStyle.borderColor,
                                   borderDash: [2, 5],
                                   borderWidth: 1,
                                   backgroundColor: 'transparent',
@@ -297,7 +297,7 @@ export const SeasonedElo = memo(
                                       x: point.x,
                                       y: point.max ?? null,
                                   })),
-                                  borderColor: getBorderColor(idx),
+                                  borderColor: seriesStyle.borderColor,
                                   borderDash: [2, 5],
                                   borderWidth: 1,
                                   backgroundColor: 'transparent',
@@ -313,9 +313,9 @@ export const SeasonedElo = memo(
                               {
                                   label: seasonLabel,
                                   data: points.map((point) => ({ x: point.x, y: point.elo })),
-                                  borderColor: getBorderColor(idx),
-                                  backgroundColor: (context: ScriptableContext<'line'>) =>
-                                      getBackgroundColor(context, idx),
+                                  borderColor: seriesStyle.borderColor,
+                                  borderDash: seriesStyle.borderDash,
+                                  backgroundColor: seriesStyle.fillColor,
                                   ...GLOBAL_CHART_DATASETS_OPTIONS,
                               },
                           ]
@@ -359,18 +359,16 @@ export const SeasonedElo = memo(
         return (
             <>
                 {eligibleSeasons.length === 0 ? (
-                    <Empty
-                        style={{ marginTop: 24 }}
+                    <SeasonedEloEmpty
                         description={`Aucune saison avec les ${MATCH_PER_SEASON_MIN_NUMBER} matchs nécessaires pour être classé.`}
                     />
                 ) : (
                     <>
-                        <TreeSelect
+                        <SeasonedEloTreeSelect
                             allowClear
                             maxTagCount="responsive"
                             placeholder="Choisir les courbes"
                             showCheckedStrategy={TreeSelect.SHOW_CHILD}
-                            style={{ width: '100%', marginBottom: 16 }}
                             tagRender={renderSelectedSeriesTag}
                             treeCheckable
                             treeData={treeData}
@@ -378,11 +376,11 @@ export const SeasonedElo = memo(
                             onChange={(value: string[]) => setSelectedSeries(value ?? [])}
                         />
                         {seasonalData.datasets.length === 0 ? (
-                            <Empty style={{ marginTop: 24 }} description="Aucune courbe selectionnée." />
+                            <SeasonedEloEmpty description="Aucune courbe selectionnée." />
                         ) : (
-                            <div style={{ height: 320 }}>
+                            <SeasonedEloChartWrapper>
                                 <Line data={seasonalData} options={options} />
-                            </div>
+                            </SeasonedEloChartWrapper>
                         )}
                     </>
                 )}

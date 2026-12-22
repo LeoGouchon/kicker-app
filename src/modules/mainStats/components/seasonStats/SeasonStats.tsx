@@ -1,18 +1,54 @@
-import { Badge, Result, Skeleton, Space, Table, Tag, Typography } from 'antd';
-import React, { useCallback } from 'react';
+import { Result, Skeleton, Space, Table, Tag, Typography } from 'antd';
+import { memo, useCallback } from 'react';
 
 import { FlexFullWidth } from '../../../../App.style.tsx';
 import { DeltaIndicator } from '../../../../components/delta-indicator/DeltaIndicator.tsx';
 import { LinkPlayer } from '../../../../components/linkPlayer/LinkPlayer.tsx';
+import { PodiumRank } from '../../../../components/podium-rank/PodiumRank.tsx';
 import { useGetGlobalStats } from '../../../../hooks/useApiEndPoint/useStats.ts';
 import type { GlobalStats } from '../../../../types/GlobalStats.type.ts';
 import type { Player } from '../../../../types/Player.type.ts';
 import { getEloDelta } from '../../../../utils/eloDelta.ts';
-import { SeasonStatsBlurredEloText, SeasonStatsNewText } from './SeasonStats.style.tsx';
+import {
+    SeasonStatsBlurredEloText,
+    SeasonStatsEloText,
+    SeasonStatsNewText,
+    SeasonStatsResultChip,
+} from './SeasonStats.style.tsx';
 import { compareNullableNumbers, getRankEvolution, getUnrankedTag } from './SeasonStats.utils.tsx';
 
-export const SeasonStats = React.memo(
-    ({ year: selectedYear, quarter: selectedQuarter }: { year: number; quarter: number }) => {
+// A virtual table only accepts a numeric `scroll.x` ('max-content' falls back to the container width and squeezes
+// the columns): below this width the ranking scrolls horizontally, above it the columns stretch to fill the row.
+const RANKED_TABLE_MIN_WIDTH = 640;
+
+// Oldest result first, as before: the latest match is the last chip
+const renderLastMatches = (results?: boolean[]) => (
+    <Space size={'small'}>
+        {results
+            ?.slice()
+            .reverse()
+            .map((isWin, index, ordered) => (
+                <SeasonStatsResultChip
+                    key={index + isWin.toString()}
+                    isWin={isWin}
+                    age={ordered.length - 1 - index}
+                    role="img"
+                    aria-label={isWin ? 'Victoire' : 'Défaite'}
+                >
+                    {/* Form-guide letters: a triangle read as a trend, not as a result */}
+                    <span aria-hidden="true">{isWin ? 'V' : 'D'}</span>
+                </SeasonStatsResultChip>
+            ))}
+    </Space>
+);
+
+type SeasonStatsProps = {
+    year: number;
+    quarter: number;
+};
+
+export const SeasonStats = memo(
+    ({ year: selectedYear, quarter: selectedQuarter }: SeasonStatsProps) => {
         const isCurrentSeason = useCallback(() => {
             const currentYear = new Date().getFullYear();
             const currentQuarter = Math.floor(new Date().getMonth() / 3) + 1;
@@ -54,13 +90,15 @@ export const SeasonStats = React.memo(
                     loading={isLoading}
                     size={'small'}
                     virtual
+                    scroll={{ x: RANKED_TABLE_MIN_WIDTH }}
                     dataSource={playerData?.filter((player) => player.rank > 0)}
                     pagination={false}
                     columns={[
                         {
                             key: 'rank',
                             dataIndex: 'rank',
-                            width: 30,
+                            width: 64,
+                            render: (rank: number) => <PodiumRank rank={rank} label={String(rank)} />,
                         },
                         {
                             key: 'rankLastWeek',
@@ -95,12 +133,16 @@ export const SeasonStats = React.memo(
                         {
                             key: 'elo',
                             title: 'Elo',
-                            width: 50,
+                            width: 80,
                             align: 'center',
                             defaultSortOrder: 'descend',
                             sorter: (a, b) => compareNullableNumbers(a.currentElo, b.currentElo),
                             dataIndex: 'currentElo',
-                            render: (variable) => <Tag variant={'outlined'}>{variable}</Tag>,
+                            render: (variable) => (
+                                <Tag variant={'outlined'}>
+                                    <SeasonStatsEloText>{variable}</SeasonStatsEloText>
+                                </Tag>
+                            ),
                         },
                         {
                             title: 'Diff 7j',
@@ -138,20 +180,7 @@ export const SeasonStats = React.memo(
                             dataIndex: 'lastMatches',
                             title: 'Dernier matches',
                             hidden: !(isCurrentSeason() || isAllTime),
-                            render: (variable) => (
-                                <Space size={'small'}>
-                                    {variable
-                                        ?.slice()
-                                        ?.reverse()
-                                        ?.map((result: boolean, index: number) => (
-                                            <Badge
-                                                key={index + result.toString()}
-                                                color={result ? 'green' : 'red'}
-                                                style={{ opacity: (index + 1) / 5 }}
-                                            />
-                                        ))}
-                                </Space>
-                            ),
+                            render: (variable?: boolean[]) => renderLastMatches(variable),
                         },
                     ]}
                 />
@@ -164,10 +193,10 @@ export const SeasonStats = React.memo(
 
                 <Table
                     loading={isLoading}
-                    style={{ width: '100%' }}
                     size={'small'}
                     dataSource={playerData?.filter((player) => player.rank === 0)}
                     pagination={false}
+                    scroll={{ x: 'max-content' }}
                     rowKey={(record) => record.playerId}
                     columns={[
                         {
@@ -175,11 +204,7 @@ export const SeasonStats = React.memo(
                             width: 50,
                             hidden: !isAllTime,
                             render: (_, player) =>
-                                getUnrankedTag(player) === 'new' ? (
-                                    <Tag color="processing">Nouveau</Tag>
-                                ) : (
-                                    <Tag>Inactif</Tag>
-                                ),
+                                getUnrankedTag(player) === 'new' ? <Tag>Nouveau</Tag> : <Tag>Inactif</Tag>,
                         },
                         {
                             key: 'name',
@@ -202,7 +227,9 @@ export const SeasonStats = React.memo(
                             title: 'Elo',
                             render: (_, player) =>
                                 isAllTime && player.currentElo !== null ? (
-                                    <Tag variant={'outlined'}>{player.currentElo}</Tag>
+                                    <Tag variant={'outlined'}>
+                                        <SeasonStatsEloText>{player.currentElo}</SeasonStatsEloText>
+                                    </Tag>
                                 ) : (
                                     <Tag variant={'outlined'}>
                                         <SeasonStatsBlurredEloText>1500</SeasonStatsBlurredEloText>
@@ -241,20 +268,7 @@ export const SeasonStats = React.memo(
                             dataIndex: 'lastMatches',
                             title: 'Dernier matches',
                             hidden: !(isCurrentSeason() || isAllTime),
-                            render: (variable) => (
-                                <Space size={'small'}>
-                                    {variable
-                                        ?.slice()
-                                        ?.reverse()
-                                        ?.map((result: boolean, index: number) => (
-                                            <Badge
-                                                key={index + result.toString()}
-                                                color={result ? 'green' : 'red'}
-                                                style={{ opacity: (index + 1) / 5 }}
-                                            />
-                                        ))}
-                                </Space>
-                            ),
+                            render: (variable?: boolean[]) => renderLastMatches(variable),
                         },
                     ]}
                 />

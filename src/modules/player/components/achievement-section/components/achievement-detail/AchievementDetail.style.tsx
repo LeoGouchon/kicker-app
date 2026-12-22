@@ -2,8 +2,9 @@ import styled from '@emotion/styled';
 import { Modal, Typography } from 'antd';
 
 import { RarityBadge } from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
+import { getRarityTint, getTopSurfaceGradient } from '../../../../../../components/rarity-badge/RarityBadge.utils.tsx';
 
-type RarityProps = { rarityColor: string | null };
+type RarityProps = { rarityColor: string };
 
 export const AchievementDetailBadge = styled(RarityBadge)`
     width: calc(var(--ant-control-height-lg) * 1.5);
@@ -20,20 +21,19 @@ export const AchievementDetailLabel = styled(Typography.Text)`
     }
 `;
 
-// Same tint as the card, so that the dialog keeps its rarity
+// Same tint and outline as the card, so that the dialog keeps its rarity
 export const AchievementDetailPanel = styled('div', {
-    shouldForwardProp: (prop) => prop !== 'rarityColor',
-})<RarityProps>`
+    shouldForwardProp: (prop) => prop !== 'rarityColor' && prop !== 'rarityTint' && prop !== 'isTop',
+})<RarityProps & { rarityTint: number; isTop: boolean }>`
     display: flex;
     flex-direction: column;
     gap: var(--ant-margin-xs);
     padding: var(--ant-padding-sm) var(--ant-padding);
-    border: var(--ant-line-width) solid ${({ rarityColor }) => rarityColor ?? 'var(--ant-color-border-secondary)'};
+    border: ${({ isTop }) => (isTop ? 'var(--ant-line-width-bold)' : 'var(--ant-line-width)')} solid
+        ${({ rarityColor }) => rarityColor};
     border-radius: var(--ant-border-radius-lg);
-    background-color: ${({ rarityColor }) =>
-        rarityColor
-            ? `color-mix(in srgb, ${rarityColor} 8%, var(--ant-color-bg-container))`
-            : 'var(--ant-color-fill-quaternary)'};
+    background: ${({ rarityColor, rarityTint, isTop }) =>
+        isTop ? getTopSurfaceGradient(rarityTint) : getRarityTint(rarityColor, rarityTint)};
 `;
 
 export const AchievementDetailValue = styled(Typography.Text)`

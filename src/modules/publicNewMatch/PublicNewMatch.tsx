@@ -1,4 +1,4 @@
-import { App, Empty, Form, Input, Spin, Typography } from 'antd';
+import { App, Empty, Input, Spin, Typography } from 'antd';
 import axios from 'axios';
 
 import { FlexFullWidth } from '../../App.style.tsx';
@@ -6,7 +6,8 @@ import { MatchLine } from '../../components/matchLine/MatchLine.tsx';
 import { useCreatePublicMatch, useGetMatches } from '../../hooks/useApiEndPoint/useMatch.ts';
 import type { Match } from '../../types/Match.type.ts';
 import { MatchForm } from '../newMatch/components/matchForm/MatchForm.tsx';
-import { WrapperTeamSelection } from '../newMatch/NewMatch.style.tsx';
+import { NewMatchTeamPanel } from '../newMatch/NewMatch.style.tsx';
+import { PublicNewMatchCodeFormItem, PublicNewMatchMatchList } from './PublicNewMatch.style.tsx';
 
 const { Title } = Typography;
 
@@ -44,12 +45,11 @@ export const PublicNewMatch = () => {
                 isSubmitting={createPublicMatch.isPending}
                 isError={createPublicMatch.isError}
                 bottomFields={
-                    <WrapperTeamSelection>
+                    <NewMatchTeamPanel>
                         <FlexFullWidth vertical>
                             <Title level={4}>Information(s) supplémentaire(s)</Title>
                             <FlexFullWidth>
-                                <Form.Item
-                                    style={{ flex: 1 }}
+                                <PublicNewMatchCodeFormItem
                                     name="code"
                                     label="Code d'accès"
                                     normalize={(value: string | undefined) => value?.trim().toUpperCase()}
@@ -62,10 +62,10 @@ export const PublicNewMatch = () => {
                                     ]}
                                 >
                                     <Input autoComplete="one-time-code" placeholder="SUMMER123" />
-                                </Form.Item>
+                                </PublicNewMatchCodeFormItem>
                             </FlexFullWidth>
                         </FlexFullWidth>
-                    </WrapperTeamSelection>
+                    </NewMatchTeamPanel>
                 }
                 onSubmit={(payload, formValues, form) => {
                     createPublicMatch.mutate(
@@ -84,13 +84,13 @@ export const PublicNewMatch = () => {
             <FlexFullWidth vertical gap="small">
                 <Typography.Title level={4}>Derniers matchs enregistrés aujourd'hui</Typography.Title>
                 <Spin spinning={isMatchesLoading}>
-                    <FlexFullWidth vertical gap="small" align="center">
+                    <PublicNewMatchMatchList>
                         {matches.length === 0 && !isMatchesLoading ? (
                             <Empty description="Aucun match aujourd'hui" />
                         ) : (
                             matches.map((match) => <MatchLine key={match.id} match={match} />)
                         )}
-                    </FlexFullWidth>
+                    </PublicNewMatchMatchList>
                 </Spin>
             </FlexFullWidth>
         </FlexFullWidth>

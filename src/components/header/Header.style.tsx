@@ -3,6 +3,8 @@ import { Layout, Menu, type MenuProps } from 'antd';
 
 export const StyledHeader = styled(Layout.Header)<{ ismobile: boolean }>`
     background-color: var(--ant-color-bg-container);
+    border: 1px solid var(--ant-color-border-secondary);
+    border-top: none;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -21,14 +23,18 @@ export const StyledHeader = styled(Layout.Header)<{ ismobile: boolean }>`
         position: sticky;
         top: 0;
         z-index: 1000;
-        
+
+        border-top: 1px solid var(--ant-color-border-secondary);
         border-top-left-radius: var(--ant-border-radius-lg);
         border-top-right-radius: var(--ant-border-radius-lg);
         margin-top: 8px;
     `}
 `;
 
+// Background and border come from the forest panel's Menu tokens.
 export const StyledMenu = styled(Menu)<MenuProps>`
-    background-color: transparent !important;
-    border: none !important;
+    // antd has no token for the selected item's font weight: the active item is bold.
+    && .ant-menu-item-selected {
+        font-weight: 600;
+    }
 `;

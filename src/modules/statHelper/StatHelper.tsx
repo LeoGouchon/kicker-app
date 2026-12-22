@@ -10,6 +10,8 @@ import {
     ExplanationListItem,
     ExplanationSection,
     InlineFormula,
+    StatHelperTableHeader,
+    StatHelperTitle,
     ValueCell,
 } from './StatHelper.style.tsx';
 
@@ -45,9 +47,7 @@ export const StatHelper = () => {
             <TitleWithoutMargin>Principe du classement</TitleWithoutMargin>
             <ExplanationSection vertical gap={'middle'}>
                 <Flex vertical gap={'small'}>
-                    <Typography.Title level={3} style={{ margin: 0 }}>
-                        Comment fonctionne le classement ELO ?
-                    </Typography.Title>
+                    <StatHelperTitle level={3}>Comment fonctionne le classement ELO ?</StatHelperTitle>
                     <Typography.Text>
                         L'ELO mesure la performance d'un joueur au baby-foot. Après chaque match, les joueurs gagnent ou
                         perdent quelques points selon le niveau des deux équipes et le score final.
@@ -56,9 +56,7 @@ export const StatHelper = () => {
 
                 <ExplanationColumns>
                     <ExplanationBlock vertical gap={'small'}>
-                        <Typography.Title level={4} style={{ margin: 0 }}>
-                            Niveau des équipes
-                        </Typography.Title>
+                        <StatHelperTitle level={4}>Niveau des équipes</StatHelperTitle>
                         <ExplanationList>
                             <ExplanationListItem>
                                 <Typography.Text>
@@ -78,9 +76,7 @@ export const StatHelper = () => {
                     </ExplanationBlock>
 
                     <ExplanationBlock vertical gap={'small'}>
-                        <Typography.Title level={4} style={{ margin: 0 }}>
-                            Score réel du match
-                        </Typography.Title>
+                        <StatHelperTitle level={4}>Score réel du match</StatHelperTitle>
                         <ExplanationList>
                             <ExplanationListItem>
                                 <Typography.Text>
@@ -103,9 +99,7 @@ export const StatHelper = () => {
 
                 <ExplanationColumns>
                     <ExplanationBlock vertical gap={'small'}>
-                        <Typography.Title level={4} style={{ margin: 0 }}>
-                            Variation ELO
-                        </Typography.Title>
+                        <StatHelperTitle level={4}>Variation ELO</StatHelperTitle>
                         <ExplanationList>
                             <ExplanationListItem>
                                 <Typography.Text>
@@ -126,9 +120,7 @@ export const StatHelper = () => {
                     </ExplanationBlock>
 
                     <ExplanationBlock vertical gap={'small'}>
-                        <Typography.Title level={4} style={{ margin: 0 }}>
-                            Global et saisonnier
-                        </Typography.Title>
+                        <StatHelperTitle level={4}>Global et saisonnier</StatHelperTitle>
                         <ExplanationList>
                             <ExplanationListItem>
                                 <Typography.Text>
@@ -160,14 +152,12 @@ export const StatHelper = () => {
                 </Typography.Text>
             </ExplanationSection>
             <Flex vertical>
-                <Flex align="center" gap={'small'} style={{ height: '100%' }}>
-                    <Typography.Title level={3} style={{ margin: 0 }}>
-                        Gain de point potentiel
-                    </Typography.Title>
-                    <Tag variant={'outlined'} color="green">
+                <StatHelperTableHeader align="center" gap={'small'}>
+                    <StatHelperTitle level={3}>Gain de point potentiel</StatHelperTitle>
+                    <Tag variant={'outlined'} color="success">
                         Gagnant du match
                     </Tag>
-                </Flex>
+                </StatHelperTableHeader>
                 <Typography.Text>
                     En fonction du <strong>score adverse</strong> (ligne) et la différence de{' '}
                     <strong>ELO Adversaire - votre ELO</strong> (colonne)
@@ -221,14 +211,12 @@ export const StatHelper = () => {
                 />
             </Flex>
             <Flex vertical>
-                <Flex align="center" gap={'small'} style={{ height: '100%' }}>
-                    <Typography.Title level={3} style={{ margin: 0 }}>
-                        Perte de point potentiel
-                    </Typography.Title>
-                    <Tag variant={'outlined'} color="red">
+                <StatHelperTableHeader align="center" gap={'small'}>
+                    <StatHelperTitle level={3}>Perte de point potentiel</StatHelperTitle>
+                    <Tag variant={'outlined'} color="error">
                         Perdant du match
                     </Tag>
-                </Flex>
+                </StatHelperTableHeader>
                 <Typography.Text>
                     En fonction de <strong>votre score</strong> (ligne) et la différence de{' '}
                     <strong>ELO Adversaire - votre ELO </strong>

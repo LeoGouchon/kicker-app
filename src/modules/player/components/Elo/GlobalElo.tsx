@@ -1,18 +1,20 @@
-import { Empty, theme } from 'antd';
-import type { ChartOptions, ScriptableContext } from 'chart.js';
+import { theme } from 'antd';
+import type { ChartOptions } from 'chart.js';
 import type { AnnotationOptions } from 'chartjs-plugin-annotation';
 import { memo } from 'react';
 import { Line } from 'react-chartjs-2';
 
 import { MATCH_PER_SEASON_MIN_NUMBER } from '../../../../constants.tsx';
+import { useAntdTheme } from '../../../../context/ThemeProvider.tsx';
 import {
-    getBackgroundColor,
-    getBorderColor,
+    CURVE_FILL_ALPHA,
+    getChartSeriesColors,
     getEloAxisRange,
     GLOBAL_CHART_DATASETS_OPTIONS,
     roundTickToStep,
 } from '../../../../utils/chart.ts';
 import { getQuarterChanges, getQuarterLabel } from '../../../../utils/quarterChanges.ts';
+import { GlobalEloChartWrapper, GlobalEloEmpty } from './GlobalElo.style.tsx';
 import type { AllTimeStats, EloHistory } from './SeasonedElo.tsx';
 
 type OverallPoint = {
@@ -51,6 +53,8 @@ const hasDistributionValue = (
 
 export const GlobalElo = memo(({ data, chartOptions }: { data: AllTimeStats; chartOptions: ChartOptions<'line'> }) => {
     const { token } = theme.useToken();
+    const { mode } = useAntdTheme();
+    const { ink } = getChartSeriesColors(mode);
 
     const pointsHistoryOverTime = getOverallData(data.eloHistory);
     const anchorElo = 1500;
@@ -170,8 +174,8 @@ export const GlobalElo = memo(({ data, chartOptions }: { data: AllTimeStats; cha
                     )
                 ),
                 data: pointsHistoryOverTime,
-                borderColor: getBorderColor(1),
-                backgroundColor: (context: ScriptableContext<'line'>) => getBackgroundColor(context, 1),
+                borderColor: ink,
+                backgroundColor: `${ink}${CURVE_FILL_ALPHA}`,
                 ...GLOBAL_CHART_DATASETS_OPTIONS,
             },
         ],
@@ -205,14 +209,13 @@ export const GlobalElo = memo(({ data, chartOptions }: { data: AllTimeStats; cha
     return (
         <>
             {data.eloHistory.length < MATCH_PER_SEASON_MIN_NUMBER ? (
-                <Empty
-                    style={{ marginTop: 24 }}
+                <GlobalEloEmpty
                     description={`Nombre de matchs necessaires pour calculer l'Élo : ${MATCH_PER_SEASON_MIN_NUMBER}`}
                 />
             ) : (
-                <div style={{ height: 420 }}>
+                <GlobalEloChartWrapper>
                     <Line data={chartData} options={options} />
-                </div>
+                </GlobalEloChartWrapper>
             )}
         </>
     );

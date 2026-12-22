@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getCurrentSeason, type Season } from './currentSeason.ts';
+import { getCurrentSeason, getSeasonProgress, type Season } from './currentSeason.ts';
 
 const cases: [string, Season][] = [
     ['2026-11-15T12:00:00Z', { year: 2026, quarter: 4 }],
@@ -45,5 +45,25 @@ describe('getCurrentSeason under Europe/Paris', () => {
         freezeClock(instant);
 
         expect(getCurrentSeason()).toEqual(expected);
+    });
+});
+
+describe('getSeasonProgress under Europe/Paris', () => {
+    beforeEach(() => {
+        vi.stubEnv('TZ', 'Europe/Paris');
+    });
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    it.each<[string, number]>([
+        ['2026-10-01T00:00:00Z', 0],
+        ['2027-01-01T00:00:00Z', 0],
+        // Already April in Paris, still the last moments of Q1 in UTC: the current season is almost over
+        ['2026-03-31T22:30:00Z', 0.9993],
+        ['2026-11-15T12:00:00Z', 0.4946],
+    ])('returns the UTC progress of the current season at %s', (instant, expected) => {
+        expect(getSeasonProgress(new Date(instant))).toBeCloseTo(expected, 4);
     });
 });

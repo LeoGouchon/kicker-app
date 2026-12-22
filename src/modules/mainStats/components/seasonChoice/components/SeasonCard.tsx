@@ -33,20 +33,19 @@ export const SeasonCard = ({
     const currentSelectedYear = pathname.split('/')[2] || '0';
     const currentSelectedQuarter = pathname.split('/')[3] || '0';
 
+    const isSelected = year.toString() === currentSelectedYear && quarter.toString() === currentSelectedQuarter;
+
     return (
+        // Selected season: action-coloured outline on the container, quieter than a filled primary next to the table.
         <Button
             block={isMobile}
-            variant="filled"
-            color={
-                year.toString() === currentSelectedYear && quarter.toString() === currentSelectedQuarter
-                    ? 'primary'
-                    : 'default'
-            }
+            variant={isSelected ? 'outlined' : 'filled'}
+            color={isSelected ? 'primary' : 'default'}
             onClick={() => {
                 navigate(ROUTES.RANKING + (year !== 0 && quarter !== 0 ? `/${year}/${quarter}` : ''));
             }}
         >
-            <SeasonCardWrapper gap={'small'} align={'baseline'}>
+            <SeasonCardWrapper gap={'small'} align={'center'}>
                 <Title level={4}>{title}</Title>
                 <Flex gap={2} align={'center'}>
                     <FontAwesomeIcon icon={faFutbol} />

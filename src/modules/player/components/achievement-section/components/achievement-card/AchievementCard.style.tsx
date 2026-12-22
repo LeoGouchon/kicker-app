@@ -3,14 +3,22 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Badge, Card, Flex, Typography } from 'antd';
 
 import { RarityBadge } from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
+import { getRarityTint, getTopSurfaceGradient } from '../../../../../../components/rarity-badge/RarityBadge.utils.tsx';
 
-type RarityProps = { rarityColor: string | null };
+type RarityProps = { rarityColor: string };
+
+// Share of the rarity colour in the background, rising with the rank of the level
+type TintProps = { rarityTint: number };
 
 type CompactProps = { isCompact: boolean };
 
+// The background icon fades in with the tint: ghosted when not obtained, plain at the top
+const ICON_OPACITY_FLOOR = 0.06;
+const ICON_OPACITY_PER_TINT = 0.015;
+
 export const AchievementCardWrapper = styled(Card, {
-    shouldForwardProp: (prop) => prop !== 'rarityColor',
-})<RarityProps>`
+    shouldForwardProp: (prop) => prop !== 'rarityColor' && prop !== 'rarityTint' && prop !== 'isTop',
+})<RarityProps & TintProps & { isTop: boolean }>`
     height: 100%;
     cursor: pointer;
 
@@ -18,13 +26,11 @@ export const AchievementCardWrapper = styled(Card, {
         position: relative;
         /* Keeps the background icon above the card background and below the text */
         isolation: isolate;
-        ${({ rarityColor }) =>
-            rarityColor
-                ? `
-                    border-color: ${rarityColor};
-                    background-color: color-mix(in srgb, ${rarityColor} 8%, var(--ant-color-bg-container));
-                `
-                : 'background-color: var(--ant-color-fill-quaternary);'}
+        /* A bold outline at the top, in place of a glow: the theme draws no shadow */
+        border-width: ${({ isTop }) => (isTop ? 'var(--ant-line-width-bold)' : 'var(--ant-line-width)')};
+        border-color: ${({ rarityColor }) => rarityColor};
+        background: ${({ rarityColor, rarityTint, isTop }) =>
+            isTop ? getTopSurfaceGradient(rarityTint) : getRarityTint(rarityColor, rarityTint)};
     }
 
     &:focus-visible {
@@ -46,8 +52,8 @@ export const AchievementCardIconClip = styled.span`
 // Background icon behind the text: a quarter of it cut in the top-right corner, or cut by the right edge of a
 // compact row, which is too low for the corner
 export const AchievementCardIcon = styled(FontAwesomeIcon, {
-    shouldForwardProp: (prop) => prop !== 'rarityColor' && prop !== 'isCompact',
-})<RarityProps & CompactProps>`
+    shouldForwardProp: (prop) => prop !== 'rarityColor' && prop !== 'rarityTint' && prop !== 'isCompact',
+})<RarityProps & TintProps & CompactProps>`
     && {
         position: absolute;
         ${({ isCompact }) =>
@@ -65,8 +71,8 @@ export const AchievementCardIcon = styled(FontAwesomeIcon, {
                     height: calc(var(--ant-control-height) * 4);
                     font-size: calc(var(--ant-control-height) * 4);
                 `}
-        color: ${({ rarityColor }) => rarityColor ?? 'var(--ant-color-text-quaternary)'};
-        opacity: 0.15;
+        color: ${({ rarityColor }) => rarityColor};
+        opacity: ${({ rarityTint }) => Math.max(ICON_OPACITY_FLOOR, rarityTint * ICON_OPACITY_PER_TINT)};
         filter: blur(2px);
     }
 `;
@@ -89,6 +95,14 @@ export const AchievementCardNewBadge = styled(Badge)`
         top: 0;
         left: var(--ant-padding-sm);
         transform: translateY(-50%);
+    }
+
+    // antd fills the count with colorError (terracotta = negative only) and has no token for it; an achievement must
+    // not use the inverted ink fill of the 1st place either, so the badge is an ink outline on the container.
+    && .ant-badge-count {
+        background: var(--ant-color-bg-container);
+        color: var(--ant-color-text);
+        box-shadow: 0 0 0 var(--ant-line-width) var(--ant-color-text);
     }
 `;
 

@@ -1,23 +1,58 @@
-import type { ScriptableContext } from 'chart.js';
+import { mixHex } from './contrast.ts';
+import { PALETTES, type ThemeMode } from './theme.ts';
 
-export const getHue = (index: number) => {
-    return (index * 30 - 140) % 360;
+/** Resolved `#rrggbb` colours of the season curves. */
+export type ChartSeriesColors = { current: string; ink: string; background: string };
+
+export type SeriesStyle = { borderColor: string; borderDash: number[]; fillColor: string };
+
+type SeasonRef = { year: number; quarter: number };
+
+// Hex alpha suffixes: 15 % for the filled area under a curve, 10 % for the quartile area.
+export const CURVE_FILL_ALPHA = '26';
+export const QUARTILE_FILL_ALPHA = '1a';
+
+const INK_DASHES = [[], [6, 4], [2, 3]];
+const INK_COMBINATION_COUNT = 7;
+
+/**
+ * Curve colours of a theme, read from the palette. The current season takes the accent colour: lime would read as
+ * a gain.
+ */
+export const getChartSeriesColors = (mode: ThemeMode): ChartSeriesColors => {
+    const palette = PALETTES[mode];
+    return { current: palette.accent, ink: palette.ink, background: palette.container };
 };
 
-export const getBackgroundColor = (context: ScriptableContext<'line'>, index: number): CanvasGradient | undefined => {
-    const { ctx, chartArea } = context.chart;
-    const hue = getHue(index);
+/**
+ * Style of a season curve from its recency rank: 0 is the current season (accent colour, solid),
+ * 1 to 7 are ink with three dashes per intensity step, beyond 7 the sequence loops back to 1.
+ */
+export const getSeasonSeriesStyle = (recencyIndex: number, colors: ChartSeriesColors): SeriesStyle => {
+    if (recencyIndex <= 0) {
+        return { borderColor: colors.current, borderDash: [], fillColor: `${colors.current}${CURVE_FILL_ALPHA}` };
+    }
+    const i = ((recencyIndex - 1) % INK_COMBINATION_COUNT) + 1;
+    const intensity = 1 - 0.2 * Math.floor((i - 1) / 3);
 
-    if (!chartArea) return undefined;
-    const g = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-    g.addColorStop(0, `hsla(${hue}, 70%, 55%, ${0.6 - index * 0.1})`);
-    g.addColorStop(1, `hsla(${hue}, 70%, 55%, 0)`);
-    return g;
+    return {
+        borderColor: mixHex(colors.background, colors.ink, intensity),
+        borderDash: [...INK_DASHES[(i - 1) % 3]],
+        fillColor: 'transparent',
+    };
 };
 
-export const getBorderColor = (index: number) => {
-    const hue = getHue(index);
-    return `hsla(${hue}, 70%, ${65 - index * 5}%, ${1 - index * 0.3})`;
+/**
+ * Recency rank of each season, in the received order: 0 for the current season, then 1, 2… from the most
+ * recent to the oldest. Without the current season, the most recent one gets 1.
+ */
+export const getSeasonRecencyIndexes = (seasons: SeasonRef[], current: SeasonRef): number[] => {
+    const isCurrent = (season: SeasonRef) => season.year === current.year && season.quarter === current.quarter;
+    const pastSeasons = seasons
+        .filter((season) => !isCurrent(season))
+        .sort((a, b) => b.year - a.year || b.quarter - a.quarter);
+
+    return seasons.map((season) => (isCurrent(season) ? 0 : pastSeasons.indexOf(season) + 1));
 };
 
 export const GLOBAL_CHART_DATASETS_OPTIONS = {

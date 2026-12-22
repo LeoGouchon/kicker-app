@@ -1,68 +1,67 @@
-import { Flex, Typography } from 'antd';
-import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
+import { Typography } from 'antd';
 
-import { FlexFullWidth } from '../../App.style.tsx';
 import type { Match } from '../../types/Match.type.ts';
 import { LinkPlayer } from '../linkPlayer/LinkPlayer.tsx';
-import { MatchPlayers, MatchScore, TimeSinceThisMatchText } from './MatchLine.style.tsx';
+import {
+    MatchLineContainer,
+    MatchLineScore,
+    MatchLineScoreValue,
+    MatchLineTeam,
+    MatchLineTeamDot,
+    MatchLineTime,
+    MatchLineWrapper,
+} from './MatchLine.style.tsx';
+import { formatTimeSince } from './MatchLine.utils.tsx';
 
 const { Text } = Typography;
 
 type MatchLineProps = {
     match: Match;
+    // Forces the compact layout, which otherwise follows the width of the line itself
     isSmall?: boolean;
 };
 
 export const MatchLine = ({ match, isSmall = false }: MatchLineProps) => {
-    const screens = useBreakpoint();
-    const isMobile = !screens.md;
-
-    const relativeTimePaster = (date: string) => {
-        const now = new Date();
-        const dateObj = new Date(date);
-        const diff = now.getTime() - dateObj.getTime();
-        const seconds = Math.floor(diff / 1000);
-        const minutes = Math.floor(seconds / 60);
-        const hours = Math.floor(minutes / 60);
-        const days = Math.floor(hours / 24);
-
-        if (days > 0) {
-            return `${days} jour${days > 1 ? 's' : ''}`;
-        } else if (hours > 0) {
-            return `${hours} heure${hours > 1 ? 's' : ''}`;
-        } else if (minutes > 0) {
-            return `${minutes} minute${minutes > 1 ? 's' : ''}`;
-        } else {
-            return "moins d'une minute";
-        }
-    };
-
-    const isSmallSize = isSmall || isMobile;
+    // The loser's score steps back; a draw keeps both in front
+    const isScoreAMuted = match.scoreA < match.scoreB;
+    const isScoreBMuted = match.scoreB < match.scoreA;
 
     return (
-        <FlexFullWidth vertical={isSmallSize}>
-            <TimeSinceThisMatchText type={'secondary'}>
-                Il y a {relativeTimePaster(match.createdAt)}
-            </TimeSinceThisMatchText>
-            <Flex flex={1} gap={'medium'} justify={'center'} align={'center'}>
-                <MatchPlayers vertical={isSmallSize} textAlign={'right'} gap={isSmallSize ? undefined : 'small'}>
+        <MatchLineContainer>
+            <MatchLineWrapper isCompact={isSmall}>
+                <MatchLineTime type="secondary">{formatTimeSince(match.createdAt, new Date())}</MatchLineTime>
+                <MatchLineTeam side="A" isCompact={isSmall}>
                     <LinkPlayer player={match.player1A} />
-                    {!isSmallSize && <Text type={'secondary'}>·</Text>}
-                    {match.player2A && <LinkPlayer player={match.player2A} />}
-                </MatchPlayers>
-                <Flex gap={'small'}>
-                    <MatchScore strong>{match.scoreA}</MatchScore>
-                    <Text type={'secondary'} style={{ flexWrap: 'nowrap' }}>
-                        vs
-                    </Text>
-                    <MatchScore strong>{match.scoreB}</MatchScore>
-                </Flex>
-                <MatchPlayers vertical={isSmallSize} textAlign={'left'} gap={isSmallSize ? undefined : 'small'}>
+                    {match.player2A && (
+                        <>
+                            <MatchLineTeamDot type="secondary" isCompact={isSmall}>
+                                ·
+                            </MatchLineTeamDot>
+                            <LinkPlayer player={match.player2A} />
+                        </>
+                    )}
+                </MatchLineTeam>
+                <MatchLineScore>
+                    <MatchLineScoreValue type={isScoreAMuted ? 'secondary' : undefined}>
+                        {match.scoreA}
+                    </MatchLineScoreValue>
+                    <Text type="secondary">–</Text>
+                    <MatchLineScoreValue type={isScoreBMuted ? 'secondary' : undefined}>
+                        {match.scoreB}
+                    </MatchLineScoreValue>
+                </MatchLineScore>
+                <MatchLineTeam side="B" isCompact={isSmall}>
                     <LinkPlayer player={match.player1B} />
-                    {!isSmallSize && <Text type={'secondary'}>·</Text>}
-                    {match.player2B && <LinkPlayer player={match.player2B} />}
-                </MatchPlayers>
-            </Flex>
-        </FlexFullWidth>
+                    {match.player2B && (
+                        <>
+                            <MatchLineTeamDot type="secondary" isCompact={isSmall}>
+                                ·
+                            </MatchLineTeamDot>
+                            <LinkPlayer player={match.player2B} />
+                        </>
+                    )}
+                </MatchLineTeam>
+            </MatchLineWrapper>
+        </MatchLineContainer>
     );
 };

@@ -38,7 +38,37 @@ const renderCard = (
         />
     );
 
+// Seven levels, the first `level` of them unlocked
+const buildSevenLevels = (level: number): Partial<PlayerAchievement> => ({
+    level,
+    currentValue: 10 * level,
+    levels: Array.from({ length: 7 }, (_, index) => ({
+        level: index + 1,
+        threshold: 10 * (index + 1),
+        unlockedAt: index < level ? '2025-03-04T12:31:00Z' : null,
+        unlockedRatio: 0.5,
+    })),
+});
+
+// antd exposes no role for the steps of the gauge: only their class tells the filled ones
+const countFilledSteps = (container: HTMLElement): number =>
+    container.querySelectorAll('.ant-progress-steps-item-active').length;
+
 describe('AchievementCard', () => {
+    it.each([
+        ['the top level', 7, '✦', 'Niveau 7 / 7', 7],
+        ['the penultimate level', 6, '❖', 'Niveau 6 / 7', 6],
+        ['a lower level', 2, '◈', 'Niveau 2 / 7', 2],
+        ['level 0', 0, '◇', 'Non obtenu', 0],
+    ])('shows %s with its glyph, its level text and its filled steps', (_, level, glyph, levelText, filledSteps) => {
+        const { container } = renderCard(buildSevenLevels(level));
+
+        expect(screen.getByText(glyph)).toHaveAttribute('aria-hidden', 'true');
+        expect(screen.getByText(levelText)).toBeVisible();
+        expect(container.querySelectorAll('.ant-progress-steps-item')).toHaveLength(7);
+        expect(countFilledSteps(container)).toBe(filledSteps);
+    });
+
     it('marks a level unlocked in the last 7 days', () => {
         const [view] = toAchievementViews([buildAchievement()], new Date('2025-06-21T00:00:00Z'));
         renderWithProviders(<AchievementCard achievement={view} isCompact={false} onOpen={vi.fn()} />);

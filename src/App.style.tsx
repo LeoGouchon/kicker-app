@@ -17,6 +17,7 @@ export const StyledMainContent = styled.div<{ ismobile: boolean }>`
     padding: ${({ ismobile }) => (ismobile ? '12px 8px' : '24px')};
     min-height: 360px;
     background-color: var(--ant-color-bg-container);
+    border: 1px solid var(--ant-color-border-secondary);
     border-radius: var(--ant-border-radius-lg);
 
     display: flex;

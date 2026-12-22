@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { FlexFullWidth } from '../../../../App.style.tsx';
 import { TitleWithoutMargin } from '../../../../components/typography/Typography.style.tsx';
 import { useGetPlayers } from '../../../../hooks/useApiEndPoint/usePlayer.ts';
-import { FlexScoreWrapper, RadioGroupStyled, WrapperTeamSelection } from '../../NewMatch.style.tsx';
+import { NewMatchScoreRadioGroup, NewMatchScoreRow, NewMatchTeamPanel } from '../../NewMatch.style.tsx';
 
 export type MatchPayload = {
     scoreA: number;
@@ -108,8 +108,8 @@ export const MatchForm = ({
         <Form form={form} size={'middle'} layout="vertical" onFinish={handleFinish}>
             <FlexFullWidth vertical gap={'middle'}>
                 <TitleWithoutMargin>{title}</TitleWithoutMargin>
-                <FlexScoreWrapper>
-                    <WrapperTeamSelection vertical>
+                <NewMatchScoreRow>
+                    <NewMatchTeamPanel vertical>
                         <Title level={4}>Equipe 1</Title>
                         <Form.Item
                             name="joueurA1"
@@ -177,7 +177,7 @@ export const MatchForm = ({
                                 },
                             ]}
                         >
-                            <RadioGroupStyled>
+                            <NewMatchScoreRadioGroup>
                                 {Array.from({ length: 11 }, (_, index) => index).map((index) => (
                                     <Radio.Button
                                         key={index}
@@ -187,10 +187,10 @@ export const MatchForm = ({
                                         {index}
                                     </Radio.Button>
                                 ))}
-                            </RadioGroupStyled>
+                            </NewMatchScoreRadioGroup>
                         </Form.Item>
-                    </WrapperTeamSelection>
-                    <WrapperTeamSelection vertical>
+                    </NewMatchTeamPanel>
+                    <NewMatchTeamPanel vertical>
                         <Title level={4}>Equipe 2</Title>
                         <Form.Item
                             name="joueurB1"
@@ -254,7 +254,7 @@ export const MatchForm = ({
                                 },
                             ]}
                         >
-                            <RadioGroupStyled>
+                            <NewMatchScoreRadioGroup>
                                 {Array.from({ length: 11 }, (_, index) => index).map((index) => (
                                     <Radio.Button
                                         key={index}
@@ -264,10 +264,10 @@ export const MatchForm = ({
                                         {index}
                                     </Radio.Button>
                                 ))}
-                            </RadioGroupStyled>
+                            </NewMatchScoreRadioGroup>
                         </Form.Item>
-                    </WrapperTeamSelection>
-                </FlexScoreWrapper>
+                    </NewMatchTeamPanel>
+                </NewMatchScoreRow>
                 {bottomFields}
                 <Button type="primary" danger={isError} htmlType="submit" loading={isSubmitting}>
                     {submitLabel}

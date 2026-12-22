@@ -17,7 +17,7 @@ export const GlobalWrapper = styled.div<GlobalWrapperProps>`
     flex: 1;
     padding: 8px;
     background-color: var(--ant-color-bg-container);
-    border-radius: 8px;
+    border-radius: var(--ant-border-radius);
     border: 1px solid var(--ant-color-border-secondary);
     gap: var(--ant-margin-xs);
 `;
@@ -37,8 +37,12 @@ export const ContentWrapper = styled.div`
 `;
 
 export const TeamScore = styled(Typography.Title)`
-    margin: 0 !important;
-    padding: 0 !important;
+    /* Three classes: antd adds a top margin to a title that follows another typography element
+       (.ant-typography + h2.ant-typography), which && alone would not override for the second score */
+    &&& {
+        margin: 0;
+        padding: 0;
+    }
     text-align: center;
 `;
 

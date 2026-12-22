@@ -1,3 +1,5 @@
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/unbounded';
 import './index.css';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -17,8 +19,10 @@ import { createRoot } from 'react-dom/client';
 
 import { App } from './App.tsx';
 import { ThemeProvider } from './context/ThemeProvider.tsx';
+import { FONT_BODY } from './utils/theme.ts';
 
 ChartJS.register(LinearScale, CategoryScale, PointElement, LineElement, Tooltip, Legend, Filler, annotationPlugin);
+ChartJS.defaults.font.family = FONT_BODY;
 
 const queryClient = new QueryClient();
 

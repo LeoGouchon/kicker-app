@@ -107,7 +107,7 @@ export const KickerMatchCodes = () => {
             dataIndex: 'status',
             key: 'status',
             render: (_, code) => (
-                <Tag color={code.status === 'ACTIVE' ? 'green' : 'red'}>
+                <Tag variant={code.status === 'ACTIVE' ? 'filled' : 'outlined'}>
                     {code.status === 'ACTIVE' ? 'Actif' : code.revokedReason === 'EXPIRED' ? 'Expiré' : 'Révoqué'}
                 </Tag>
             ),

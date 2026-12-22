@@ -1,5 +1,4 @@
-import { Button, Flex, Result, Spin, Typography } from 'antd';
-import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
+import { Button, Flex, Grid, Result, Spin, type StatisticProps } from 'antd';
 import { Navigate, useParams } from 'react-router-dom';
 
 import { TitleWithoutMargin } from '../../components/typography/Typography.style.tsx';
@@ -12,10 +11,13 @@ import { EloEvolution } from './components/EloEvolution.tsx';
 import { GameHistory } from './components/GameHistory.tsx';
 import { OpponentList } from './components/OpponentList.tsx';
 import { PartnerList } from './components/PartnerList.tsx';
-import { SmallCardStat, SmallCardStatNoBorder } from './Player.style.tsx';
+import { PlayerMainColumn, PlayerSideColumn, PlayerStatColumn, SmallCardStat } from './Player.style.tsx';
 import { findSeasonStats, getStatsSummary, isPlayerId } from './Player.utils.tsx';
 
-const { Title, Text } = Typography;
+const { useBreakpoint } = Grid;
+
+// The summaries are already formatted strings ("54%", "—", "???"): no digit grouping on ELO values
+const showAsIs: StatisticProps['formatter'] = (value) => value;
 
 export const Player = () => {
     const { uuid } = useParams();
@@ -54,41 +56,24 @@ export const Player = () => {
 
     return (
         <Flex gap={'middle'} vertical={isMobile} wrap={!isMobile}>
-            <Flex vertical gap={'large'} style={{ flex: isMobile ? 1 : 3, minWidth: isMobile ? 0 : 'none' }}>
+            <PlayerMainColumn vertical gap={'large'} isMobile={isMobile}>
                 <Flex gap={'small'} align={isMobile ? 'start' : 'center'} wrap>
-                    <SmallCardStatNoBorder variant={'borderless'}>
+                    {/* Borderless and shadowless (theme): the name reads as a heading, not a card */}
+                    <SmallCardStat variant={'borderless'}>
                         <TitleWithoutMargin>
                             {data.firstname} {data.lastname}
                         </TitleWithoutMargin>
-                    </SmallCardStatNoBorder>
-                    <SmallCardStat>
-                        <Title level={4} style={{ margin: 0 }}>
-                            % Victoire
-                        </Title>
+                    </SmallCardStat>
+                    <SmallCardStat title="% Victoire">
                         <Flex gap={'middle'}>
-                            <Flex vertical style={{ flex: 1 }}>
-                                <TitleWithoutMargin>{allTimeSummary.winRate}</TitleWithoutMargin>
-                                <Text type="secondary">Général</Text>
-                            </Flex>
-                            <Flex vertical style={{ flex: 1 }}>
-                                <TitleWithoutMargin>{seasonSummary.winRate}</TitleWithoutMargin>
-                                <Text type="secondary">Saison</Text>
-                            </Flex>
+                            <PlayerStatColumn title="Général" value={allTimeSummary.winRate} formatter={showAsIs} />
+                            <PlayerStatColumn title="Saison" value={seasonSummary.winRate} formatter={showAsIs} />
                         </Flex>
                     </SmallCardStat>
-                    <SmallCardStat>
-                        <Title level={4} style={{ margin: 0 }}>
-                            ELO actuel
-                        </Title>
+                    <SmallCardStat title="ELO actuel">
                         <Flex gap={'middle'}>
-                            <Flex vertical style={{ flex: 1 }}>
-                                <TitleWithoutMargin>{allTimeSummary.elo}</TitleWithoutMargin>
-                                <Text type="secondary">Général</Text>
-                            </Flex>
-                            <Flex vertical style={{ flex: 1 }}>
-                                <TitleWithoutMargin>{seasonSummary.elo}</TitleWithoutMargin>
-                                <Text type="secondary">Saison</Text>
-                            </Flex>
+                            <PlayerStatColumn title="Général" value={allTimeSummary.elo} formatter={showAsIs} />
+                            <PlayerStatColumn title="Saison" value={seasonSummary.elo} formatter={showAsIs} />
                         </Flex>
                     </SmallCardStat>
                 </Flex>
@@ -102,11 +87,11 @@ export const Player = () => {
                 />
                 <EloEvolution seasonalStats={data.seasonalStats} allTimeStats={data.allTimeStats} />
                 <GameHistory />
-            </Flex>
-            <Flex vertical gap={'small'} style={{ flex: 1, minWidth: isMobile ? 0 : 'none' }}>
+            </PlayerMainColumn>
+            <PlayerSideColumn vertical gap={'small'} isMobile={isMobile}>
                 <PartnerList data={data.statsPerPartner} />
                 <OpponentList data={data.statsPerOpponent} />
-            </Flex>
+            </PlayerSideColumn>
         </Flex>
     );
 };

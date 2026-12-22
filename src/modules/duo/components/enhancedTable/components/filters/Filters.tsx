@@ -1,10 +1,10 @@
-import { Button, Select, type SelectProps } from 'antd';
+import { Button, type SelectProps } from 'antd';
 import { useMemo } from 'react';
 
 import type { TableData } from '../../../../types/TableData.type';
 import type { MetricKey } from '../../EnhancedTable.types.ts';
 import { metrics } from '../../EnhancedTable.utils.tsx';
-import { GlobalWrapper } from './Filters.style.tsx';
+import { FiltersMetricSelect, FiltersPlayerSelect, FiltersWrapper } from './Filters.style.tsx';
 
 type FiltersProps = {
     data: TableData[];
@@ -63,17 +63,17 @@ export const Filters = ({
     };
 
     return (
-        <GlobalWrapper align={isMobile ? 'stretch' : 'center'} vertical={isMobile} gap={'small'}>
-            <Select
+        <FiltersWrapper align={isMobile ? 'stretch' : 'center'} vertical={isMobile} gap={'small'}>
+            <FiltersPlayerSelect
                 allowClear
                 showSearch={showSearch}
                 placeholder="Filtrer par joueur"
                 value={playerIdFilter}
                 onChange={onPlayerIdFilterChange}
                 options={playerOptions}
-                style={{ width: isMobile ? '100%' : 280 }}
+                isMobile={isMobile}
             />
-            <Select
+            <FiltersMetricSelect
                 mode="multiple"
                 maxTagCount="responsive"
                 showSearch={showSearch}
@@ -81,11 +81,12 @@ export const Filters = ({
                 value={visibleMetricKeys}
                 onChange={onVisibleMetricKeysChange}
                 options={metricOptions}
-                style={{ width: isMobile ? '100%' : 360 }}
+                isMobile={isMobile}
             />
-            <Button color="danger" variant="text" onClick={resetFilters}>
+            {/* Neutral: terracotta only means a loss, never an action */}
+            <Button type="text" onClick={resetFilters}>
                 Réinitialiser les filtres
             </Button>
-        </GlobalWrapper>
+        </FiltersWrapper>
     );
 };

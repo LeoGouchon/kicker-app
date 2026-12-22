@@ -1,72 +1,59 @@
-import { ThemeProvider as EmotionThemeProvider } from '@emotion/react';
-import { App as AntdApp, ConfigProvider, theme as antdTheme } from 'antd';
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import { Global } from '@emotion/react';
+import { App as AntdApp, ConfigProvider } from 'antd';
+import { createContext, type ReactNode, useContext, useMemo, useState } from 'react';
 
-interface ThemeContextType {
+import {
+    getKickerCssVariables,
+    getThemeConfig,
+    parseThemeMode,
+    SEMANTIC_COMPONENT_CONFIG,
+    THEME_MODES,
+    type ThemeMode,
+} from '../utils/theme.ts';
+
+type ThemeContextType = {
     isDarkTheme: boolean;
-    toggleTheme: (theme: 'light' | 'dark') => void;
-}
+    mode: ThemeMode;
+    toggleTheme: (mode: ThemeMode) => void;
+};
 
 const ThemeContext = createContext<ThemeContextType>({
-    isDarkTheme: false,
+    isDarkTheme: true,
+    mode: THEME_MODES.DARK,
     toggleTheme: () => {},
 });
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const useAntdTheme = () => useContext(ThemeContext);
 
-export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-    const [themeState, setThemeState] = useState<'light' | 'dark'>(localStorage.theme ?? 'light');
+type ThemeProviderProps = {
+    children: ReactNode;
+};
 
-    const emotionTheme = useMemo(
-        () => ({
-            isDarkTheme: themeState === 'dark',
-        }),
-        [themeState]
-    );
+export const ThemeProvider = ({ children }: ThemeProviderProps) => {
+    const [mode, setMode] = useState<ThemeMode>(() => parseThemeMode(localStorage.theme));
 
     const contextValue = useMemo(
         () => ({
-            isDarkTheme: themeState === 'dark',
-            toggleTheme: (newTheme: 'light' | 'dark') => {
-                setThemeState(newTheme);
-                localStorage.theme = newTheme;
+            isDarkTheme: mode === THEME_MODES.DARK,
+            mode,
+            toggleTheme: (newMode: ThemeMode) => {
+                setMode(newMode);
+                localStorage.theme = newMode;
             },
         }),
-        [themeState]
+        [mode]
     );
 
-    const tagStyle = useMemo(
-        () =>
-            ({
-                '--kicker-tag-gold-bg': 'rgba(212, 175, 55, 0.22)',
-                '--kicker-tag-gold-color': themeState === 'dark' ? '#f1ba30' : '#6e5202',
-                '--kicker-tag-silver-bg': 'rgba(192, 192, 192, 0.28)',
-                '--kicker-tag-silver-color': themeState === 'dark' ? '#d8d8d8' : '#5f6368',
-                '--kicker-tag-bronze-bg': 'rgba(205, 127, 50, 0.24)',
-                '--kicker-tag-bronze-color': themeState === 'dark' ? '#f0b37e' : '#8a4b15',
-                '--kicker-tag-top-bg': 'rgba(82, 196, 26, 0.16)',
-                '--kicker-tag-top-color': themeState === 'dark' ? '#95de64' : '#237804',
-                '--kicker-tag-bottom-bg': 'rgba(255, 77, 79, 0.14)',
-                '--kicker-tag-bottom-color': themeState === 'dark' ? '#ff7875' : '#a8071a',
-            }) as React.CSSProperties,
-        [themeState]
-    );
+    const themeConfig = useMemo(() => getThemeConfig(mode), [mode]);
+    // Variables live on :root so that portals (drawer, modal, popover) inherit them too.
+    const globalStyles = useMemo(() => ({ ':root': getKickerCssVariables(mode) }), [mode]);
 
     return (
         <ThemeContext.Provider value={contextValue}>
-            <ConfigProvider
-                tag={{
-                    style: tagStyle,
-                }}
-                theme={{
-                    algorithm: themeState === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
-                    cssVar: {},
-                }}
-            >
-                <AntdApp>
-                    <EmotionThemeProvider theme={emotionTheme}>{children}</EmotionThemeProvider>
-                </AntdApp>
+            <Global styles={globalStyles} />
+            <ConfigProvider theme={themeConfig} {...SEMANTIC_COMPONENT_CONFIG}>
+                <AntdApp>{children}</AntdApp>
             </ConfigProvider>
         </ThemeContext.Provider>
     );
