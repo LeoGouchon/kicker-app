@@ -1,6 +1,6 @@
 # Journal d'exécution : nouvelle identité visuelle
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -337,10 +337,30 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   gras est porté par le bloc pour que `2ch` se mesure sur les chiffres gras. Non revu dans le navigateur : le
   serveur de dev a été arrêté faute de mémoire.
 
+- **Rebase sur `origin/dev`** (22/12/2026) : la page de maintenance arrivée avec #50 est du HTML autonome servi par
+  `middleware.ts`, avec la palette antd par défaut recopiée en dur (bleu `#1677ff`). Hors du périmètre du brief (elle
+  ne passe pas par le thème de l'application) : laissée telle quelle, à signaler en vérification.
+
 ## Raccourcis
 
 Chaque commentaire `shortcut:` laissé dans le code :
 
+Aucun.
+
 ## Bilan
 
-À remplir quand toutes les tâches sont faites.
+Thème « forêt et lime » appliqué depuis `:root` (sombre par défaut, contrastes AA testés), `Panel` pour recolorer une
+zone, police de symboles auto-hébergée, couleurs de sens (résultats, podium, rareté sur une échelle de jeu, courbes
+ELO), signature de l'habillage, de l'accueil, du classement, de la fiche joueur et du nouveau match, plus une série de
+retours de revue (action jaune et accent framboise, texte à 14 px, pastille du menu, en-tête mobile forêt, lignes de
+match sur une grille fixe, cartes de l'accueil). Branche rebasée sur `origin/dev` : lint 0 erreur, build ok, 428
+tests (2 ignorés).
+
+À regarder en priorité en vérification :
+
+- rendus **jamais vus dans un navigateur** : sommet doré et échelle des succès, centrage des scores des lignes de
+  match, cartes de l'accueil (titre jaune sur forêt), bulle du compte sur l'en-tête mobile ;
+- les deux thèmes et 375 px sur les écrans à signature, focus clavier des cartes de l'accueil ;
+- le brief a été amendé plusieurs fois le 22/12/2026 : contrôler les critères d'acceptation contre sa version finale ;
+- la page de maintenance (`middleware.ts`) garde la palette antd par défaut ;
+- avertissements de lint passés de 32 à 35 au fil de la branche : vérifier lesquels sont nouveaux.
