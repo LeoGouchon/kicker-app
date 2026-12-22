@@ -115,14 +115,13 @@ const getTextPairs = (p: ModePalette): [string, string, string][] => [
     ['action on container (link)', p.action, p.container],
     ['action on page (link)', p.action, p.page],
     ['actionOn on actionFill (primary button, selected segment)', p.actionOn, p.actionFill],
-    ['accentOn on accent (accent panel)', p.accentOn, p.accent],
     ['positiveOn on positiveBg', p.positiveOn, p.positiveBg],
     ['positive on container', p.positive, p.container],
     ['negative on container', p.negative, p.container],
     ['negativeOn on negative', p.negativeOn, p.negative],
     ['sider ink on sider', SIDER_PALETTE.ink, SIDER_PALETTE.bg],
     ['sider secondary text on sider', SIDER_PALETTE.inkSecondary, SIDER_PALETTE.bg],
-    ['active menu item on sider', PALETTES.dark.action, SIDER_PALETTE.bg],
+    ['action on forest (active menu item, main dashboard card)', PALETTES.dark.action, SIDER_PALETTE.bg],
     ['"Non obtenu" on container', p.inkSecondary, p.container],
     // Strongest tints of an achievement: both ends of its top card gradient (18 %) and of its top level badge (35 %)
     ['secondary text on a top achievement card (amber end)', p.inkSecondary, mixHex(p.container, p.rarityTop, 0.18)],
@@ -233,9 +232,8 @@ describe('getPanelThemeConfig', () => {
         expect(getContrastRatio(token?.colorError ?? '', SIDER_PALETTE.bg)).toBeGreaterThanOrEqual(4.5);
     });
 
-    it.each(MODES)('leaves the menu tokens untouched on the ink and accent panels in %s mode', (mode) => {
+    it.each(MODES)('leaves the menu tokens untouched on the ink panel in %s mode', (mode) => {
         expect(getPanelThemeConfig(PANEL_TONES.INK, mode).components).toBeUndefined();
-        expect(getPanelThemeConfig(PANEL_TONES.ACCENT, mode).components).toBeUndefined();
     });
 
     it.each(MODES)('keeps the action colour visible on the ink panel in %s mode', (mode) => {

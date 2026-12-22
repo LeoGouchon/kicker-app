@@ -1,14 +1,8 @@
 import styled from '@emotion/styled';
 import { Flex, Typography } from 'antd';
 
-type DashboardCardContentProps = {
-    isCompact?: boolean;
-};
-
-export const DashboardCardContent = styled(Flex, {
-    shouldForwardProp: (prop) => prop !== 'isCompact',
-})<DashboardCardContentProps>`
-    min-height: ${({ isCompact }) => (isCompact ? 'unset' : '104px')};
+export const DashboardCardContent = styled(Flex)`
+    min-height: 104px;
 `;
 
 export const DashboardCardTitle = styled(Typography.Title)`
@@ -17,14 +11,11 @@ export const DashboardCardTitle = styled(Typography.Title)`
     }
 `;
 
-export const DashboardIconWrapper = styled(Flex)`
-    width: 40px;
-    height: 40px;
-    border-radius: var(--ant-border-radius);
-    color: var(--ant-color-text);
-    background: var(--ant-color-bg-container);
-    flex: 0 0 auto;
-    font-size: var(--ant-font-size-lg);
+// Main action of the page: the title takes the action colour of the surrounding panel.
+export const DashboardPrimaryCardTitle = styled(DashboardCardTitle)`
+    && {
+        color: var(--ant-color-primary);
+    }
 `;
 
 export const RankingSummarySections = styled(Flex)`

@@ -1,6 +1,3 @@
-import { faSquarePlus } from '@fortawesome/free-regular-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Flex } from 'antd';
 import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
 import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -12,7 +9,7 @@ import { type Route, ROUTES } from '../../routes/constant.ts';
 import { DashboardCard } from './components/dashboard-card/DashboardCard.tsx';
 import { HistorySummaryCard } from './components/HistorySummaryCard.tsx';
 import { RankingSummaryCard } from './components/RankingSummaryCard.tsx';
-import { DashboardCardContent, DashboardCardTitle, DashboardIconWrapper } from './Dashboard.style.tsx';
+import { DashboardCardTitle, DashboardPrimaryCardTitle } from './Dashboard.style.tsx';
 
 export const Dashboard = () => {
     const navigate = useNavigate();
@@ -30,20 +27,11 @@ export const Dashboard = () => {
             <TitleWithoutMargin>{user ? `Bonjour ${user.player?.firstname}` : 'Tableau de bord'}</TitleWithoutMargin>
             <FlexFullWidth vertical gap={'medium'}>
                 <FlexFullWidth gap={'medium'} vertical={isMobile} wrap={!isMobile}>
-                    <DashboardCard tone="accent" flex={2} onActivate={() => handleCardClick(ROUTES.NEW_MATCH)}>
-                        <DashboardCardContent gap="middle" align={'baseline'}>
-                            <Flex justify="space-between" align="flex-start" gap="small">
-                                <DashboardIconWrapper align="center" justify="center">
-                                    <FontAwesomeIcon icon={faSquarePlus} />
-                                </DashboardIconWrapper>
-                            </Flex>
-                            <DashboardCardTitle level={4}>Enregistrer un nouveau match</DashboardCardTitle>
-                        </DashboardCardContent>
+                    <DashboardCard tone="forest" flex={2} onActivate={() => handleCardClick(ROUTES.NEW_MATCH)}>
+                        <DashboardPrimaryCardTitle level={4}>Enregistrer un nouveau match</DashboardPrimaryCardTitle>
                     </DashboardCard>
-                    <DashboardCard tone="forest" flex={1} onActivate={() => handleCardClick(ROUTES.STATS_HELPER)}>
-                        <DashboardCardContent align={'baseline'} gap={isMobile ? undefined : 'middle'} isCompact>
-                            <DashboardCardTitle level={4}>Comprendre les points</DashboardCardTitle>
-                        </DashboardCardContent>
+                    <DashboardCard flex={1} onActivate={() => handleCardClick(ROUTES.STATS_HELPER)}>
+                        <DashboardCardTitle level={4}>Comprendre les points</DashboardCardTitle>
                     </DashboardCard>
                 </FlexFullWidth>
                 <FlexFullWidth gap={'medium'} vertical={isMobile} wrap={!isMobile}>

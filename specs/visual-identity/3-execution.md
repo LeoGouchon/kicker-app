@@ -112,6 +112,21 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Retour de revue (colonnes du classement sur mobile)** : fait. Commit `fix(ranking): show every column on
   mobile`. Vérification : plus aucun `responsive` dans `SeasonStats.tsx`, tests de `mainStats` (15), lint
   (0 erreur), build ok.
+- **Retours de revue (rareté des succès)** : faits. Commits `style(achievement): raise the card intensity with the
+  level rank`, `style(achievement): climb from grey to raspberry and crown the top in gold`, `fix(achievement): keep
+  the compact cards within the screen` et `style(achievement): colour levels on a game-like rarity scale`. Détail et
+  vérifications dans les décisions ; rendu du sommet et de l'échelle à la checklist de l'utilisateur.
+- **Retour de revue (en-tête mobile)** : fait. Commit `style(header): give the mobile header the forest surface`.
+  Vérification : contrastes du panneau forêt dans `theme.test.ts`, rendu dans Edge (voir décisions).
+- **Retours de revue (lignes de match)** : faits. Commits `style(match-line): align scores on a fixed grid with short
+  times` et `style(match-line): centre the score on the line and in its cells`. Vérification : tests de
+  `MatchLine.utils` et `MatchLine`, rendu dans Orca pour le premier ; centrage non revu dans le navigateur.
+- **Retour de revue (cartes de l'accueil)** : fait. Commit `style(dashboard): lead with a forest card and drop the
+  accent panel`. Carte principale en panneau forêt à titre dans la couleur d'action, sans icône ; carte secondaire
+  neutre ; ton `accent` et `accentOn` supprimés (code, test, `docs/conventions/styling.md`) ; pied de page en `Flex`
+  qui passe à la ligne sur mobile. Vérification : plus aucune référence à `PANEL_TONES.ACCENT`, `accentOn` ni
+  `DashboardIconWrapper` ; lint (0 erreur, 35 avertissements), build, `npm test` ok (415 tests, 2 ignorés). Rendu
+  non revu dans le navigateur : à la checklist de l'utilisateur.
 
 ## Décisions
 

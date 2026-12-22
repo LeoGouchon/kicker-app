@@ -36,7 +36,6 @@ type Palette = {
     actionFill: string;
     actionOn: string;
     accent: string;
-    accentOn: string;
 };
 
 export const PALETTES: Record<ThemeMode, Palette> = {
@@ -59,7 +58,6 @@ export const PALETTES: Record<ThemeMode, Palette> = {
         actionFill: '#ffd83d',
         actionOn: '#0d0e0e',
         accent: '#ec79ba',
-        accentOn: '#0d0e0e',
     },
     light: {
         page: '#eef3e8',
@@ -80,7 +78,6 @@ export const PALETTES: Record<ThemeMode, Palette> = {
         actionFill: '#ffd83d',
         actionOn: '#10291b',
         accent: '#b82e7c',
-        accentOn: '#f9fbf5',
     },
 };
 
@@ -199,7 +196,7 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
     };
 };
 
-export const PANEL_TONES = { FOREST: 'forest', INK: 'ink', ACCENT: 'accent' } as const;
+export const PANEL_TONES = { FOREST: 'forest', INK: 'ink' } as const;
 export type PanelTone = (typeof PANEL_TONES)[keyof typeof PANEL_TONES];
 
 const INVERSE_MODE: Record<ThemeMode, ThemeMode> = { dark: THEME_MODES.LIGHT, light: THEME_MODES.DARK };
@@ -210,15 +207,6 @@ const getPanelPalette = (tone: PanelTone, mode: ThemeMode) => {
         return { ...SIDER_PALETTE, action: PALETTES.dark.action };
     }
     const palette = PALETTES[mode];
-    if (tone === PANEL_TONES.ACCENT) {
-        return {
-            bg: palette.accent,
-            ink: palette.accentOn,
-            inkSecondary: palette.accentOn,
-            border: palette.accent,
-            action: palette.accentOn,
-        };
-    }
     // Flat ink surface: container-coloured text, border blended into the surface, and the action colour of the
     // opposite mode, made for that surface's lightness.
     return {
