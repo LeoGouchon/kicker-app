@@ -313,7 +313,10 @@ export const SEMANTIC_COMPONENT_CONFIG = {
     drawer: {
         styles: { title: HEADING_STYLE },
     },
-} satisfies Pick<ConfigProviderProps, 'typography' | 'statistic' | 'card' | 'table' | 'modal' | 'drawer'>;
+    result: {
+        styles: { title: HEADING_STYLE },
+    },
+} satisfies Pick<ConfigProviderProps, 'typography' | 'statistic' | 'card' | 'table' | 'modal' | 'drawer' | 'result'>;
 
 // Project-specific CSS variables, read by styled components as `var(--kicker-*)`.
 export const getKickerCssVariables = (mode: ThemeMode): Record<string, string> => {
