@@ -15,6 +15,8 @@
 - **Tâche 5** : faite. Commit `fix(ranking): keep the previous ranking while a season loads`. Vérification : lint, build et
   tests ok ; navigateur : ancien titre et colonnes conservés puis atténués, dernière saison choisie affichée après deux
   changements rapides, aucun skeleton en venant de l'accueil.
+- **Tâche 6** : faite. Commit `fix(ranking): key the ranked rows and widen the rank evolution column`. Vérification : lint,
+  build et tests ok ; le test de la clé échouait avant le correctif.
 
 ## Décisions
 

@@ -6,6 +6,7 @@ import { FlexFullWidth } from '../../../../App.style.tsx';
 export const SeasonStatsNewText = styled(Typography.Text)`
     && {
         color: var(--ant-color-info);
+        white-space: nowrap;
     }
 `;
 

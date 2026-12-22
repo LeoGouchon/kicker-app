@@ -111,6 +111,18 @@ describe('SeasonStats', () => {
         vi.unstubAllGlobals();
     });
 
+    // First on purpose: React reports a missing key only once
+    it('gives every ranked row a stable key', () => {
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+        mockStats([rankedPlayer, seasonPlayer]);
+
+        renderWithProviders(<SeasonStats year={0} quarter={0} />);
+
+        const messages = consoleError.mock.calls.map((call) => call.join(' '));
+        consoleError.mockRestore();
+        expect(messages.filter((message) => message.includes('unique "key"'))).toEqual([]);
+    });
+
     it('tags the unranked players of the all-time ranking', () => {
         mockStats([rankedPlayer, newPlayer, inactivePlayer]);
 

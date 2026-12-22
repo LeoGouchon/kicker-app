@@ -121,6 +121,7 @@ export const SeasonStats = memo(
                     size={'small'}
                     virtual
                     scroll={{ x: RANKED_TABLE_MIN_WIDTH }}
+                    rowKey={(record) => record.playerId}
                     dataSource={playerData.filter((player) => player.rank > 0)}
                     pagination={false}
                     columns={[
@@ -133,7 +134,7 @@ export const SeasonStats = memo(
                         {
                             key: 'rankLastWeek',
                             dataIndex: 'rankLastWeek',
-                            width: 60,
+                            width: 72,
                             hidden: !(isCurrentSeason() || isAllTime),
                             render: (_, record) => {
                                 const evolution = getRankEvolution(record);
