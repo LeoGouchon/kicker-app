@@ -79,8 +79,18 @@ const rowEntrance = keyframes`
     }
 `;
 
+// Heights measured on the real ranked table (41.4px and 54.7px), so the content lands where its skeleton was
+const RANKED_ROW_HEIGHT = 41;
+const RANKED_HEADER_HEIGHT = 55;
+
 // Holds the ranked table: the rows carrying an entrance class slide in one after the other
 export const SeasonStatsCascade = styled.div`
+    /* On a table row, a height is a minimum. antd exposes no token for it. Without it, the header shrinks whenever
+       "Dernier matches" fits on one line. */
+    .ant-table-thead > tr {
+        height: ${RANKED_HEADER_HEIGHT}px;
+    }
+
     @media (prefers-reduced-motion: no-preference) {
         ${Array.from(
             { length: ROW_ENTRANCE_COUNT },
@@ -93,10 +103,6 @@ export const SeasonStatsCascade = styled.div`
         )}
     }
 `;
-
-// Heights measured on the real ranked table (41.4px and 54.7px), so the content lands where its skeleton was
-const RANKED_ROW_HEIGHT = 41;
-const RANKED_HEADER_HEIGHT = 55;
 
 // Hidden rather than absent before the loading delay: the space stays reserved
 export const SeasonStatsSkeletonWrapper = styled('div', {

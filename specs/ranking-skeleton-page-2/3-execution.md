@@ -20,6 +20,9 @@
 - **Tâche 7** : faite. Commit `feat(ranking): make the ranked rows enter in cascade`. Vérification : lint, build et tests ok ;
   navigateur (build de production) : cascade à l'arrivée et au changement de saison, en cache ou non ; rien au tri, au
   défilement, sur saison vide ni avec `prefers-reduced-motion` ; aucun débordement horizontal.
+- **Tâche 8** : faite. Commit `fix(ranking): keep the page still at every width while it loads`. Vérification : lint, build
+  et tests ok ; navigateur (API réelle retardée) : écart de 0 px pour les titres et la première ligne, sur 45 cas (8 largeurs,
+  menu replié et déplié, `/ranking`, saison en cours, saison passée).
 
 ## Décisions
 
@@ -40,6 +43,11 @@
 - **Hors périmètre, à la demande de l'utilisateur** : les quatre cartes de l'accueil partagent une grille (commit
   `fix(dashboard): align the cards on a shared grid`) ; entre 768 et 1000 px, les noms de l'historique débordaient de leur
   carte ; coût : l'accueil est à vérifier aussi, à plusieurs largeurs, menu replié et déplié.
+- **Tâche 8** : la liste des saisons a aussi une largeur minimale (241 px à partir de `md`) ; elle passait de 202 à 241 px quand
+  une saison passée est choisie, donc le retour à la ligne pouvait différer du skeleton ; coût : sa flèche est 39 px plus à
+  droite quand rien n'est choisi.
+- **Tâche 8** : `Select` reçoit la valeur choisie (texte) au lieu de l'option entière ; le composant stylé exige un type
+  exact, et le `@ts-expect-error` voisin disparaît ; sans coût.
 
 ## Raccourcis
 

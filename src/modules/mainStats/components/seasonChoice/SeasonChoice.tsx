@@ -1,6 +1,6 @@
 import { faFutbol, faUser } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Button, Flex, Result, Select, Typography } from 'antd';
+import { Button, Flex, Result, Typography } from 'antd';
 import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -11,7 +11,7 @@ import { ROUTES } from '../../../../routes/constant.ts';
 import { useDelayedFlag } from '../../hooks/useDelayedFlag.ts';
 import { SeasonCard } from './components/SeasonCard.tsx';
 import { SeasonChoiceSkeleton } from './SeasonChoice.skeleton.tsx';
-import { StyledDivider } from './SeasonChoice.style.tsx';
+import { SeasonChoicePreviousSelect, StyledDivider } from './SeasonChoice.style.tsx';
 
 const { Title, Text } = Typography;
 
@@ -84,7 +84,7 @@ export const SeasonChoice = React.memo(() => {
                 />
             ))}
             {seasonsData.nbSeasons > 1 && (
-                <Select
+                <SeasonChoicePreviousSelect
                     size="middle"
                     variant={
                         previousSeasonOptions?.find(
@@ -94,9 +94,11 @@ export const SeasonChoice = React.memo(() => {
                             : 'borderless'
                     }
                     placeholder={'Saisons précédentes'}
-                    value={previousSeasonOptions?.find(
-                        (option) => option.value === `${currentSelectedYear}-${currentSelectedQuarter}`
-                    )}
+                    value={
+                        previousSeasonOptions?.find(
+                            (option) => option.value === `${currentSelectedYear}-${currentSelectedQuarter}`
+                        )?.value
+                    }
                     options={previousSeasonOptions}
                     styles={{
                         popup: {
@@ -114,8 +116,6 @@ export const SeasonChoice = React.memo(() => {
                         },
                     }}
                     onChange={(value) => {
-                        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                        // @ts-expect-error
                         const [year, quarter] = value.split('-');
                         navigate(
                             ROUTES.RANKING +
