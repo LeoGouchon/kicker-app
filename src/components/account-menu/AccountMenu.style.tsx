@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { Avatar, Button, Card, Flex, Typography } from 'antd';
+import { Avatar, Button, Card, Flex, Skeleton, Typography } from 'antd';
 
 // Shared by the button and its skeleton, so that nothing moves when the session is known
 const CARD_HEIGHT = 56;
@@ -69,4 +69,15 @@ export const AccountMenuSkeletonContent = styled(Flex, {
 })<{ isCompact: boolean }>`
     height: ${({ isCompact }) => (isCompact ? COMPACT_SIZE : CARD_HEIGHT) - 2}px;
     padding: 0 ${({ isCompact }) => (isCompact ? '0' : 'var(--ant-padding-xs)')};
+`;
+
+export const AccountMenuSkeletonLines = styled(Skeleton)`
+    // antd has no token for the gap between two lines, too wide for the card's height
+    && .ant-skeleton-paragraph > li {
+        height: var(--ant-font-size-sm);
+    }
+
+    && .ant-skeleton-paragraph > li + li {
+        margin-block-start: var(--ant-margin-xxs);
+    }
 `;

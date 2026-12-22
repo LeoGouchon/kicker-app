@@ -1,6 +1,6 @@
 import { Skeleton } from 'antd';
 
-import { AccountMenuSkeletonCard, AccountMenuSkeletonContent } from './AccountMenu.style.tsx';
+import { AccountMenuSkeletonCard, AccountMenuSkeletonContent, AccountMenuSkeletonLines } from './AccountMenu.style.tsx';
 
 type AccountMenuSkeletonProps = {
     isCompact?: boolean;
@@ -15,7 +15,7 @@ export const AccountMenuSkeleton = ({ isCompact = false }: AccountMenuSkeletonPr
             gap="small"
         >
             <Skeleton.Avatar active shape="square" />
-            {!isCompact && <Skeleton active title={false} paragraph={{ rows: 2 }} />}
+            {!isCompact && <AccountMenuSkeletonLines active title={false} paragraph={{ rows: 2 }} />}
         </AccountMenuSkeletonContent>
     </AccountMenuSkeletonCard>
 );

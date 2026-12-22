@@ -69,6 +69,8 @@ Les règles à suivre (nommage, interdiction du style inline, couleurs) sont dan
 - `isMobile` est passé en prop (`ismobile`) aux composants stylés.
 - Sous `md`, le `Sider` disparaît et le menu passe dans un Drawer du `Header`. La barre du `Header` prend alors
   la surface forêt du menu (`Panel tone="forest"`), dans les deux thèmes.
+- Le compte (`src/components/account-menu/`) est en bas du `Sider`. Sous `md`, il passe dans le `Header`, réduit à son
+  avatar.
 
 ## Icônes
 

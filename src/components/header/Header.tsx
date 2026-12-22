@@ -2,15 +2,16 @@ import { faBars } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Button, Drawer, Tag } from 'antd';
 import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
-import { useContext, useState } from 'react';
+import { useState } from 'react';
 
 import { FlexFullWidth } from '../../App.style.tsx';
 import { login } from '../../auth/client.ts';
-import { UserContext } from '../../context/UserContext.tsx';
+import { useUser } from '../../context/UserContext.tsx';
 import { type MenuItem, useGetMenuItemElements } from '../../hooks/useMenuItems.tsx';
 import { isDev } from '../../utils/envChoice.ts';
+import { AccountMenuSkeleton } from '../account-menu/AccountMenu.skeleton.tsx';
+import { AccountMenu } from '../account-menu/AccountMenu.tsx';
 import { Panel } from '../panel/Panel.tsx';
-import { Logged } from './components/logged/Logged.tsx';
 import { ThemeSwitcher } from './components/themeSwitcher/ThemeSwitcher.tsx';
 import { StyledHeader, StyledMenu } from './Header.style.tsx';
 
@@ -20,24 +21,28 @@ export const Header = () => {
 
     const menuItems: MenuItem[] = useGetMenuItemElements();
 
-    const { user } = useContext(UserContext);
+    const { user, authState } = useUser();
 
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
     const headerBar = (
         <StyledHeader ismobile={isMobile}>
             {!isMobile && <Tag>{isDev ? 'Dev mode' : 'Current live!'}</Tag>}
-            <FlexFullWidth gap={'middle'} justify={'space-between'}>
+            <FlexFullWidth gap={'middle'} align="center" justify={'space-between'}>
                 <ThemeSwitcher />
-                {user ? (
-                    <Logged />
-                ) : (
+                {isMobile && authState === 'initializing' && <AccountMenuSkeleton isCompact />}
+                {isMobile && user && <AccountMenu user={user} isCompact placement="bottom" />}
+                {!user && authState !== 'initializing' && (
                     <Button type="link" size={'small'} onClick={() => void login()}>
                         Se connecter
                     </Button>
                 )}
                 {isMobile && (
-                    <Button type="text" icon={<FontAwesomeIcon icon={faBars} />} onClick={() => setIsDrawerOpen(true)} />
+                    <Button
+                        type="text"
+                        icon={<FontAwesomeIcon icon={faBars} />}
+                        onClick={() => setIsDrawerOpen(true)}
+                    />
                 )}
             </FlexFullWidth>
         </StyledHeader>

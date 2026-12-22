@@ -1,6 +1,6 @@
 # Journal d'exécution : le compte en bas du menu vertical
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -16,6 +16,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   et tests ok. Navigateur (session et `/me` simulés, backends locaux éteints) : carte sous la flèche, menu déplié et
   replié, thèmes clair et sombre ; à 400 px de haut, seule la liste défile, sans barre horizontale ; nom long tronqué ;
   Entrée ouvre le contenu. Anneau de focus : style d'antd forcé, non coupé ; à confirmer au clavier par l'utilisateur.
+- **Tâche 5** : faite. Commit `feat(header): keep the account in the header on mobile only`. Vérification : lint, build et
+  tests ok. Navigateur (session et `/me` simulés) : avatar carré et même contenu sous 768 px, plus d'avatar dans
+  l'en-tête au-dessus ; rechargement avec un `/me` lent → squelette puis carte de même hauteur, sans « Se connecter » ;
+  anonyme → « Se connecter » dans le menu et l'en-tête ; « Voir ma fiche » ouvre `/player/<id>` et ferme le contenu.
 
 ## Décisions
 
@@ -33,6 +37,12 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   en thème clair) ; tous les boutons par défaut du menu et de l'en-tête mobile prennent donc ces couleurs.
 - **Tâche 4** : `scrollbar-color` ajouté à la liste du menu ; la barre était blanche sur le fond forêt ; aucun autre
   effet.
+- **Tâche 5** : barre de l'en-tête centrée verticalement ; l'avatar encadré, plus haut que l'ancien rond, étirait le
+  sélecteur de thème sur mobile ; purement visuel.
+- **Tâche 5** : lignes du squelette resserrées par un sélecteur `.ant-*` commenté ; avec l'écart d'antd, elles touchaient
+  les bords de la carte ; purement visuel.
+- **Tâche 5** : connexion complète et fiche d'un vrai joueur non vérifiées ; l'API (8080) et l'identity server (8081)
+  étaient éteints ; à faire en phase de vérification.
 
 ## Raccourcis
 
@@ -40,4 +50,13 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 
 ## Bilan
 
-À remplir quand toutes les tâches sont faites.
+Le compte est une carte en bas du menu vertical (avatar seul quand il est replié) et reste dans l'en-tête sur mobile. Le
+même composant `AccountMenu` sert aux deux, avec « Voir ma fiche » et une confirmation avant le recalcul des ELOs. La
+session reste « en chargement » pendant le retour de connexion, donc « Se connecter » ne clignote plus.
+
+À regarder en priorité, avec les backends locaux démarrés :
+
+- la connexion réelle, du retour sur `/?code=…` jusqu'à la carte ;
+- « Voir ma fiche » avec un compte lié à un joueur ;
+- l'anneau de focus au clavier, déplié et replié ;
+- les boutons du panneau forêt, dont les couleurs changent aussi dans l'en-tête mobile.
