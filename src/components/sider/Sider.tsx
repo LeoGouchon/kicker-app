@@ -1,4 +1,4 @@
-import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -13,7 +13,6 @@ import {
     SiderContent,
     SiderMenu,
     SiderMenuArea,
-    SiderToggleArea,
     SiderToggleButton,
     StyledSider,
 } from './Sider.style.tsx';
@@ -54,6 +53,14 @@ export const Sider = () => {
                 collapsed={!isNavLeftBarOpen}
                 hasBorder={isDarkTheme}
             >
+                <SiderToggleButton
+                    size="small"
+                    shape="circle"
+                    icon={<FontAwesomeIcon icon={isNavLeftBarOpen ? faChevronLeft : faChevronRight} size="xs" />}
+                    aria-label={isNavLeftBarOpen ? 'Replier le menu' : 'Déplier le menu'}
+                    aria-expanded={isNavLeftBarOpen}
+                    onClick={handleToggleNavLeftBar}
+                />
                 <SiderContent>
                     <SiderMenuArea>
                         <SiderMenu
@@ -62,20 +69,6 @@ export const Sider = () => {
                             items={menuItems}
                         />
                     </SiderMenuArea>
-                    <SiderToggleArea>
-                        <SiderToggleButton
-                            block
-                            type="text"
-                            icon={
-                                isNavLeftBarOpen ? (
-                                    <FontAwesomeIcon icon={faArrowLeft} />
-                                ) : (
-                                    <FontAwesomeIcon icon={faArrowRight} />
-                                )
-                            }
-                            onClick={handleToggleNavLeftBar}
-                        />
-                    </SiderToggleArea>
                     <SiderAccountArea>
                         <SiderAccount isCollapsed={!isNavLeftBarOpen} />
                     </SiderAccountArea>

@@ -12,7 +12,8 @@ direct à sa fiche joueur ([issue #42](https://github.com/LeoGouchon/kicker-app/
 
 ## Solution retenue
 
-**Grand écran (768 px et plus)**, en bas du menu vertical, sous la flèche plier/déplier :
+**Grand écran (768 px et plus)**, en bas du menu vertical (la flèche plier/déplier passe en haut, sur le bord
+droit du menu) :
 
 - **menu déplié** : une carte arrondie et bordée, avec un avatar carré aux coins arrondis (initiale), le nom, le rôle
   en petit dessous et un chevron ;
@@ -32,11 +33,11 @@ Référence visuelle : la partie basse de l'image fournie par le demandeur, dans
 
 ## Rôles et accès
 
-| Rôle                         | Voit                                       | Peut faire                                                    | Est refusé             |
-| ---------------------------- | ------------------------------------------ | ------------------------------------------------------------- | ---------------------- |
-| Anonyme                      | « Se connecter » (menu vertical, en-tête)  | se connecter                                                  | carte de compte        |
-| User, modérateur             | sa carte de compte                         | ouvrir sa fiche si un joueur est lié, se déconnecter          | actions d'admin        |
-| Admin                        | sa carte de compte                         | idem, plus « Recalculer les ELOs » et « Inviter »             | -                      |
+| Rôle             | Voit                                      | Peut faire                                           | Est refusé      |
+| ---------------- | ----------------------------------------- | ---------------------------------------------------- | --------------- |
+| Anonyme          | « Se connecter » (menu vertical, en-tête) | se connecter                                         | carte de compte |
+| User, modérateur | sa carte de compte                        | ouvrir sa fiche si un joueur est lié, se déconnecter | actions d'admin |
+| Admin            | sa carte de compte                        | idem, plus « Recalculer les ELOs » et « Inviter »    | -               |
 
 Aucun droit existant ne change.
 
@@ -84,23 +85,23 @@ Aucun droit existant ne change.
 
 - [ ] Nom, initiale et rôle suivent les règles ci-dessus : prouvé par les tests ; moyens : aucun.
 - [ ] « Voir ma fiche » et les actions d'admin apparaissent selon le joueur lié et le rôle : prouvé par les tests ;
-  moyens : aucun.
+      moyens : aucun.
 - [ ] Le squelette précède la carte ou « Se connecter », sans clignotement : prouvé par les tests et le navigateur ;
-  moyens : une session connectée.
-- [ ] Déplié et replié, la carte est en bas du menu sous la flèche, et l'avatar n'est plus dans l'en-tête : prouvé dans
-  le navigateur ; moyens : une session connectée.
+      moyens : une session connectée.
+- [ ] Déplié et replié, la carte est en bas du menu, la flèche en haut sur son bord droit, et l'avatar n'est plus dans l'en-tête : prouvé dans
+      le navigateur ; moyens : une session connectée.
 - [ ] Anonyme, « Se connecter » est en bas du menu et dans l'en-tête, et lance la connexion : prouvé dans le
-  navigateur ; moyens : aucun.
+      navigateur ; moyens : aucun.
 - [ ] Sous 768 px, l'avatar carré arrondi reste dans l'en-tête et ouvre le même contenu : prouvé dans le navigateur ;
-  moyens : une session connectée.
+      moyens : une session connectée.
 - [ ] « Voir ma fiche » ouvre la fiche du joueur lié : prouvé dans le navigateur ; moyens : un compte lié à un joueur.
 - [ ] Fenêtre basse, nom long, clavier, thèmes clair et sombre : prouvé dans le navigateur ; moyens : une session
-  connectée.
+      connectée.
 - [ ] Les actions réservées fonctionnent toujours pour un admin : checklist de l'utilisateur ; moyens : un compte admin.
 
 ## Hors périmètre
 
-- Le reste de l'image : recherche, sous-menus, messages, position de la flèche sur le bord.
+- Le reste de l'image : recherche, sous-menus, messages.
 - Photo de profil et modification du compte.
 - Carte de compte dans le tiroir mobile.
 - Refonte des actions du popover et des droits par page.
@@ -110,7 +111,8 @@ Aucun droit existant ne change.
 - **Q1** : nom du joueur et rôle, e-mail en repli. Fidèle à l'image, données déjà chargées.
 - **Q2** : « Se connecter » en bas du menu **et** dans l'en-tête, pour rester bien visible.
 - **Q3** : sur mobile, le compte reste dans l'en-tête, avec un carré aux coins arrondis au lieu du rond.
-- **Q4** : la flèche plier/déplier passe juste au-dessus de la carte.
+- **Q4** (révisée à l'implémentation) : la flèche plier/déplier passe en haut du menu, sur son bord droit, comme sur
+  l'image. Elle était d'abord prévue juste au-dessus de la carte.
 - **Q5** : « Voir ma fiche » est ajouté au contenu du clic et répond à l'issue #42. L'issue imaginait un bouton en haut
   de l'écran : le compte est retenu à la place. Le libellé est celui de l'issue.
 - **Q6** : squelette pendant le chargement, pour éviter un saut visuel.

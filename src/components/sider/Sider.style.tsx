@@ -10,7 +10,8 @@ export const StyledSider = styled(Layout.Sider, {
     top: 8px;
     border-radius: var(--ant-border-radius-lg);
     margin: 8px;
-    overflow: hidden;
+    // Keeps the toggle button, which sticks out of the sider, above the page
+    z-index: 1;
     height: calc(100dvh - 16px);
     min-height: calc(100dvh - 16px);
     // In dark mode the forest sider is close to the page tint: a thin border sets it apart.
@@ -27,6 +28,8 @@ export const SiderContent = styled.div`
     display: flex;
     flex-direction: column;
     height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
 `;
 
 export const SiderMenuArea = styled.div`
@@ -45,16 +48,18 @@ export const SiderMenu = styled(Menu)<MenuProps>`
     }
 `;
 
-export const SiderToggleArea = styled.div`
-    flex-shrink: 0;
-`;
-
-// The padding leaves room for the focus ring, which the sider's hidden overflow would cut
+// The padding leaves room for the focus ring, which the content's hidden overflow would cut
 export const SiderAccountArea = styled.div`
     flex-shrink: 0;
     padding: var(--ant-padding-xs);
 `;
 
 export const SiderToggleButton = styled(Button)<ButtonProps>`
-    padding-bottom: 8px;
+    && {
+        position: absolute;
+        // Centred on the first menu item, astride the right edge
+        top: 12px;
+        inset-inline-end: calc(var(--ant-control-height-sm) / -2);
+        z-index: 1;
+    }
 `;

@@ -43,6 +43,9 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   les bords de la carte ; purement visuel.
 - **Tâche 5** : connexion complète et fiche d'un vrai joueur non vérifiées ; l'API (8080) et l'identity server (8081)
   étaient éteints ; à faire en phase de vérification.
+- **Après la tâche 5** : flèche plier/déplier en haut, à cheval sur le bord droit du menu ; demande de l'utilisateur, qui
+  révise Q4 et l'ordre prévu en tâche 4 ; l'`overflow: hidden` passe du menu à son contenu pour ne pas la couper, et
+  elle reçoit un nom accessible (« Replier le menu », « Déplier le menu »).
 
 ## Raccourcis
 
