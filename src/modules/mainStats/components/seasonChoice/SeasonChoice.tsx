@@ -43,26 +43,25 @@ export const SeasonChoice = React.memo(() => {
 
     if (!seasonsData) return <SeasonChoiceSkeleton isVisible={isSkeletonVisible} />;
 
-    const previousSeasonOptions =
-        seasonsData.seasonsStats
-            .slice(0, seasonsData.seasonsStats.length - 1)
-            .reverse()
-            .map((season) => ({
-                value: `${season.year}-${season.quarter}`,
-                label: (
-                    <FlexFullWidth align={'baseline'} gap={'small'}>
-                        <Title level={4} style={{ margin: '0 0 0 4px' }}>{`Saison ${season.seasonIndex}`}</Title>
-                        <Flex gap={2} align={'center'}>
-                            <FontAwesomeIcon icon={faFutbol} />
-                            <Text>{season.nbMatches}</Text>
-                        </Flex>
-                        <Flex gap={2} align={'center'}>
-                            <FontAwesomeIcon icon={faUser} />
-                            <Text>{season.nbPlayers}</Text>
-                        </Flex>
-                    </FlexFullWidth>
-                ),
-            })) ?? [];
+    const previousSeasonOptions = seasonsData.seasonsStats
+        .slice(0, seasonsData.seasonsStats.length - 1)
+        .reverse()
+        .map((season) => ({
+            value: `${season.year}-${season.quarter}`,
+            label: (
+                <FlexFullWidth align={'baseline'} gap={'small'}>
+                    <Title level={4} style={{ margin: '0 0 0 4px' }}>{`Saison ${season.seasonIndex}`}</Title>
+                    <Flex gap={2} align={'center'}>
+                        <FontAwesomeIcon icon={faFutbol} />
+                        <Text>{season.nbMatches}</Text>
+                    </Flex>
+                    <Flex gap={2} align={'center'}>
+                        <FontAwesomeIcon icon={faUser} />
+                        <Text>{season.nbPlayers}</Text>
+                    </Flex>
+                </FlexFullWidth>
+            ),
+        }));
 
     return (
         <FlexFullWidth gap={'small'} style={{ width: '100%' }} align={'center'} wrap>
@@ -87,7 +86,7 @@ export const SeasonChoice = React.memo(() => {
                 <SeasonChoicePreviousSelect
                     size="middle"
                     variant={
-                        previousSeasonOptions?.find(
+                        previousSeasonOptions.find(
                             (option) => option.value === `${currentSelectedYear}-${currentSelectedQuarter}`
                         )
                             ? 'filled'
@@ -95,7 +94,7 @@ export const SeasonChoice = React.memo(() => {
                     }
                     placeholder={'Saisons précédentes'}
                     value={
-                        previousSeasonOptions?.find(
+                        previousSeasonOptions.find(
                             (option) => option.value === `${currentSelectedYear}-${currentSelectedQuarter}`
                         )?.value
                     }
@@ -107,7 +106,7 @@ export const SeasonChoice = React.memo(() => {
                             },
                         },
                         root: {
-                            backgroundColor: previousSeasonOptions?.find(
+                            backgroundColor: previousSeasonOptions.find(
                                 (option) => option.value === `${currentSelectedYear}-${currentSelectedQuarter}`
                             )
                                 ? 'var(--ant-color-primary-bg)'

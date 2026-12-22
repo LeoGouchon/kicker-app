@@ -26,6 +26,8 @@
 - **Tâche 9** : faite. Commit `fix(ranking): keep the previous ranking hidden after a failed season`. Vérification : lint,
   build et tests ok ; le nouveau test échouait avant le correctif ; navigateur : saison en échec, puis retour sur l'onglet ou
   « Réessayer » → skeleton, jamais l'ancien classement ; actualisation en échec → classement toujours affiché.
+- **Tâche 10** : faite. Commit `refactor(ranking): drop needless guards in the season picker`. Vérification : lint, build et
+  tests ok.
 
 ## Décisions
 
