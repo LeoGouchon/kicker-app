@@ -268,6 +268,17 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Retours de revue** : la tâche 17 masquait trois colonnes par tableau sous `md` (`responsive: ['md']`), ce que le
   brief ne demande pas (largeurs adaptées, défilement horizontal en dernier recours). Les colonnes sont remises ; le
   `scroll.x` déjà en place fait défiler les tableaux sur téléphone.
+- **Retours de revue (brief amendé le 22/12/2026)** : cartes d'action de l'accueil jugées trop tranchées. Carte
+  principale en panneau forêt à titre jaune, sans icône ; carte secondaire neutre. Le ton `Panel` `accent` et la couleur
+  `accentOn`, devenus inutiles, sont supprimés ; le framboise ne reste que sur les courbes ELO.
+- **Retours de revue (brief complété le 22/12/2026)** : succès jugés sans contraste, un haut niveau pas assez
+  récompensé : toutes les cartes avaient la même teinte de fond (8 %), le même liseré et la même icône de fond, seule
+  la teinte changeait. Nouvelle règle pure `getRarityTintPercent` (0 % non obtenu, 3 à 10 % sur la rampe, 14 %
+  avant-dernier, 20 % sommet), testée ; champ `rarityTint` de la vue ; opacité de l'icône de fond proportionnelle.
+  Sommet : liseré `lineWidthBold`, pastille d'icône en aplat ambre (carte, détail, liste des niveaux), pastille de
+  niveau à 35 %. Aplat ambre et non encre : pas de confusion avec la 1re place. Contrastes ajoutés à `theme.test.ts`
+  (texte secondaire sur fond sommet ≥ 4,5 : 4,93 en sombre, 4,73 en clair). `SURFACE_TINT_PERCENT` supprimé.
+  Rendu non vu dans le navigateur (pas de navigateur pilotable dans cette session) : à la checklist de l'utilisateur.
 
 ## Raccourcis
 

@@ -45,14 +45,16 @@ export const AchievementCard = ({ achievement, isCompact, onOpen }: AchievementC
         percent,
         rarity,
         rarityColor,
+        rarityTint,
         hasRecentUnlock,
     } = achievement;
     const isObtained = level > 0;
+    const isTop = rarity.tier === 'top';
     // At the maximum level there is no next level to reach: the current value stands alone
     const compactScore = isMaxLevel ? value : progress;
     // The glyph is decorative: the level text next to it is what screen readers read
     const levelBadge = (
-        <RarityBadgeLevel rarityColor={rarityColor}>
+        <RarityBadgeLevel rarityColor={rarityColor} isTop={isTop}>
             <RarityBadgeGlyph rarityColor={rarityColor}>
                 <Glyph glyph={rarity.glyph} />
             </RarityBadgeGlyph>
@@ -95,11 +97,18 @@ export const AchievementCard = ({ achievement, isCompact, onOpen }: AchievementC
             tabIndex={0}
             aria-haspopup="dialog"
             rarityColor={rarityColor}
+            rarityTint={rarityTint}
+            isTop={isTop}
             onClick={() => onOpen(code)}
             onKeyDown={handleKeyDown}
         >
             <AchievementCardIconClip>
-                <AchievementCardIcon icon={definition.icon} rarityColor={rarityColor} isCompact={isCompact} />
+                <AchievementCardIcon
+                    icon={definition.icon}
+                    rarityColor={rarityColor}
+                    rarityTint={rarityTint}
+                    isCompact={isCompact}
+                />
             </AchievementCardIconClip>
             {hasRecentUnlock && (
                 <AchievementCardNewBadge count="Nouveau" size="small" title="Niveau obtenu ces 7 derniers jours" />
@@ -124,7 +133,7 @@ export const AchievementCard = ({ achievement, isCompact, onOpen }: AchievementC
                 </AchievementCardCompactBody>
             ) : (
                 <>
-                    <AchievementCardBadge rarityColor={rarityColor}>
+                    <AchievementCardBadge rarityColor={rarityColor} isTop={isTop}>
                         <FontAwesomeIcon icon={definition.icon} />
                     </AchievementCardBadge>
                     {/* Two groups, closer inside than between them: the heading, then the level and its progress */}

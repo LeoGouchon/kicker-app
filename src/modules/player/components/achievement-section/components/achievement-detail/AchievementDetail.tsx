@@ -39,7 +39,10 @@ export const AchievementDetail = ({ achievement, isCompact, onClose }: Achieveme
         title={
             achievement && (
                 <Flex gap="middle" align="center">
-                    <AchievementDetailBadge rarityColor={achievement.rarityColor}>
+                    <AchievementDetailBadge
+                        rarityColor={achievement.rarityColor}
+                        isTop={achievement.rarity.tier === 'top'}
+                    >
                         <FontAwesomeIcon icon={achievement.definition.icon} />
                     </AchievementDetailBadge>
                     <Flex vertical>
@@ -54,7 +57,11 @@ export const AchievementDetail = ({ achievement, isCompact, onClose }: Achieveme
         {achievement && (
             <Flex vertical gap="middle">
                 <Text>{achievement.definition.description}</Text>
-                <AchievementDetailPanel rarityColor={achievement.rarityColor}>
+                <AchievementDetailPanel
+                    rarityColor={achievement.rarityColor}
+                    rarityTint={achievement.rarityTint}
+                    isTop={achievement.rarity.tier === 'top'}
+                >
                     <Flex justify="space-between" align="end" gap="small" wrap>
                         {achievement.value !== null && (
                             <Flex vertical>
@@ -63,7 +70,10 @@ export const AchievementDetail = ({ achievement, isCompact, onClose }: Achieveme
                             </Flex>
                         )}
                         {/* The glyph is decorative: the level text next to it is what screen readers read */}
-                        <RarityBadgeLevel rarityColor={achievement.rarityColor}>
+                        <RarityBadgeLevel
+                            rarityColor={achievement.rarityColor}
+                            isTop={achievement.rarity.tier === 'top'}
+                        >
                             <RarityBadgeGlyph rarityColor={achievement.rarityColor}>
                                 <Glyph glyph={achievement.rarity.glyph} />
                             </RarityBadgeGlyph>
@@ -105,7 +115,10 @@ export const AchievementDetail = ({ achievement, isCompact, onClose }: Achieveme
                             return (
                                 <AchievementDetailLevel key={level}>
                                     {/* Each reached level shows its own glyph and colour of the rarity scale */}
-                                    <AchievementDetailMarker rarityColor={getRarityColor(rarity)}>
+                                    <AchievementDetailMarker
+                                        rarityColor={getRarityColor(rarity)}
+                                        isTop={rarity.tier === 'top'}
+                                    >
                                         <Glyph glyph={rarity.glyph} />
                                     </AchievementDetailMarker>
                                     <Flex vertical flex={1}>

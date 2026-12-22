@@ -3,15 +3,22 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Badge, Card, Flex, Typography } from 'antd';
 
 import { RarityBadge } from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
-import { getRarityTint, SURFACE_TINT_PERCENT } from '../../../../../../components/rarity-badge/RarityBadge.utils.tsx';
+import { getRarityTint } from '../../../../../../components/rarity-badge/RarityBadge.utils.tsx';
 
 type RarityProps = { rarityColor: string };
 
+// Share of the rarity colour in the background, rising with the rank of the level
+type TintProps = { rarityTint: number };
+
 type CompactProps = { isCompact: boolean };
 
+// The background icon fades in with the tint: ghosted when not obtained, plain at the top
+const ICON_OPACITY_FLOOR = 0.06;
+const ICON_OPACITY_PER_TINT = 0.015;
+
 export const AchievementCardWrapper = styled(Card, {
-    shouldForwardProp: (prop) => prop !== 'rarityColor',
-})<RarityProps>`
+    shouldForwardProp: (prop) => prop !== 'rarityColor' && prop !== 'rarityTint' && prop !== 'isTop',
+})<RarityProps & TintProps & { isTop: boolean }>`
     height: 100%;
     cursor: pointer;
 
@@ -19,8 +26,10 @@ export const AchievementCardWrapper = styled(Card, {
         position: relative;
         /* Keeps the background icon above the card background and below the text */
         isolation: isolate;
+        /* A bold outline at the top, in place of a glow: the theme draws no shadow */
+        border-width: ${({ isTop }) => (isTop ? 'var(--ant-line-width-bold)' : 'var(--ant-line-width)')};
         border-color: ${({ rarityColor }) => rarityColor};
-        background-color: ${({ rarityColor }) => getRarityTint(rarityColor, SURFACE_TINT_PERCENT)};
+        background-color: ${({ rarityColor, rarityTint }) => getRarityTint(rarityColor, rarityTint)};
     }
 
     &:focus-visible {
@@ -42,8 +51,8 @@ export const AchievementCardIconClip = styled.span`
 // Background icon behind the text: a quarter of it cut in the top-right corner, or cut by the right edge of a
 // compact row, which is too low for the corner
 export const AchievementCardIcon = styled(FontAwesomeIcon, {
-    shouldForwardProp: (prop) => prop !== 'rarityColor' && prop !== 'isCompact',
-})<RarityProps & CompactProps>`
+    shouldForwardProp: (prop) => prop !== 'rarityColor' && prop !== 'rarityTint' && prop !== 'isCompact',
+})<RarityProps & TintProps & CompactProps>`
     && {
         position: absolute;
         ${({ isCompact }) =>
@@ -62,7 +71,7 @@ export const AchievementCardIcon = styled(FontAwesomeIcon, {
                     font-size: calc(var(--ant-control-height) * 4);
                 `}
         color: ${({ rarityColor }) => rarityColor};
-        opacity: 0.15;
+        opacity: ${({ rarityTint }) => Math.max(ICON_OPACITY_FLOOR, rarityTint * ICON_OPACITY_PER_TINT)};
         filter: blur(2px);
     }
 `;

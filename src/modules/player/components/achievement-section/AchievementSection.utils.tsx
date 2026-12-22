@@ -111,6 +111,8 @@ export type AchievementView = {
     rarity: Rarity;
     // Colour of that rendering, muted at level 0
     rarityColor: string;
+    // Share of that colour in the background of its card and detail panel, rising with the rank
+    rarityTint: number;
     // What is left to reach the next level, null at the maximum level or without a value
     nextGoal: string | null;
     // A level was unlocked in the last 7 rolling days
@@ -163,6 +165,26 @@ export const getRarityColor = (rarity: Rarity): string => {
             return 'var(--kicker-rarity-penultimate)';
         default:
             return `color-mix(in srgb, var(--kicker-rarity-ramp-end) ${toPercent(rarity.inkRatio ?? 0)}%, var(--kicker-rarity-ramp-start))`;
+    }
+};
+
+// Share of the rarity colour in a surface background: none at level 0, 3 to 10 % along the ramp, then a jump for the
+// penultimate and the top. 20 % at most keeps the secondary text above 4.5:1 on the amber of the top
+const RAMP_TINT_START = 3;
+const RAMP_TINT_END = 10;
+const PENULTIMATE_TINT = 14;
+const TOP_TINT = 20;
+
+export const getRarityTintPercent = (rarity: Rarity): number => {
+    switch (rarity.tier) {
+        case 'none':
+            return 0;
+        case 'top':
+            return TOP_TINT;
+        case 'penultimate':
+            return PENULTIMATE_TINT;
+        default:
+            return Math.round(RAMP_TINT_START + (RAMP_TINT_END - RAMP_TINT_START) * (rarity.inkRatio ?? 0));
     }
 };
 
@@ -255,6 +277,7 @@ const toAchievementView = (achievement: PlayerAchievement & { code: AchievementC
         levelText: level > 0 ? `Niveau ${level} / ${levels.length}` : 'Non obtenu',
         rarity,
         rarityColor: getRarityColor(rarity),
+        rarityTint: getRarityTintPercent(rarity),
         nextGoal: getNextGoal(currentValue, nextLevel, definition.unit),
         hasRecentUnlock: hasRecentUnlock(levels, now),
         unlockedAt: level === 0 ? null : formatUnlockedAt(reachedLevel?.unlockedAt ?? null),

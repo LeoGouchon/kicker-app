@@ -38,7 +38,7 @@ porteuse de sens. Aucune URL, aucun parcours ni aucune donnée ne change.
     - **ambre** = sommet d'un succès uniquement ;
     - **jaune** = action : boutons primaires, liens, sélection, focus, item actif du menu latéral. En clair, le jaune
       n'est qu'un aplat (boutons primaires, segment choisi) ; liens, focus et contrôles cochés passent en encre ;
-    - **framboise** = accent de marque : carte « Enregistrer un nouveau match », saison en cours des courbes ELO.
+    - **framboise** = accent réservé à la saison en cours des courbes ELO.
 - **Amendement du 21/12/2026** (demande de l'utilisateur pendant la revue navigateur) : l'interface était jugée trop
   monochrome et le sombre trop vert. Azur (207°) et magenta (327°) complètent la triade chromatique du lime (87°) ;
   le fond sombre devient un quasi-noir neutre ; le menu latéral reste forêt. Les résultats des derniers matchs
@@ -46,6 +46,9 @@ porteuse de sens. Aucune URL, aucun parcours ni aucune donnée ne change.
 - **Amendement du 22/12/2026** : la triade du lime (azur, magenta) ne plaît pas. Les couleurs viennent désormais du
   carré du vert forêt du menu (146°) : jaune vif (56°) pour l'action, framboise (326°) pour l'accent. Choix fait sur
   une comparaison de quatre harmonies (complémentaire, analogue, triade, carré) puis de trois variantes avec du jaune.
+- **Amendement du 22/12/2026 (cartes de l'accueil)** : la carte framboise tranchait trop. « Enregistrer un nouveau
+  match » passe en vert forêt avec un titre jaune (action), sans icône ; « Comprendre les points » devient une carte
+  neutre.
 - **Formes** : trait de 1 px, rayon de 7 px, pas d'ombre dure. Espacements actuels conservés, sans effet de grille ni
   trame de points.
 - **Typographie** : JetBrains Mono pour le texte, à 14 px partout (amendement du 21/12/2026 : 13 px jugé trop petit). Unbounded pour les titres (graisse 500 à 600) et les
@@ -146,6 +149,11 @@ Un élément réservé reste conditionné dans le rendu, jamais masqué par CSS 
     - **rendu unique par niveau** : deux niveaux d'un même succès n'ont jamais le même rendu. Le symbole est partagé
       dans un groupe, mais la teinte et les crans changent à chaque niveau. Pour un succès long, les teintes voisines
       se distinguent à peine à l'œil : ce sont les crans qui rendent la progression visible ;
+    - **intensité qui monte avec le rang** (ajout du 22/12/2026, retour de revue « pas assez de contraste ») : la
+      part de la couleur de rareté dans le fond de la carte et du panneau de détail vaut 0 % au niveau 0, de 3 à
+      10 % le long de la rampe, 14 % à l'avant-dernier et 20 % au sommet (plafond qui garde le texte secondaire
+      au-dessus de 4,5:1). L'icône de fond suit la même intensité. Le sommet a en plus un liseré épais, une pastille
+      d'icône en aplat ambre (icône découpée dans la couleur du conteneur) et une pastille de niveau plus teintée ;
     - **niveau 0** : éteint (`#3a5243` en sombre, `#c2cec5` en clair), symbole `◇`, aucun cran, « Non obtenu » écrit ;
     - **texte** : « Niveau n / total » ou « Non obtenu » reste écrit et lu par les lecteurs d'écran. Le symbole est
       décoratif ;

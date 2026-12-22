@@ -10,6 +10,7 @@ import {
     formatUnlockedShare,
     getRarity,
     getRarityColor,
+    getRarityTintPercent,
     getShowMoreLabel,
     getVisibleCount,
     hasRecentUnlock,
@@ -93,6 +94,7 @@ describe('toAchievementViews', () => {
             levelText: 'Niveau 2 / 3',
             rarity: { tier: 'penultimate', glyph: '❖', steps: 2, total: 3, inkRatio: null },
             rarityColor: 'var(--kicker-rarity-penultimate)',
+            rarityTint: 14,
             nextGoal: 'Encore 3 victoires pour le niveau 3',
             hasRecentUnlock: false,
             unlockedAt: '18/06/2025',
@@ -463,6 +465,27 @@ describe('getRarity', () => {
     it('does not break on an empty level list', () => {
         expect(getRarity(0, 0)).toEqual({ tier: 'none', glyph: '◇', steps: 0, total: 1, inkRatio: null });
         expect(getRarity(2, 0)).toEqual({ tier: 'top', glyph: '✦', steps: 1, total: 1, inkRatio: null });
+    });
+});
+
+describe('getRarityTintPercent', () => {
+    it.each<[string, number, number, number]>([
+        ['not obtained', 0, 7, 0],
+        ['level 1 of 7, start of the ramp', 1, 7, 3],
+        ['level 3 of 7, middle of the ramp', 3, 7, 7],
+        ['level 5 of 7, end of the ramp', 5, 7, 10],
+        ['penultimate', 6, 7, 14],
+        ['top', 7, 7, 20],
+        ['single ramp level of a 3-level achievement', 1, 3, 10],
+    ])('tints the surface of %s', (_, level, total, expected) => {
+        expect(getRarityTintPercent(getRarity(level, total))).toBe(expected);
+    });
+
+    it('never lowers the tint from one level to the next, and keeps the top the strongest', () => {
+        const tints = Array.from({ length: 12 }, (_, level) => getRarityTintPercent(getRarity(level, 11)));
+
+        tints.slice(1).forEach((tint, index) => expect(tint).toBeGreaterThanOrEqual(tints[index]));
+        expect(tints.at(-1)).toBeGreaterThan(tints.at(-2) as number);
     });
 });
 

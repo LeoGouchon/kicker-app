@@ -123,6 +123,9 @@ const getTextPairs = (p: ModePalette): [string, string, string][] => [
     ['sider secondary text on sider', SIDER_PALETTE.inkSecondary, SIDER_PALETTE.bg],
     ['active menu item on sider', PALETTES.dark.action, SIDER_PALETTE.bg],
     ['"Non obtenu" on container', p.inkSecondary, p.container],
+    // Strongest tints of an achievement: its top card (20 %) and its top level badge (35 %)
+    ['secondary text on a top achievement card', p.inkSecondary, mixHex(p.container, p.rarityTop, 0.2)],
+    ['level text on a top level badge', p.ink, mixHex(p.container, p.rarityTop, 0.35)],
 ];
 
 const getGraphicPairs = (p: ModePalette): [string, string, string][] => [
@@ -134,6 +137,8 @@ const getGraphicPairs = (p: ModePalette): [string, string, string][] => [
     ['rarity top on container', p.rarityTop, p.container],
     ['rarity penultimate on container', p.rarityPenultimate, p.container],
     ['rarity ramp start on container', p.rarityRampStart, p.container],
+    ['icon cut out of a top badge', p.container, p.rarityTop],
+    ['top glyph on a top level badge', p.rarityTop, mixHex(p.container, p.rarityTop, 0.35)],
 ];
 
 const buildCases = (getPairs: typeof getTextPairs): ContrastCase[] =>
