@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 
 import { ROUTES } from '../../routes/constant.ts';
 import type { Player } from '../../types/Player.type.ts';
+import { capitalize } from '../../utils/capitalize.ts';
 import { LinkTypographyStyled } from '../typography/Typography.style.tsx';
 
 type LinkPlayerProps = {
@@ -9,8 +10,6 @@ type LinkPlayerProps = {
     player: Player;
     showFullLastName?: boolean;
 };
-
-const capitalize = (value?: string | null) => (value ? value[0].toUpperCase() + value.slice(1) : '');
 
 export const LinkPlayer = ({ highlightType, player, showFullLastName = false }: LinkPlayerProps) => {
     const firstname = capitalize(player.firstname);

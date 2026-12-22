@@ -1,0 +1,25 @@
+# Journal d'exécution : le compte en bas du menu vertical
+
+- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Plan** : [2-plan.md](2-plan.md)
+
+## Tâches
+
+Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'est pas faite.
+
+- **Tâche 1** : faite. Commit `feat(account): add account name, initial and role label helpers`. Vérification : lint,
+  build et tests ok.
+
+## Décisions
+
+Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
+
+- Aucune.
+
+## Raccourcis
+
+- Aucun.
+
+## Bilan
+
+À remplir quand toutes les tâches sont faites.
