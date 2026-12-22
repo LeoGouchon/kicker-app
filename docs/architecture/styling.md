@@ -25,7 +25,7 @@ graphiques et dates.
   aucune ombre) et des tokens de composant (`Layout`, `Menu`, `Button`…). `cssVar` est actif : les tokens sont lus
   en variables CSS (`--ant-color-bg-container`, `--ant-border-radius-lg`…).
 - **Styles sémantiques** : `SEMANTIC_COMPONENT_CONFIG` est étalé sur le même `ConfigProvider`. Il met les titres
-  (`h1`-`h5`, modale, tiroir) en Unbounded, les titres de carte, de `Statistic` et les en-têtes de tableau en
+  (`h1`-`h5`, modale, tiroir, `Result`) en Unbounded, les titres de carte, de `Statistic` et les en-têtes de tableau en
   étiquette (petites capitales espacées), et les valeurs de `Statistic` en chiffres Unbounded `tabular-nums`.
 - **Variables du projet** : `getKickerCssVariables(mode)` est posé sur `:root` par un `<Global>` emotion
   (`--kicker-positive`, `--kicker-negative`, `--kicker-rarity-*`, `--kicker-font-display`, `--kicker-font-symbols`…).
