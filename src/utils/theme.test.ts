@@ -224,6 +224,15 @@ describe('getPanelThemeConfig', () => {
         }
     );
 
+    it.each(MODES)('keeps the header controls visible on the forest panel in %s mode', (mode) => {
+        const { components, token } = getPanelThemeConfig(PANEL_TONES.FOREST, mode);
+        const trackBg = components?.Segmented?.trackBg ?? '';
+
+        expect(trackBg).not.toBe(SIDER_PALETTE.bg);
+        expect(getContrastRatio(token?.colorTextSecondary ?? '', trackBg)).toBeGreaterThanOrEqual(4.5);
+        expect(getContrastRatio(token?.colorError ?? '', SIDER_PALETTE.bg)).toBeGreaterThanOrEqual(4.5);
+    });
+
     it.each(MODES)('leaves the menu tokens untouched on the ink and accent panels in %s mode', (mode) => {
         expect(getPanelThemeConfig(PANEL_TONES.INK, mode).components).toBeUndefined();
         expect(getPanelThemeConfig(PANEL_TONES.ACCENT, mode).components).toBeUndefined();

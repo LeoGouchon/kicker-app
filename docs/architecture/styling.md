@@ -67,7 +67,8 @@ Les règles à suivre (nommage, interdiction du style inline, couleurs) sont dan
     const isMobile = !screens.md;
     ```
 - `isMobile` est passé en prop (`ismobile`) aux composants stylés.
-- Sous `md`, le `Sider` disparaît et le menu passe dans un Drawer du `Header`.
+- Sous `md`, le `Sider` disparaît et le menu passe dans un Drawer du `Header`. La barre du `Header` prend alors
+  la surface forêt du menu (`Panel tone="forest"`), dans les deux thèmes.
 
 ## Icônes
 

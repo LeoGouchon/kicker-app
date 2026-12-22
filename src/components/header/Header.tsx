@@ -24,40 +24,39 @@ export const Header = () => {
 
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
+    const headerBar = (
+        <StyledHeader ismobile={isMobile}>
+            {!isMobile && <Tag>{isDev ? 'Dev mode' : 'Current live!'}</Tag>}
+            <FlexFullWidth gap={'middle'} justify={'space-between'}>
+                <ThemeSwitcher />
+                {user ? (
+                    <Logged />
+                ) : (
+                    <Button type="link" size={'small'} onClick={() => void login()}>
+                        Se connecter
+                    </Button>
+                )}
+                {isMobile && (
+                    <Button type="text" icon={<FontAwesomeIcon icon={faBars} />} onClick={() => setIsDrawerOpen(true)} />
+                )}
+            </FlexFullWidth>
+        </StyledHeader>
+    );
+
+    if (!isMobile) return headerBar;
+
+    // Without the side menu, the header takes over its forest surface.
     return (
-        <>
-            <StyledHeader ismobile={isMobile}>
-                {!isMobile && <Tag>{isDev ? 'Dev mode' : 'Current live!'}</Tag>}
-                <FlexFullWidth gap={'middle'} justify={'space-between'}>
-                    <ThemeSwitcher />
-                    {user ? (
-                        <Logged />
-                    ) : (
-                        <Button type="link" size={'small'} onClick={() => void login()}>
-                            Se connecter
-                        </Button>
-                    )}
-                    {isMobile && (
-                        <Button
-                            type="text"
-                            icon={<FontAwesomeIcon icon={faBars} />}
-                            onClick={() => setIsDrawerOpen(true)}
-                        />
-                    )}
-                </FlexFullWidth>
-            </StyledHeader>
-            {isMobile && (
-                <Panel tone="forest">
-                    <Drawer open={isDrawerOpen} onClose={() => setIsDrawerOpen(false)}>
-                        <StyledMenu
-                            selectedKeys={[location.pathname]}
-                            mode="inline"
-                            items={menuItems}
-                            onClick={() => setIsDrawerOpen(false)}
-                        />
-                    </Drawer>
-                </Panel>
-            )}
-        </>
+        <Panel tone="forest">
+            {headerBar}
+            <Drawer open={isDrawerOpen} onClose={() => setIsDrawerOpen(false)}>
+                <StyledMenu
+                    selectedKeys={[location.pathname]}
+                    mode="inline"
+                    items={menuItems}
+                    onClick={() => setIsDrawerOpen(false)}
+                />
+            </Drawer>
+        </Panel>
     );
 };

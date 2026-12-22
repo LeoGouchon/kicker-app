@@ -301,6 +301,12 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   l'échelle) au lieu de l'ambre atténué : `rarityPenultimate`, `rarityRampStart` et `--kicker-rarity-ramp-*`
   supprimés. `inkRatio` renommé `rampRatio` (il n'y a plus d'encre). Tests : contraste des repères ≥ 3 sur la carte
   la plus teintée (14 %) et strictement croissant, valeurs de `getRarityColor` sur 7, 6, 2 et 11 niveaux.
+- **Retours de revue (brief amendé le 22/12/2026)** : sous `md`, la barre d'en-tête prend la surface forêt du menu
+  latéral, absent à cette largeur (`Header` enveloppé dans `Panel tone="forest"`, avec le tiroir). **Décisions** :
+  piste du sélecteur de thème en `border` du panneau (`Segmented.trackBg`), sinon invisible sur le fond ; `colorError`
+  du mode sombre sur les panneaux forêt, pour « Se déconnecter » dans la bulle du compte. Contrastes testés. Vu dans
+  Edge, page classement sans compte : clair à 360, 704 et 1000 px, sombre à 704 et 1000 px (desktop inchangé). Bulle du
+  compte non vue (session requise). Commit `style(header): give the mobile header the forest surface`.
 
 ## Raccourcis
 

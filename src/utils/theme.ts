@@ -237,8 +237,8 @@ export const SELECTED_ITEM_TINT = 0.16;
 export const getPanelThemeConfig = (tone: PanelTone, mode: ThemeMode): ThemeConfig => {
     const panel = getPanelPalette(tone, mode);
 
-    // Forest panels hold the side menu and the drawer: the active item is action-coloured text on an action-tinted
-    // pill, with no side bar (it looked detached from the item, mostly in the collapsed sider).
+    // Forest panels hold the side menu, the mobile header and its drawer: the active item is action-coloured text on
+    // an action-tinted pill, with no side bar (it looked detached from the item, mostly in the collapsed sider).
     const components: ThemeConfig['components'] =
         tone === PANEL_TONES.FOREST
             ? {
@@ -250,6 +250,8 @@ export const getPanelThemeConfig = (tone: PanelTone, mode: ThemeMode): ThemeConf
                       activeBarWidth: 0,
                       activeBarBorderWidth: 0,
                   },
+                  // antd's default track is the layout background, invisible on the panel.
+                  Segmented: { trackBg: panel.border },
               }
             : undefined;
 
@@ -266,6 +268,8 @@ export const getPanelThemeConfig = (tone: PanelTone, mode: ThemeMode): ThemeConf
             colorBgElevated: panel.bg,
             colorBorder: panel.border,
             colorBorderSecondary: panel.border,
+            // Dark in both modes: the light mode's terracotta is unreadable on it (logout button of the mobile header).
+            ...(tone === PANEL_TONES.FOREST && { colorError: PALETTES.dark.negative }),
         },
     };
 };

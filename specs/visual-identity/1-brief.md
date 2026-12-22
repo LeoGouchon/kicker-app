@@ -59,7 +59,8 @@ porteuse de sens. Aucune URL, aucun parcours ni aucune donnée ne change.
   chiffres-clés (700, chiffres tabulaires). Étiquettes en petites capitales espacées sur les en-têtes de tableau et les
   titres de carte et de statistique. Les chiffres-clés passent par le `Statistic` d'antd, habillé une seule fois.
 - **Thèmes** : clair et sombre. Un nouveau visiteur arrive en sombre ; un choix mémorisé est respecté. Le menu latéral et
-  le tiroir mobile restent dans la teinte la plus sombre de la famille, quel que soit le thème.
+  le tiroir mobile restent dans la teinte la plus sombre de la famille, quel que soit le thème. Sous `md`, où le menu
+  latéral disparaît, la barre d'en-tête prend cette même teinte (amendement du 22/12/2026).
 - **Podium** (classement, tableaux de duo), tout en encre, place toujours écrite :
     - 1re place : aplat inversé ;
     - 2e place : contour plein ;
