@@ -37,8 +37,16 @@ gh pr create --base main --head dev --title "chore(release): 2026-11-11"
 
 ## Merger
 
-- **Merge commit**, pas de squash : `main` reste un ancêtre de `dev`, et les releases suivantes ne génèrent pas de
-  conflits artificiels.
+- **En fast-forward uniquement**, en local, une fois la CI de la PR verte (GitHub marque alors la PR comme mergée) :
+
+  ```bash
+  git fetch origin
+  git merge-base --is-ancestor origin/main origin/dev && git push origin origin/dev:main
+  ```
+
+- **Pourquoi** : `main` reste un ancêtre de `dev`, sans commit propre, donc la release suivante ne génère pas de
+  conflit artificiel et rien n'est à ramener dans `dev`. Un squash ou un « Rebase and merge » écrit d'autres commits
+  que ceux de `dev` ; un merge commit laisse sur `main` un commit absent de `dev`.
 - Ne jamais committer directement sur `main`. Un correctif urgent passe par une branche `fix/…` depuis `dev`, puis par
   une release.
 
