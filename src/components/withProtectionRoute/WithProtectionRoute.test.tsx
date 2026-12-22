@@ -1,11 +1,23 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { AuthState } from '../../auth/types.ts';
 import { UserContext } from '../../context/UserContext.tsx';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import { UserRole, type UserType } from '../../types/User.type.ts';
 import { WithProtectionRoute } from './WithProtectionRoute.tsx';
+
+// The auth config reads VITE_IDENTITY_* at import time, and CI provides no .env.
+vi.mock('../../auth/config.ts', () => ({
+    identityConfig: {
+        issuer: 'https://identity.test',
+        clientId: 'kicker-app',
+        redirectUri: 'http://localhost/callback',
+        postLogoutRedirectUri: 'http://localhost/',
+        resource: 'https://api.test',
+        scope: 'openid',
+    },
+}));
 
 const player: UserType = { id: 'user-1', email: 'player@example.com', role: UserRole.User };
 
