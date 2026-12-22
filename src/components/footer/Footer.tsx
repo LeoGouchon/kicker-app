@@ -1,15 +1,16 @@
 import { faGithub, faLinkedin } from '@fortawesome/free-brands-svg-icons';
 import { faFolderClosed } from '@fortawesome/free-regular-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Flex, Layout, Typography } from 'antd';
+import { Flex, Typography } from 'antd';
 
 import { FlexFullWidth } from '../../App.style.tsx';
+import { FooterWrapper } from './Footer.style.tsx';
 
 const { Text } = Typography;
 
 export const Footer = () => {
     return (
-        <Layout.Footer style={{ width: '100%' }}>
+        <FooterWrapper>
             <FlexFullWidth justify={'space-between'} align={'center'}>
                 <Flex wrap gap={'0 4px'}>
                     <Text>Supported by HubScore ©2025</Text>
@@ -27,6 +28,6 @@ export const Footer = () => {
                     </a>
                 </Flex>
             </FlexFullWidth>
-        </Layout.Footer>
+        </FooterWrapper>
     );
 };
