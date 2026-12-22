@@ -246,3 +246,60 @@ classe par ligne, posée par `rowClassName` et retirée dès la fin de l'animati
       cascade à l'arrivée et au changement de saison, rien au tri ni au défilement, pas de barre de défilement
       horizontale qui apparaît pendant l'animation.
 - [ ] **Étape 10** : commit `feat(ranking): make the ranked rows enter in cascade`.
+
+---
+
+## Corrections après vérification
+
+Décidées par l'utilisateur le 2026-12-22, à partir de [4-verification.md](4-verification.md). `M/` désigne toujours
+`src/modules/mainStats/`.
+
+### Tâche 8 : aucun saut au chargement, à toutes les largeurs
+
+**Fichiers** : modifier `SeasonChoice.skeleton.tsx`, `SeasonChoice.style.tsx` et `SeasonChoice.tsx` (dans
+`M/components/seasonChoice/`), `SeasonStats.style.tsx` (dans `M/components/seasonStats/`).
+
+**Constat** : le classement descend de 40 px entre 768 et 1000 px (le vrai sélecteur passe sur deux lignes, pas son
+skeleton), remonte de 17,6 px à 1600 et 1920 px (en-tête réel de 37 px, 55 px réservés) et bouge de 6 px sur une saison
+passée (liste de 38 px au lieu de 32).
+
+- [ ] **Étape 1** : à partir de `md`, donner aux trois barres du skeleton la largeur du contenu réel, dans des constantes
+      nommées de `SeasonChoice.style.tsx`. Valeurs de départ relevées sur capture à 1280 px : 321 px, 328 px et environ
+      200 px ; les remesurer. Sous `md`, rien ne change.
+- [ ] **Étape 2** : la liste des saisons garde 32 px de haut, qu'une saison soit choisie ou non.
+- [ ] **Étape 3** : l'en-tête du tableau des classés a une hauteur minimale de `RANKED_HEADER_HEIGHT` (55 px), dans
+      `SeasonStatsCascade`. Il ne dépend plus du retour à la ligne de « Dernier matches ». Ne pas empêcher ce retour : sur
+      mobile, les titres de colonnes seraient coupés.
+- [ ] **Étape 4** : vérifier par les trois preuves, puis au navigateur avec des réponses retardées : 390, 768, 850, 1000,
+      1100, 1280, 1600 et 1920 px, menu replié et déplié, sur `/ranking`, la saison en cours et une saison passée. Écart
+      toléré entre skeleton et contenu : 1 px pour les titres et la première ligne.
+- [ ] **Étape 5** : commit `fix(ranking): keep the page still at every width while it loads`.
+
+### Tâche 9 : l'ancien classement ne revient pas après un échec
+
+**Fichiers** : modifier `SeasonStats.tsx` et `SeasonStats.test.tsx` (dans `M/components/seasonStats/`).
+
+**Constat** : la saison B a échoué ; un retour sur l'onglet relance la requête et l'ancien classement A remplace l'erreur
+pendant environ 7 s, avec sa cascade.
+
+**Remplace** le point de vigilance 3 et la décision du journal sur la cascade rejouée après « Réessayer » : pendant une
+nouvelle tentative, on affiche le skeleton de la saison choisie, pas l'ancien classement.
+
+- [ ] **Étape 1** : remplacer le test `keeps the previous title when retrying a failed season` par
+      `shows the skeleton when retrying a failed season` : après l'échec, ancienne donnée en `isPlaceholderData` avec
+      `errorUpdateCount: 1` → ancien joueur absent, `status` présent à 200 ms ; puis données de B → titre et joueur de B.
+      Il échoue avant l'étape 2.
+- [ ] **Étape 2** : lire `errorUpdateCount` dans `SeasonStats.tsx` ; une donnée provisoire compte comme une absence de
+      donnée si elle est vide **ou** si `errorUpdateCount > 0`. Le reste du rendu en découle (`hasRanking`, `rankingKey`).
+- [ ] **Étape 3** : vérifier par les trois preuves, puis au navigateur : B en échec, retour sur l'onglet et
+      « Réessayer » → skeleton, jamais A. Une actualisation en arrière-plan échouée garde toujours le classement affiché.
+- [ ] **Étape 4** : commit `fix(ranking): keep the previous ranking hidden after a failed season`.
+
+### Tâche 10 : protections inutiles du sélecteur
+
+**Fichiers** : modifier `M/components/seasonChoice/SeasonChoice.tsx`.
+
+- [ ] **Étape 1** : retirer `?? []` après le `.map()` et les `?.` sur `previousSeasonOptions`, toujours défini. Aucun
+      changement de comportement.
+- [ ] **Étape 2** : vérifier par les trois preuves, puis commit
+      `refactor(ranking): drop needless guards in the season picker`.
