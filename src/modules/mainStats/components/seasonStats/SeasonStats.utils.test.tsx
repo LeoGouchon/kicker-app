@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { compareNullableNumbers, getRankEvolution, getUnrankedTag } from './SeasonStats.utils.tsx';
+import { compareNullableNumbers, getRankEvolution, getRankingTitles, getUnrankedTag } from './SeasonStats.utils.tsx';
 
 describe('getRankEvolution', () => {
     it.each<[string, number, number | null, number | null, number | 'new' | null]>([
@@ -32,5 +32,21 @@ describe('compareNullableNumbers', () => {
         ['both are null', null, null, 0],
     ])('returns the expected sign when %s', (_, a, b, expectedSign) => {
         expect(Math.sign(compareNullableNumbers(a, b))).toBe(expectedSign);
+    });
+});
+
+describe('getRankingTitles', () => {
+    it('returns the all-time titles when there is no season', () => {
+        expect(getRankingTitles({ year: 0, quarter: 0 })).toEqual({
+            season: 'Toutes les saisons cumulées',
+            ranked: 'Joueurs classés (min. 10 matchs + 1 match récemment)',
+        });
+    });
+
+    it('returns the season titles', () => {
+        expect(getRankingTitles({ year: 2025, quarter: 1 })).toEqual({
+            season: 'Année 2025 - Trimestre 1',
+            ranked: 'Joueurs classés (min. 10 matchs)',
+        });
     });
 });

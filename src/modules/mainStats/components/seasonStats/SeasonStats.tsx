@@ -1,4 +1,4 @@
-import { Result, Skeleton, Space, Table, Tag, Typography } from 'antd';
+import { Button, Result, Space, Table, Tag, Typography } from 'antd';
 import { memo, useCallback } from 'react';
 
 import { FlexFullWidth } from '../../../../App.style.tsx';
@@ -9,13 +9,15 @@ import { useGetGlobalStats } from '../../../../hooks/useApiEndPoint/useStats.ts'
 import type { GlobalStats } from '../../../../types/GlobalStats.type.ts';
 import type { Player } from '../../../../types/Player.type.ts';
 import { getEloDelta } from '../../../../utils/eloDelta.ts';
+import { useDelayedFlag } from '../../hooks/useDelayedFlag.ts';
+import { SeasonStatsSkeleton } from './SeasonStats.skeleton.tsx';
 import {
     SeasonStatsBlurredEloText,
     SeasonStatsEloText,
     SeasonStatsNewText,
     SeasonStatsResultChip,
 } from './SeasonStats.style.tsx';
-import { compareNullableNumbers, getRankEvolution, getUnrankedTag } from './SeasonStats.utils.tsx';
+import { compareNullableNumbers, getRankEvolution, getRankingTitles, getUnrankedTag } from './SeasonStats.utils.tsx';
 
 // A virtual table only accepts a numeric `scroll.x` ('max-content' falls back to the container width and squeezes
 // the columns): below this width the ranking scrolls horizontally, above it the columns stretch to fill the row.
@@ -58,40 +60,50 @@ export const SeasonStats = memo(
 
         const isAllTime = selectedYear === 0;
 
-        const { isLoading = true, data: playerData } = useGetGlobalStats({
+        const {
+            data: playerData,
+            isLoadingError,
+            refetch,
+        } = useGetGlobalStats({
             year: selectedYear,
             quarter: selectedQuarter,
         });
 
-        if (isLoading) return <Skeleton.Input />;
+        const isWaiting = useDelayedFlag(!playerData && !isLoadingError);
+        const titles = getRankingTitles({ year: selectedYear, quarter: selectedQuarter });
 
-        if (!isLoading)
-            if (playerData?.length === 0) {
-                return (
-                    <Result
-                        status="warning"
-                        title="La saison seléctionnée n'existe pas ou n'a pas encore de statistiques."
-                    />
-                );
-            }
+        if (isLoadingError)
+            return (
+                <Result
+                    status="error"
+                    title="Impossible de charger le classement."
+                    extra={
+                        <Button type="primary" onClick={() => refetch()}>
+                            Réessayer
+                        </Button>
+                    }
+                />
+            );
+
+        if (!playerData) return <SeasonStatsSkeleton isVisible={isWaiting} titles={titles} />;
+
+        if (playerData.length === 0)
+            return (
+                <Result
+                    status="warning"
+                    title="La saison sélectionnée n'existe pas ou n'a pas encore de statistiques."
+                />
+            );
+
         return (
             <FlexFullWidth vertical>
-                <Typography.Title level={2}>
-                    {selectedYear === 0
-                        ? 'Toutes les saisons cumulées'
-                        : `Année ${selectedYear} - Trimestre ${selectedQuarter}`}
-                </Typography.Title>
-                <Typography.Title level={4}>
-                    {isAllTime
-                        ? 'Joueurs classés (min. 10 matchs + 1 match récemment)'
-                        : 'Joueurs classés (min. 10 matchs)'}
-                </Typography.Title>
+                <Typography.Title level={2}>{titles.season}</Typography.Title>
+                <Typography.Title level={4}>{titles.ranked}</Typography.Title>
                 <Table
-                    loading={isLoading}
                     size={'small'}
                     virtual
                     scroll={{ x: RANKED_TABLE_MIN_WIDTH }}
-                    dataSource={playerData?.filter((player) => player.rank > 0)}
+                    dataSource={playerData.filter((player) => player.rank > 0)}
                     pagination={false}
                     columns={[
                         {
@@ -192,9 +204,8 @@ export const SeasonStats = memo(
                 </Typography.Title>
 
                 <Table
-                    loading={isLoading}
                     size={'small'}
-                    dataSource={playerData?.filter((player) => player.rank === 0)}
+                    dataSource={playerData.filter((player) => player.rank === 0)}
                     pagination={false}
                     scroll={{ x: 'max-content' }}
                     rowKey={(record) => record.playerId}

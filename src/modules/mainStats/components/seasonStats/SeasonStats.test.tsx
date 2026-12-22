@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useGetGlobalStats } from '../../../../hooks/useApiEndPoint/useStats.ts';
@@ -45,9 +45,11 @@ const rankedPlayer = buildPlayer({
     eloLastWeek: 1690,
 });
 
-const mockStats = (data: GlobalStats[]) => {
-    vi.mocked(useGetGlobalStats).mockReturnValue({ isLoading: false, data } as ReturnType<typeof useGetGlobalStats>);
+const mockQuery = (query: Partial<Record<keyof ReturnType<typeof useGetGlobalStats>, unknown>>) => {
+    vi.mocked(useGetGlobalStats).mockReturnValue(query as ReturnType<typeof useGetGlobalStats>);
 };
+
+const mockStats = (data: GlobalStats[]) => mockQuery({ data });
 
 describe('SeasonStats', () => {
     beforeEach(() => {
@@ -64,6 +66,7 @@ describe('SeasonStats', () => {
     });
 
     afterEach(() => {
+        vi.useRealTimers();
         vi.unstubAllGlobals();
     });
 
@@ -100,5 +103,49 @@ describe('SeasonStats', () => {
         expect(screen.queryByText('Nouveau')).not.toBeInTheDocument();
         expect(screen.queryByText('Inactif')).not.toBeInTheDocument();
         expect(screen.queryByText('1620')).not.toBeInTheDocument();
+    });
+
+    it('reserves the space, then shows the skeleton after 200 ms', () => {
+        vi.useFakeTimers();
+        mockQuery({ data: undefined, isLoadingError: false });
+
+        renderWithProviders(<SeasonStats year={0} quarter={0} />);
+
+        act(() => vi.advanceTimersByTime(199));
+        expect(screen.getByRole('status', { hidden: true })).toBeInTheDocument();
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+        act(() => vi.advanceTimersByTime(1));
+        expect(screen.getByRole('status', { name: 'Chargement du classement' })).toBeInTheDocument();
+    });
+
+    it('offers to retry when the ranking cannot be loaded', async () => {
+        const refetch = vi.fn();
+        mockQuery({ data: undefined, isError: true, isLoadingError: true, refetch });
+
+        const { user } = renderWithProviders(<SeasonStats year={0} quarter={0} />);
+
+        expect(screen.getByText('Impossible de charger le classement.')).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Réessayer' }));
+        expect(refetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the ranking when a background refresh fails', () => {
+        mockQuery({ data: [rankedPlayer], isError: true, isLoadingError: false });
+
+        renderWithProviders(<SeasonStats year={0} quarter={0} />);
+
+        expect(screen.getByText('Rita Classée', { exact: false })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Réessayer' })).not.toBeInTheDocument();
+    });
+
+    it('tells when the season has no statistics', () => {
+        mockStats([]);
+
+        renderWithProviders(<SeasonStats year={2020} quarter={1} />);
+
+        expect(
+            screen.getByText("La saison sélectionnée n'existe pas ou n'a pas encore de statistiques.")
+        ).toBeInTheDocument();
     });
 });

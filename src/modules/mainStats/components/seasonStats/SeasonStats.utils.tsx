@@ -22,3 +22,14 @@ export const compareNullableNumbers = (a: number | null, b: number | null): numb
 
     return a - b;
 };
+
+export type RankingTitles = { season: string; ranked: string };
+
+// Year 0 stands for the all-time ranking
+export const getRankingTitles = ({ year, quarter }: { year: number; quarter: number }): RankingTitles =>
+    year === 0
+        ? {
+              season: 'Toutes les saisons cumulées',
+              ranked: 'Joueurs classés (min. 10 matchs + 1 match récemment)',
+          }
+        : { season: `Année ${year} - Trimestre ${quarter}`, ranked: 'Joueurs classés (min. 10 matchs)' };

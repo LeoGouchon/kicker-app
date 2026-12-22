@@ -1,6 +1,8 @@
 import styled from '@emotion/styled';
 import { Typography } from 'antd';
 
+import { FlexFullWidth } from '../../../../App.style.tsx';
+
 export const SeasonStatsNewText = styled(Typography.Text)`
     && {
         color: var(--ant-color-info);
@@ -54,4 +56,37 @@ export const SeasonStatsResultChip = styled('span', {
 export const SeasonStatsEloText = styled.span`
     font-family: var(--kicker-font-display);
     font-variant-numeric: tabular-nums;
+`;
+
+// Heights measured on the real ranked table (41.4px and 54.7px), so the content lands where its skeleton was
+const RANKED_ROW_HEIGHT = 41;
+const RANKED_HEADER_HEIGHT = 55;
+
+// Hidden rather than absent before the loading delay: the space stays reserved
+export const SeasonStatsSkeletonWrapper = styled('div', {
+    shouldForwardProp: (prop) => prop !== 'isVisible',
+})<{ isVisible: boolean }>`
+    width: 100%;
+    visibility: ${({ isVisible }) => (isVisible ? 'visible' : 'hidden')};
+`;
+
+export const SeasonStatsSkeletonTitleText = styled.span`
+    color: transparent;
+    background-color: var(--ant-color-fill-secondary);
+    border-radius: var(--ant-border-radius-sm);
+    box-decoration-break: clone;
+    user-select: none;
+`;
+
+export const SeasonStatsSkeletonHeader = styled.div`
+    height: ${RANKED_HEADER_HEIGHT}px;
+    background-color: var(--ant-color-fill-quaternary);
+    border-bottom: var(--ant-line-width) solid var(--ant-color-border-secondary);
+`;
+
+export const SeasonStatsSkeletonRow = styled(FlexFullWidth)`
+    height: ${RANKED_ROW_HEIGHT}px;
+    align-items: center;
+    padding: 0 var(--ant-padding-xs);
+    border-bottom: var(--ant-line-width) solid var(--ant-color-border-secondary);
 `;
