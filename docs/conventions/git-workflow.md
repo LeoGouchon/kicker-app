@@ -11,7 +11,7 @@ Branches, commits et flux de merge. Le pas-à-pas d'une PR est dans
 ## Branches
 
 ```
-feature branch ──PR (squash)──► dev ──PR « release » (merge commit)──► main ──► déploiement
+feature branch ──PR (squash)──► dev ──PR « release » (fast-forward)──► main ──► déploiement
 ```
 
 | Branche                      | Rôle                          | Règle                                                                                                 |
@@ -73,6 +73,7 @@ Format : [Conventional Commits 1.0.0](https://www.conventionalcommits.org/fr/v1.
     - **squash merge** ;
     - le titre de la PR devient le message du commit et suit donc le format Conventional Commits ;
     - le numéro de PR est ajouté automatiquement : `feat(breadcrumb): add dynamic breadcrumb (#24)`.
-- **`dev` → `main`** : **merge commit**, sans squash. Squasher `dev` dans `main` désynchroniserait les deux
-  historiques et provoquerait des conflits à la release suivante. Voir [../process/release.md](../process/release.md).
+- **`dev` → `main`** : **fast-forward** uniquement, ni squash ni merge commit : `main` reste un ancêtre de `dev`, sans
+  commit propre. Un squash désynchroniserait les deux historiques et provoquerait des conflits à la release
+  suivante. Voir [../process/release.md](../process/release.md).
 - Supprimer la branche après le merge.
