@@ -57,6 +57,8 @@ const countFilledSteps = (container: HTMLElement): number =>
 describe('AchievementCard', () => {
     it.each([
         ['the top level', 7, '✦', 'Niveau 7 / 7', 7],
+        ['the penultimate level', 6, '❖', 'Niveau 6 / 7', 6],
+        ['a lower level', 2, '◈', 'Niveau 2 / 7', 2],
         ['level 0', 0, '◇', 'Non obtenu', 0],
     ])('shows %s with its glyph, its level text and its filled steps', (_, level, glyph, levelText, filledSteps) => {
         const { container } = renderCard(buildSevenLevels(level));
