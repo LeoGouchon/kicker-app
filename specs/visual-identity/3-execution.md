@@ -316,6 +316,11 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   dans `MatchLine.utils.tsx`, testée ; bascule compacte par container query sous 640 px de la ligne elle-même
   (`useBreakpoint` retiré), `isSmall` la force toujours ; filets entre les lignes sur la page publique
   (`PublicNewMatchMatchList`). Vu dans Orca : page publique en compact et en large, carte d'historique.
+- **Retours de revue** : scores pas centrés. En large, la colonne de date n'avait pas de pendant à droite : une
+  colonne vide de même largeur (`13ch`) la reflète, le score tombe au centre de la ligne. Dans le score, chaque
+  chiffre est centré dans sa cellule de `2ch` au lieu d'être collé au tiret (« 10 – 6 » penchait à gauche), et le
+  gras est porté par le bloc pour que `2ch` se mesure sur les chiffres gras. Non revu dans le navigateur : le
+  serveur de dev a été arrêté faute de mémoire.
 
 ## Raccourcis
 
