@@ -24,12 +24,18 @@ export const StyledSider = styled(Layout.Sider, {
 `;
 
 export const SiderContent = styled.div`
+    display: flex;
+    flex-direction: column;
     height: 100%;
-    padding-bottom: 32px;
 `;
 
 export const SiderMenuArea = styled.div`
-    height: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ant-color-border-secondary) transparent;
 `;
 
 export const SiderMenu = styled(Menu)<MenuProps>`
@@ -40,7 +46,13 @@ export const SiderMenu = styled(Menu)<MenuProps>`
 `;
 
 export const SiderToggleArea = styled.div`
-    height: fit-content;
+    flex-shrink: 0;
+`;
+
+// The padding leaves room for the focus ring, which the sider's hidden overflow would cut
+export const SiderAccountArea = styled.div`
+    flex-shrink: 0;
+    padding: var(--ant-padding-xs);
 `;
 
 export const SiderToggleButton = styled(Button)<ButtonProps>`

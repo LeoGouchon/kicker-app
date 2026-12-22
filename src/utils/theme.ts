@@ -7,9 +7,9 @@ import { mixHex } from './contrast.ts';
 export const THEME_MODES = { LIGHT: 'light', DARK: 'dark' } as const;
 export type ThemeMode = (typeof THEME_MODES)[keyof typeof THEME_MODES];
 
-export const FONT_BODY = '\'JetBrains Mono Variable\', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-export const FONT_DISPLAY = '\'Unbounded Variable\', \'JetBrains Mono Variable\', system-ui, sans-serif';
-export const FONT_SYMBOLS = '\'Kicker Symbols\'';
+export const FONT_BODY = "'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+export const FONT_DISPLAY = "'Unbounded Variable', 'JetBrains Mono Variable', system-ui, sans-serif";
+export const FONT_SYMBOLS = "'Kicker Symbols'";
 
 // "Forest and lime" palette: neutrals (green-tinted in light, near-black in dark), lime for positive, terracotta for
 // negative, a game-like rarity scale for achievement levels (grey, teal, blue, violet, raspberry) crowned in gold.
@@ -246,6 +246,17 @@ export const getPanelThemeConfig = (tone: PanelTone, mode: ThemeMode): ThemeConf
                   },
                   // antd's default track is the layout background, invisible on the panel.
                   Segmented: { trackBg: panel.border },
+                  // The global Button tokens use `algorithm`, which derives default buttons from antd's own neutrals
+                  // instead of the panel's: a white button under light text in light mode.
+                  Button: {
+                      // Read by the danger buttons
+                      colorBgContainer: panel.bg,
+                      defaultBg: panel.bg,
+                      defaultHoverBg: panel.bg,
+                      defaultActiveBg: panel.bg,
+                      defaultBorderColor: panel.border,
+                      defaultColor: panel.ink,
+                  },
               }
             : undefined;
 

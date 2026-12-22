@@ -7,7 +7,9 @@ import { useAntdTheme } from '../../context/ThemeProvider.tsx';
 import { type MenuItem, useGetMenuItemElements } from '../../hooks/useMenuItems.tsx';
 import { ROUTES } from '../../routes/constant.ts';
 import { Panel } from '../panel/Panel.tsx';
+import { SiderAccount } from './components/sider-account/SiderAccount.tsx';
 import {
+    SiderAccountArea,
     SiderContent,
     SiderMenu,
     SiderMenuArea,
@@ -74,6 +76,9 @@ export const Sider = () => {
                             onClick={handleToggleNavLeftBar}
                         />
                     </SiderToggleArea>
+                    <SiderAccountArea>
+                        <SiderAccount isCollapsed={!isNavLeftBarOpen} />
+                    </SiderAccountArea>
                 </SiderContent>
             </StyledSider>
         </Panel>

@@ -243,6 +243,16 @@ describe('getPanelThemeConfig', () => {
         expect(getContrastRatio(token?.colorError ?? '', SIDER_PALETTE.bg)).toBeGreaterThanOrEqual(4.5);
     });
 
+    it.each(MODES)('keeps default buttons in the panel colours on the forest panel in %s mode', (mode) => {
+        const button = getPanelThemeConfig(PANEL_TONES.FOREST, mode).components?.Button ?? {};
+
+        expect([button.colorBgContainer, button.defaultBg, button.defaultHoverBg, button.defaultActiveBg]).toEqual(
+            Array(4).fill(SIDER_PALETTE.bg)
+        );
+        expect(button.defaultBorderColor).toBe(SIDER_PALETTE.border);
+        expect(getContrastRatio(button.defaultColor ?? '', button.defaultBg ?? '')).toBeGreaterThanOrEqual(4.5);
+    });
+
     it.each(MODES)('leaves the menu tokens untouched on the ink panel in %s mode', (mode) => {
         expect(getPanelThemeConfig(PANEL_TONES.INK, mode).components).toBeUndefined();
     });
