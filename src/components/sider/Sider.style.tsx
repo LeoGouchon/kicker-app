@@ -35,6 +35,8 @@ export const SiderContent = styled.div`
 export const SiderMenuArea = styled.div`
     flex: 1;
     min-height: 0;
+    // With the first item's own margin, the same gap as around the account at the bottom
+    padding-top: var(--ant-padding-xxs);
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: thin;
@@ -58,7 +60,7 @@ export const SiderToggleButton = styled(Button)<ButtonProps>`
     && {
         position: absolute;
         // Centred on the first menu item, astride the right edge
-        top: 12px;
+        top: 16px;
         inset-inline-end: calc(var(--ant-control-height-sm) / -2);
         z-index: 1;
     }
