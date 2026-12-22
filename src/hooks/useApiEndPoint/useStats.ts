@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { DuoStats } from '../../types/DuoStats.type.ts';
 import type { GlobalStats } from '../../types/GlobalStats.type.ts';
@@ -11,7 +11,9 @@ type GlobalStatsParams = { year?: number; quarter?: number };
 
 export const statsKeys = {
     all: ['stats'] as const,
-    global: (params: GlobalStatsParams) => [...statsKeys.all, 'global', params] as const,
+    // Without a full season the endpoint is the overall ranking, whatever the shape of the params: one cache entry
+    global: ({ year, quarter }: GlobalStatsParams) =>
+        [...statsKeys.all, 'global', year && quarter ? { year, quarter } : {}] as const,
     seasons: () => [...statsKeys.all, 'seasons'] as const,
     player: (playerId: string | undefined) => [...statsKeys.all, 'player', playerId] as const,
     duo: () => [...statsKeys.all, 'duo'] as const,
@@ -25,6 +27,7 @@ export const useGetGlobalStats = ({ year, quarter }: GlobalStatsParams = {}) => 
             const res = await api.get(endpoint);
             return res.data;
         },
+        placeholderData: keepPreviousData,
     });
 };
 

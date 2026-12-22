@@ -8,7 +8,6 @@ import { DashboardCardRoot } from './DashboardCard.style.tsx';
 type DashboardCardProps = {
     tone?: PanelTone;
     disabled?: boolean;
-    flex?: number;
     onActivate?: () => void;
     children: ReactNode;
 };
@@ -21,7 +20,7 @@ const isFromNestedControl = (event: MouseEvent<HTMLDivElement>) =>
  * Dashboard tile. With `onActivate` it behaves as a button (click, Enter, Space); without it, it is a plain card.
  * With `tone`, the card is the root of a recoloured Panel.
  */
-export const DashboardCard = ({ tone, disabled = false, flex = 1, onActivate, children }: DashboardCardProps) => {
+export const DashboardCard = ({ tone, disabled = false, onActivate, children }: DashboardCardProps) => {
     // Read outside the Panel: the surrounding theme's primary stays visible against the page around the card.
     const { token } = theme.useToken();
     const isInteractive = onActivate !== undefined;
@@ -62,7 +61,6 @@ export const DashboardCard = ({ tone, disabled = false, flex = 1, onActivate, ch
 
     const card = (
         <DashboardCardRoot
-            flex={flex}
             isDisabled={disabled}
             isInteractive={isInteractive}
             focusColor={token.colorPrimary}

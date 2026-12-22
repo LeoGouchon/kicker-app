@@ -130,6 +130,15 @@ export const MatchCardScore = styled(Typography.Text, {
 - Pas de media query codée en dur avec des pixels.
 - Vérifier chaque écran sous `md` (mobile) et au-dessus.
 
+## Animations
+
+- **CSS, sans librairie** : `keyframes` de `@emotion/react`, dans le `.style.tsx` du composant.
+- **Seulement `opacity` et `transform`** : elles ne recalculent pas la mise en page.
+- **Toujours sous `@media (prefers-reduced-motion: no-preference)`** : sans animation, le contenu apparaît d'un coup.
+- **Ne retarde jamais l'accès à la donnée** : l'animation est courte et démarre dès que la donnée est là.
+
+Exemple : `SeasonStatsCascade` (`SeasonStats.style.tsx`), l'entrée en cascade des lignes du classement.
+
 ## Références
 
 - antd, thème et tokens : <https://ant.design/docs/react/customize-theme>

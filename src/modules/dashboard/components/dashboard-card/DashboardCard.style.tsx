@@ -2,19 +2,17 @@ import styled from '@emotion/styled';
 import { Card } from 'antd';
 
 type DashboardCardRootProps = {
-    flex: number;
     isDisabled: boolean;
     isInteractive: boolean;
     focusColor: string;
 };
 
-const STYLE_ONLY_PROPS = new Set<PropertyKey>(['flex', 'isDisabled', 'isInteractive', 'focusColor']);
+const STYLE_ONLY_PROPS = new Set<PropertyKey>(['isDisabled', 'isInteractive', 'focusColor']);
 
 export const DashboardCardRoot = styled(Card, {
     shouldForwardProp: (prop) => !STYLE_ONLY_PROPS.has(prop),
 })<DashboardCardRootProps>`
     && {
-        flex: ${({ flex }) => flex};
         cursor: ${({ isDisabled, isInteractive }) => {
             if (isDisabled) return 'not-allowed';
             return isInteractive ? 'pointer' : 'default';

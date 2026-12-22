@@ -84,7 +84,7 @@ export const RankingSummaryCard = () => {
     const { isLoading: isOverallRankingLoading, data: overallRanking } = useGetGlobalStats();
 
     return (
-        <DashboardCard flex={2}>
+        <DashboardCard>
             <DashboardCardContent vertical gap="middle">
                 <DashboardCardTitle level={4}>Classement</DashboardCardTitle>
                 <RankingSummarySections vertical={isMobile}>
