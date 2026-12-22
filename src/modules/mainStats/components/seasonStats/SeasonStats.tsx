@@ -1,7 +1,6 @@
 import { Button, Result, Space, Table, Tag, Typography } from 'antd';
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useState } from 'react';
 
-import { FlexFullWidth } from '../../../../App.style.tsx';
 import { DeltaIndicator } from '../../../../components/delta-indicator/DeltaIndicator.tsx';
 import { LinkPlayer } from '../../../../components/linkPlayer/LinkPlayer.tsx';
 import { PodiumRank } from '../../../../components/podium-rank/PodiumRank.tsx';
@@ -16,6 +15,7 @@ import {
     SeasonStatsEloText,
     SeasonStatsNewText,
     SeasonStatsResultChip,
+    SeasonStatsWrapper,
 } from './SeasonStats.style.tsx';
 import { compareNullableNumbers, getRankEvolution, getRankingTitles, getUnrankedTag } from './SeasonStats.utils.tsx';
 
@@ -51,26 +51,36 @@ type SeasonStatsProps = {
 
 export const SeasonStats = memo(
     ({ year: selectedYear, quarter: selectedQuarter }: SeasonStatsProps) => {
-        const isCurrentSeason = useCallback(() => {
-            const currentYear = new Date().getFullYear();
-            const currentQuarter = Math.floor(new Date().getMonth() / 3) + 1;
-
-            return selectedYear === currentYear && selectedQuarter === currentQuarter;
-        }, [selectedYear, selectedQuarter]);
-
-        const isAllTime = selectedYear === 0;
-
         const {
             data: playerData,
             isLoadingError,
+            isPlaceholderData,
             refetch,
         } = useGetGlobalStats({
             year: selectedYear,
             quarter: selectedQuarter,
         });
 
-        const isWaiting = useDelayedFlag(!playerData && !isLoadingError);
-        const titles = getRankingTitles({ year: selectedYear, quarter: selectedQuarter });
+        // Season of the ranking on screen: it lags behind the selected one until the new ranking arrives
+        const [displayedSeason, setDisplayedSeason] = useState({ year: selectedYear, quarter: selectedQuarter });
+        const isSelectionDisplayed =
+            displayedSeason.year === selectedYear && displayedSeason.quarter === selectedQuarter;
+
+        if (playerData && !isPlaceholderData && !isSelectionDisplayed)
+            setDisplayedSeason({ year: selectedYear, quarter: selectedQuarter });
+
+        const isCurrentSeason = useCallback(() => {
+            const currentYear = new Date().getFullYear();
+            const currentQuarter = Math.floor(new Date().getMonth() / 3) + 1;
+
+            return displayedSeason.year === currentYear && displayedSeason.quarter === currentQuarter;
+        }, [displayedSeason]);
+
+        const isAllTime = displayedSeason.year === 0;
+
+        // The "empty season" message of the previous season would be wrong for the awaited one
+        const hasRanking = playerData && !(isPlaceholderData && playerData.length === 0);
+        const isWaiting = useDelayedFlag(!isLoadingError && (!hasRanking || isPlaceholderData));
 
         if (isLoadingError)
             return (
@@ -85,7 +95,13 @@ export const SeasonStats = memo(
                 />
             );
 
-        if (!playerData) return <SeasonStatsSkeleton isVisible={isWaiting} titles={titles} />;
+        if (!hasRanking)
+            return (
+                <SeasonStatsSkeleton
+                    isVisible={isWaiting}
+                    titles={getRankingTitles({ year: selectedYear, quarter: selectedQuarter })}
+                />
+            );
 
         if (playerData.length === 0)
             return (
@@ -95,8 +111,10 @@ export const SeasonStats = memo(
                 />
             );
 
+        const titles = getRankingTitles(displayedSeason);
+
         return (
-            <FlexFullWidth vertical>
+            <SeasonStatsWrapper vertical isDimmed={isWaiting} aria-busy={isPlaceholderData}>
                 <Typography.Title level={2}>{titles.season}</Typography.Title>
                 <Typography.Title level={4}>{titles.ranked}</Typography.Title>
                 <Table
@@ -283,7 +301,7 @@ export const SeasonStats = memo(
                         },
                     ]}
                 />
-            </FlexFullWidth>
+            </SeasonStatsWrapper>
         );
     },
     (prev, next) => prev.year === next.year && prev.quarter === next.quarter

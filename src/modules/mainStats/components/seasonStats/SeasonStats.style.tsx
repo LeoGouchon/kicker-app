@@ -58,6 +58,12 @@ export const SeasonStatsEloText = styled.span`
     font-variant-numeric: tabular-nums;
 `;
 
+export const SeasonStatsWrapper = styled(FlexFullWidth, {
+    shouldForwardProp: (prop) => prop !== 'isDimmed',
+})<{ isDimmed: boolean }>`
+    opacity: ${({ isDimmed }) => (isDimmed ? 0.5 : 1)};
+`;
+
 // Heights measured on the real ranked table (41.4px and 54.7px), so the content lands where its skeleton was
 const RANKED_ROW_HEIGHT = 41;
 const RANKED_HEADER_HEIGHT = 55;

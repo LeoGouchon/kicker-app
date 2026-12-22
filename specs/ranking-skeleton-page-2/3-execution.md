@@ -12,6 +12,9 @@
   build et tests ok.
 - **Tâche 4** : faite. Commit `fix(ranking): give the ranking a page-shaped skeleton and an error state`. Vérification :
   lint, build et tests ok ; navigateur, titres et tableau au même pixel entre skeleton et contenu (1280 et 390 px).
+- **Tâche 5** : faite. Commit `fix(ranking): keep the previous ranking while a season loads`. Vérification : lint, build et
+  tests ok ; navigateur : ancien titre et colonnes conservés puis atténués, dernière saison choisie affichée après deux
+  changements rapides, aucun skeleton en venant de l'accueil.
 
 ## Décisions
 

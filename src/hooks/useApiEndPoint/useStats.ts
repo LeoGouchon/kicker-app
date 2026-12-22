@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { DuoStats } from '../../types/DuoStats.type.ts';
 import type { GlobalStats } from '../../types/GlobalStats.type.ts';
@@ -27,6 +27,7 @@ export const useGetGlobalStats = ({ year, quarter }: GlobalStatsParams = {}) => 
             const res = await api.get(endpoint);
             return res.data;
         },
+        placeholderData: keepPreviousData,
     });
 };
 
