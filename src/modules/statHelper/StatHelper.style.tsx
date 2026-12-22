@@ -45,11 +45,12 @@ export const StatHelperTableHeader = styled(Flex)`
     height: 100%;
 `;
 
-// Tints the cell with the result colour; the opacity grows with the value, from 4 % to 84 %
+// Tints the cell with the result colour; the share grows with the value, from 4 % to 40 % so that the theme text
+// stays above 4.5:1 (the dark text on lime falls to 1.5:1 at 84 %)
 export const ValueCell = styled.div<{ normalizedValue: number; isGain: boolean; scoreDifference: number }>`
     background-color: ${({ normalizedValue, isGain }) => {
         const value = isGain ? 1 - normalizedValue : normalizedValue;
-        const percent = Math.round((value + 0.05) * 80);
+        const percent = Math.round(4 + value * 36);
         const tone = isGain ? 'var(--kicker-positive)' : 'var(--kicker-negative)';
         return `color-mix(in srgb, ${tone} ${percent}%, transparent)`;
     }};
