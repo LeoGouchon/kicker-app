@@ -270,14 +270,13 @@ describe('SeasonStats', () => {
             data: [rankedPlayer],
             isPlaceholderData: true,
             isLoadingError: false,
-            errorUpdateCount: 1,
         });
         act(() => vi.advanceTimersByTime(200));
 
         expect(screen.queryByText('Rita Classée', { exact: false })).not.toBeInTheDocument();
         expect(screen.getByRole('status', { name: 'Chargement du classement' })).toBeInTheDocument();
 
-        store.update(2025, { data: [seasonPlayer], isPlaceholderData: false, errorUpdateCount: 1 });
+        store.update(2025, { data: [seasonPlayer], isPlaceholderData: false });
 
         expect(screen.getByText('Année 2025 - Trimestre 1')).toBeInTheDocument();
         expect(screen.getByText('Sam Saison', { exact: false })).toBeInTheDocument();
@@ -288,7 +287,7 @@ describe('SeasonStats', () => {
         const store = createStatsStore({
             0: { data: [rankedPlayer] },
             2025: { data: undefined, isLoadingError: true },
-            2024: { data: [rankedPlayer], isPlaceholderData: true, errorUpdateCount: 0 },
+            2024: { data: [rankedPlayer], isPlaceholderData: true },
         });
         renderWithProviders(<SeasonSwitcher years={[0, 2025, 2024]} />);
         switchSeason(2025);
@@ -313,7 +312,7 @@ describe('SeasonStats', () => {
         renderWithProviders(<SeasonSwitcher years={[0, 2025]} />);
         switchSeason(2025);
         switchSeason(0);
-        store.update(2025, { data: [rankedPlayer], isPlaceholderData: true, errorUpdateCount: 1 });
+        store.update(2025, { data: [rankedPlayer], isPlaceholderData: true });
 
         switchSeason(2025);
 
