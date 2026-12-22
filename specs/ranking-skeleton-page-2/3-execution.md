@@ -1,6 +1,6 @@
 # Journal d'exécution : chargement de la page Classement, skeleton et cascade
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -44,4 +44,15 @@
 
 ## Bilan
 
-À remplir quand toutes les tâches sont faites.
+La page Classement a un skeleton à sa forme, affiché après 200 ms. Elle garde l'ancien classement, atténué, pendant un
+changement de saison, et fait entrer les joueurs classés en cascade. Le classement et le sélecteur de saison ont chacun
+leur erreur avec « Réessayer ». La clé des lignes et la colonne d'évolution sont corrigées.
+
+À regarder en priorité pendant la vérification :
+
+- **Vrai backend** : tout le parcours navigateur a été fait avec une API simulée.
+- **Thème clair** : seul le thème sombre a été regardé.
+- **Erreurs dans le navigateur** : prouvées par les tests seulement.
+- **Arrivée directe sur une saison passée** : avec une saison choisie, la liste mesure environ 38 px au lieu des 32 px du
+  skeleton ; un saut de quelques pixels est possible, non mesuré.
+- **Ressenti de la cascade** : rythme et mouvement à juger à l'œil.
