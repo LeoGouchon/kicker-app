@@ -7,7 +7,7 @@ import { useCreatePublicMatch, useGetMatches } from '../../hooks/useApiEndPoint/
 import type { Match } from '../../types/Match.type.ts';
 import { MatchForm } from '../newMatch/components/matchForm/MatchForm.tsx';
 import { NewMatchTeamPanel } from '../newMatch/NewMatch.style.tsx';
-import { PublicNewMatchCodeFormItem } from './PublicNewMatch.style.tsx';
+import { PublicNewMatchCodeFormItem, PublicNewMatchMatchList } from './PublicNewMatch.style.tsx';
 
 const { Title } = Typography;
 
@@ -84,13 +84,13 @@ export const PublicNewMatch = () => {
             <FlexFullWidth vertical gap="small">
                 <Typography.Title level={4}>Derniers matchs enregistrés aujourd'hui</Typography.Title>
                 <Spin spinning={isMatchesLoading}>
-                    <FlexFullWidth vertical gap="small" align="center">
+                    <PublicNewMatchMatchList>
                         {matches.length === 0 && !isMatchesLoading ? (
                             <Empty description="Aucun match aujourd'hui" />
                         ) : (
                             matches.map((match) => <MatchLine key={match.id} match={match} />)
                         )}
-                    </FlexFullWidth>
+                    </PublicNewMatchMatchList>
                 </Spin>
             </FlexFullWidth>
         </FlexFullWidth>

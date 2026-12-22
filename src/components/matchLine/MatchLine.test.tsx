@@ -66,12 +66,12 @@ describe('MatchLine', () => {
     it('shows the score of each team in team order', () => {
         renderWithProviders(<MatchLine match={buildMatch()} />);
 
-        expect(screen.getByText('vs').parentElement).toHaveTextContent(/^10\s*vs\s*7$/);
+        expect(screen.getByText('–').parentElement).toHaveTextContent(/^10\s*–\s*7$/);
     });
 
     it.each([
-        ['2026-11-20T10:00:00Z', 'Il y a 2 heures'],
-        ['2026-11-20T11:59:30Z', "Il y a moins d'une minute"],
+        ['2026-11-20T10:00:00Z', 'Il y a 2 h'],
+        ['2026-11-20T11:59:30Z', "À l'instant"],
     ])('shows the time elapsed since a match created at %s', (createdAt, expected) => {
         renderWithProviders(<MatchLine match={buildMatch({ createdAt })} />);
 

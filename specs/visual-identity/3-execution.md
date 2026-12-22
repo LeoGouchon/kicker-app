@@ -307,6 +307,15 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   du mode sombre sur les panneaux forêt, pour « Se déconnecter » dans la bulle du compte. Contrastes testés. Vu dans
   Edge, page classement sans compte : clair à 360, 704 et 1000 px, sombre à 704 et 1000 px (desktop inchangé). Bulle du
   compte non vue (session requise). Commit `style(header): give the mobile header the forest surface`.
+- **Retours de revue** : liste « Derniers matchs enregistrés aujourd'hui » (`/public-new-match`) jugée bizarre, scores
+  non alignés. Causes : bloc de score de largeur variable (« 4 vs 10 » contre « 10 vs 6 », chiffres gras plus larges
+  que `2ch`), date en `20ch` qui passait sur deux lignes, bascule compacte sur la largeur de la fenêtre alors que le
+  menu latéral réduit la liste. Mini refonte de `MatchLine` (partagée avec la carte d'historique de l'accueil) :
+  grille par ligne date | équipe A | score | équipe B à colonnes fixes ; score Unbounded `tabular-nums` dans deux
+  cellules de `2ch` autour d'un tiret, perdant en secondaire ; date courte (« À l'instant », « Il y a 3 h ») sortie
+  dans `MatchLine.utils.tsx`, testée ; bascule compacte par container query sous 640 px de la ligne elle-même
+  (`useBreakpoint` retiré), `isSmall` la force toujours ; filets entre les lignes sur la page publique
+  (`PublicNewMatchMatchList`). Vu dans Orca : page publique en compact et en large, carte d'historique.
 
 ## Raccourcis
 
