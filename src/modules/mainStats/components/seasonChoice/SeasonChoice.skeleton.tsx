@@ -1,4 +1,4 @@
-import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
+import { Grid } from 'antd';
 
 import {
     SeasonChoiceCardSkeleton,
@@ -6,6 +6,8 @@ import {
     SeasonChoiceSkeletonWrapper,
     StyledDivider,
 } from './SeasonChoice.style.tsx';
+
+const { useBreakpoint } = Grid;
 
 // Widths measured on the real cards from the `md` breakpoint up, so the skeleton wraps exactly like them
 const ALL_MATCHES_WIDTH = 321;
