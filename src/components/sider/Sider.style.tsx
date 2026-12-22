@@ -29,7 +29,7 @@ export const SiderContent = styled.div`
     flex-direction: column;
     height: 100%;
     overflow: hidden;
-    border-radius: inherit;
+    border-radius: var(--ant-border-radius-lg);
 `;
 
 export const SiderMenuArea = styled.div`
