@@ -31,6 +31,9 @@
 - **Tâche 11** : faite. Commit `fix(ranking): bring back the previous ranking only when it was on screen`. Vérification :
   lint, build et tests ok (497) ; les deux nouveaux tests échouaient avant le correctif ; navigateur, B en échec : clic sur C →
   skeleton, jamais A ; retour sur A puis clic sur B → A reste, atténuée ; « Réessayer » et retour sur l'onglet → skeleton.
+- **Tâche 12** : faite. Commit `refactor(ranking): size the season picker without pixel media queries`. Vérification : lint,
+  build et tests ok ; navigateur : écart de 0 px entre skeleton et contenu à 390, 767, 768, 1000 et 1280 px (`/ranking` et
+  saison passée) ; aucun nouvel avertissement React.
 
 ## Décisions
 
@@ -55,6 +58,8 @@
   droite quand rien n'est choisi.
 - **Tâche 8** : `Select` reçoit la valeur choisie (texte) au lieu de l'option entière ; le composant stylé exige un type
   exact, et le `@ts-expect-error` voisin disparaît ; sans coût.
+- **Tâche 12** : les largeurs des deux boutons du skeleton sont dans `SeasonChoice.skeleton.tsx`, seul fichier qui les utilise,
+  et non plus dans le `.style.tsx` ; elles sont passées en prop ; sans coût.
 
 ## Raccourcis
 

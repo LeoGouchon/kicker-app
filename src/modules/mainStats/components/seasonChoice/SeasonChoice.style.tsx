@@ -21,46 +21,35 @@ export const StyledDivider = styled(Divider)<DividerProps>`
     height: 20px;
 `;
 
-// Widths measured on the real picker from the `md` breakpoint up, so it wraps exactly like its skeleton
-const ALL_MATCHES_WIDTH = 321;
-const CURRENT_SEASON_WIDTH = 327;
+// Width of a chosen season, shared with the skeleton: the picker wraps the same way in every state
 const PREVIOUS_SEASONS_WIDTH = 241;
 
 type PreviousSeasonOption = { value: string; label: ReactNode };
 
 // Same box whether a season is chosen or not: its title is taller and wider than the placeholder
-export const SeasonChoicePreviousSelect = styled(Select<string, PreviousSeasonOption>)`
+export const SeasonChoicePreviousSelect = styled(Select<string, PreviousSeasonOption>, {
+    shouldForwardProp: (prop) => prop !== 'isMobile',
+})<{ isMobile: boolean }>`
     && {
         height: var(--ant-control-height);
         align-items: center;
-    }
-
-    @media (min-width: 768px) {
-        min-width: ${PREVIOUS_SEASONS_WIDTH}px;
+        ${({ isMobile }) => !isMobile && `min-width: ${PREVIOUS_SEASONS_WIDTH}px;`}
     }
 `;
 
-export const SeasonChoiceAllMatchesSkeleton = styled(Skeleton.Button)`
-    @media (min-width: 768px) {
-        && {
-            width: ${ALL_MATCHES_WIDTH}px;
-        }
+export const SeasonChoiceCardSkeleton = styled(Skeleton.Button, {
+    shouldForwardProp: (prop) => prop !== 'isMobile' && prop !== 'desktopWidth',
+})<{ isMobile: boolean; desktopWidth: number }>`
+    && {
+        ${({ isMobile, desktopWidth }) => !isMobile && `width: ${desktopWidth}px;`}
     }
 `;
 
-export const SeasonChoiceCurrentSeasonSkeleton = styled(Skeleton.Button)`
-    @media (min-width: 768px) {
-        && {
-            width: ${CURRENT_SEASON_WIDTH}px;
-        }
-    }
-`;
-
-export const SeasonChoicePreviousSkeleton = styled(Skeleton.Input)`
-    @media (min-width: 768px) {
-        && {
-            width: ${PREVIOUS_SEASONS_WIDTH}px;
-        }
+export const SeasonChoicePreviousSkeleton = styled(Skeleton.Input, {
+    shouldForwardProp: (prop) => prop !== 'isMobile',
+})<{ isMobile: boolean }>`
+    && {
+        ${({ isMobile }) => !isMobile && `width: ${PREVIOUS_SEASONS_WIDTH}px;`}
     }
 `;
 

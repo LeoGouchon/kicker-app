@@ -84,6 +84,7 @@ export const SeasonChoice = React.memo(() => {
             ))}
             {seasonsData.nbSeasons > 1 && (
                 <SeasonChoicePreviousSelect
+                    isMobile={isMobile}
                     size="middle"
                     variant={
                         previousSeasonOptions.find(
