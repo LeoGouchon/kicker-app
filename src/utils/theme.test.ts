@@ -62,6 +62,17 @@ describe('getThemeConfig', () => {
         });
     });
 
+    // Alerts and results write the theme text on these backgrounds, which antd derives from the status colours
+    it.each(
+        MODES.flatMap((mode) =>
+            (['Info', 'Warning', 'Success', 'Error'] as const).map((status) => [status, mode] as const)
+        )
+    )('keeps the text readable on the %s background in %s mode', (status, mode) => {
+        const token = antdTheme.getDesignToken(getThemeConfig(mode));
+
+        expect(getContrastRatio(token.colorText, token[`color${status}Bg`])).toBeGreaterThanOrEqual(4.5);
+    });
+
     it('defines the same token keys in both modes', () => {
         const darkKeys = Object.keys(getThemeConfig(THEME_MODES.DARK).token ?? {}).sort();
         const lightKeys = Object.keys(getThemeConfig(THEME_MODES.LIGHT).token ?? {}).sort();

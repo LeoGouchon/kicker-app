@@ -128,6 +128,12 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
             colorError: palette.negative,
             colorInfo: palette.action,
             colorWarning: palette.ink,
+            // antd derives a status background from its colour: from ink (light info, warning) it gives a mid grey
+            // that the text fails on. Tint the container instead.
+            colorInfoBg: mixHex(palette.container, palette.action, 0.1),
+            colorInfoBorder: palette.border,
+            colorWarningBg: mixHex(palette.container, palette.ink, 0.1),
+            colorWarningBorder: palette.border,
             colorLink: palette.action,
             colorTextBase: palette.ink,
             colorText: palette.ink,
