@@ -1,6 +1,6 @@
 import { faFutbol, faUser } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Flex, Select, Skeleton, Typography } from 'antd';
+import { Button, Flex, Result, Select, Typography } from 'antd';
 import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -8,7 +8,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { FlexFullWidth } from '../../../../App.style.tsx';
 import { useGetSeasonsStats } from '../../../../hooks/useApiEndPoint/useStats.ts';
 import { ROUTES } from '../../../../routes/constant.ts';
+import { useDelayedFlag } from '../../hooks/useDelayedFlag.ts';
 import { SeasonCard } from './components/SeasonCard.tsx';
+import { SeasonChoiceSkeleton } from './SeasonChoice.skeleton.tsx';
 import { StyledDivider } from './SeasonChoice.style.tsx';
 
 const { Title, Text } = Typography;
@@ -23,11 +25,27 @@ export const SeasonChoice = React.memo(() => {
     const currentSelectedYear = pathname.split('/')[2] || '0';
     const currentSelectedQuarter = pathname.split('/')[3] || '0';
 
-    const { isLoading = true, data: seasonsData } = useGetSeasonsStats();
+    const { data: seasonsData, isLoadingError, refetch } = useGetSeasonsStats();
+    const isSkeletonVisible = useDelayedFlag(!seasonsData && !isLoadingError);
+
+    if (isLoadingError)
+        return (
+            <Result
+                status="error"
+                title="Impossible de charger les saisons."
+                extra={
+                    <Button type="primary" onClick={() => refetch()}>
+                        Réessayer
+                    </Button>
+                }
+            />
+        );
+
+    if (!seasonsData) return <SeasonChoiceSkeleton isVisible={isSkeletonVisible} />;
 
     const previousSeasonOptions =
-        seasonsData?.seasonsStats
-            .slice(0, seasonsData?.seasonsStats.length - 1)
+        seasonsData.seasonsStats
+            .slice(0, seasonsData.seasonsStats.length - 1)
             .reverse()
             .map((season) => ({
                 value: `${season.year}-${season.quarter}`,
@@ -46,24 +64,15 @@ export const SeasonChoice = React.memo(() => {
                 ),
             })) ?? [];
 
-    if (isLoading)
-        return (
-            <FlexFullWidth gap={'small'} style={{ width: '100%' }} align={'center'}>
-                <Skeleton.Input active />
-                <StyledDivider orientation={'vertical'} size={'large'} />
-                <Skeleton.Input active />
-            </FlexFullWidth>
-        );
-
     return (
         <FlexFullWidth gap={'small'} style={{ width: '100%' }} align={'center'} wrap>
             <SeasonCard
                 title={'Tous les matchs'}
-                nbMatches={seasonsData?.totalMatches}
-                nbPlayers={seasonsData?.totalPlayers}
+                nbMatches={seasonsData.totalMatches}
+                nbPlayers={seasonsData.totalPlayers}
             />
             {!isMobile && <StyledDivider type={'vertical'} size={'large'} />}
-            {seasonsData?.seasonsStats.slice(-1).map((season) => (
+            {seasonsData.seasonsStats.slice(-1).map((season) => (
                 <SeasonCard
                     key={`${season.year}-${season.quarter}`}
                     title={`Saison ${season.seasonIndex}`}
@@ -74,7 +83,7 @@ export const SeasonChoice = React.memo(() => {
                     quarter={season.quarter}
                 />
             ))}
-            {seasonsData!.nbSeasons > 1 && (
+            {seasonsData.nbSeasons > 1 && (
                 <Select
                     size="middle"
                     variant={
