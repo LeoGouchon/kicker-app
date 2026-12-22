@@ -52,9 +52,12 @@ Au retour (`?state=…` sans `code`), `AppContent` appelle `handleLogoutCallback
 
 ## `UserContext`
 
-- **Valeur** : `{ user?: UserType, authState, setUser, clearSession }`, consommée par `useContext(UserContext)`.
+- **Valeur** : `{ user?: UserType, authState, setUser, clearSession }`, consommée par le hook `useUser()`.
 - **Au montage** : `loadCurrentProfile()` récupère l'utilisateur OIDC, le rafraîchit s'il a expiré, puis appelle
   `api.get('/me')`.
+- **Retour de connexion** : sur `/?code=…`, `authState` reste `initializing` jusqu'à la fin de l'échange du code
+  (promesse partagée de `handleCallback()`). « Se connecter » n'apparaît donc pas entre-temps. Si l'échange échoue, le
+  visiteur est `anonymous`.
 - **Appels simultanés** : ils partagent la même promesse (`currentProfilePromise`).
 
 ## Rôles et permissions

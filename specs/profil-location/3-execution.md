@@ -9,12 +9,16 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 
 - **Tâche 1** : faite. Commit `feat(account): add account name, initial and role label helpers`. Vérification : lint,
   build et tests ok.
+- **Tâche 2** : faite. Commit `fix(auth): keep the session initializing during the login callback`. Vérification : lint,
+  build et tests ok.
 
 ## Décisions
 
 Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 
-- Aucune.
+- **Tâche 2** : `loadCurrentProfile` lit `globalThis.location.search`, pas `useLocation` ; la lecture se fait dans une
+  fonction asynchrone, hors du rendu, et le plan pose l'URL de test par `window.history` ; si c'est faux, il suffit de
+  passer `search` à la fonction.
 
 ## Raccourcis
 

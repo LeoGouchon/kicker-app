@@ -1,16 +1,16 @@
-import { createContext, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
-import { getCurrentUser, logout, oauthClient, refreshSession } from '../auth/client.ts';
+import { getCurrentUser, handleCallback, logout, oauthClient, refreshSession } from '../auth/client.ts';
 import type { AuthState } from '../auth/types.ts';
 import type { UserType } from '../types/User.type.ts';
 import { api } from '../utils/api.ts';
 
-interface UserContextType {
+type UserContextType = {
     user?: UserType;
     authState: AuthState;
     setUser: (user: UserType | undefined) => void;
     clearSession: () => void;
-}
+};
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const UserContext = createContext<UserContextType>({
@@ -18,6 +18,9 @@ export const UserContext = createContext<UserContextType>({
     setUser: () => undefined,
     clearSession: () => undefined,
 });
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const useUser = (): UserContextType => useContext(UserContext);
 
 let currentProfilePromise: Promise<void> | undefined;
 
@@ -34,6 +37,10 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
         currentProfilePromise ??= (async () => {
             try {
                 let oauthUser = await getCurrentUser();
+                // Back from the identity server, the visitor is not anonymous until the code exchange settles
+                if (!oauthUser && new URLSearchParams(globalThis.location.search).has('code')) {
+                    oauthUser = await handleCallback();
+                }
                 if (!oauthUser) {
                     setAuthState('anonymous');
                     return;
