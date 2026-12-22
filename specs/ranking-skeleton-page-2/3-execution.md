@@ -1,6 +1,6 @@
 # Journal d'exécution : chargement de la page Classement, skeleton et cascade
 
-- **Statut** : terminé (cycle des statuts : `specs/README.md`)
+- **Statut** : en cours (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches

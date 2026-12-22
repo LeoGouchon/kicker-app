@@ -303,3 +303,66 @@ nouvelle tentative, on affiche le skeleton de la saison choisie, pas l'ancien cl
       changement de comportement.
 - [ ] **Étape 2** : vérifier par les trois preuves, puis commit
       `refactor(ranking): drop needless guards in the season picker`.
+
+---
+
+## Corrections après la deuxième vérification
+
+Décidées par l'utilisateur le 2026-12-22, à partir de [4-verification.md](4-verification.md). `M/` désigne toujours
+`src/modules/mainStats/`.
+
+### Tâche 11 : l'ancien classement ne revient que s'il était à l'écran
+
+**Fichiers** : modifier `SeasonStats.tsx` et `SeasonStats.test.tsx` (dans `M/components/seasonStats/`).
+
+**Constat** : `errorUpdateCount` compte les échecs de la saison demandée, pas ce qui est affiché. A affichée, B échoue, clic
+sur C : A remplace l'erreur et rejoue sa cascade. B a échoué, retour sur A, nouveau clic sur B : A disparaît alors qu'elle
+était à l'écran.
+
+**Remplace** le critère `errorUpdateCount > 0` de la tâche 9. Règle : l'ancien classement reste s'il est à l'écran au moment
+du changement ; après une erreur, on affiche le skeleton de la saison choisie.
+
+- [ ] **Étape 1** : deux tests, qui échouent avant l'étape 2. `createStatsStore` et un composant d'essai à trois saisons
+      suffisent :
+    - `shows the skeleton when choosing another season after a failure` : A affichée, B en échec, puis C avec la donnée de A en
+      `isPlaceholderData` et `errorUpdateCount: 0` → joueur de A absent, `status` présent à 200 ms ; puis données de C →
+      titre et joueur de C ;
+    - `keeps the ranking on screen when choosing a season that failed before` : A de nouveau affichée, puis B avec la donnée
+      de A en `isPlaceholderData` et `errorUpdateCount: 1` → titre et joueur de A présents.
+- [ ] **Étape 2** : `displayedSeason` peut valoir `null` : aucun classement à l'écran. Il passe à `null` **pendant le rendu**
+      quand `isLoadingError` est vrai, et reprend la saison choisie à l'arrivée de sa donnée. L'ancien classement est masqué
+      si la donnée provisoire est vide **ou** si `displayedSeason` est `null`. `errorUpdateCount` n'est plus lu.
+- [ ] **Étape 3** : les tests des tâches 5 et 9 passent toujours, dont `shows the skeleton when retrying a failed season`.
+- [ ] **Étape 4** : vérifier par les trois preuves, puis au navigateur, avec B en échec : clic sur C, retour sur A puis clic
+      sur B, « Réessayer », retour sur l'onglet.
+- [ ] **Étape 5** : commit `fix(ranking): bring back the previous ranking only when it was on screen`.
+
+### Tâche 12 : pas de media query en pixels dans le sélecteur
+
+**Fichiers** : modifier `SeasonChoice.style.tsx`, `SeasonChoice.skeleton.tsx` et `SeasonChoice.tsx` (dans
+`M/components/seasonChoice/`).
+
+**Constat** : quatre `@media (min-width: 768px)`, interdites par `docs/conventions/styling.md` (section Responsive).
+
+- [ ] **Étape 1** : les composants stylés reçoivent `isMobile`, déjà calculé par `SeasonChoice` et `SeasonChoiceSkeleton`, en
+      prop filtrée par `shouldForwardProp`. Les largeurs fixes ne s'appliquent que si `isMobile` est faux.
+- [ ] **Étape 2** : fusionner les deux boutons du skeleton, identiques à la largeur près, en un seul composant avec une prop
+      de largeur filtrée. Les constantes de largeur restent nommées.
+- [ ] **Étape 3** : vérifier par les trois preuves, puis au navigateur : écart de 1 px au plus entre skeleton et contenu à
+      390, 767, 768, 1000 et 1280 px. Aucun nouvel avertissement React sur un attribut transmis au DOM.
+- [ ] **Étape 4** : commit `refactor(ranking): size the season picker without pixel media queries`.
+
+### Tâche 13 : saison passée lisible en thème clair
+
+**Fichiers** : modifier `SeasonChoice.tsx` et `SeasonChoice.style.tsx` (dans `M/components/seasonChoice/`).
+
+**Constat** : la saison passée choisie a un fond `--ant-color-primary-bg`, gris foncé en thème clair (`#626964`), sous un
+texte `#10291b` : contraste d'environ 2,7:1. Le défaut existait avant cette branche.
+
+- [ ] **Étape 1** : donner à la liste, quand une saison y est choisie, l'aspect des cartes de saison choisies
+      (`SeasonCard.tsx` : contour `--ant-color-primary`, sans fond plein), dans `SeasonChoicePreviousSelect`, par une prop
+      filtrée `isSelected`. Les styles `backgroundColor` et `borderRadius` de `styles.root` disparaissent. Hauteur et largeur
+      ne changent pas.
+- [ ] **Étape 2** : vérifier par les trois preuves, puis au navigateur, thèmes clair et sombre, 390 et 1280 px : contraste du
+      texte d'au moins 4,5:1, 32 px de haut, aucun saut quand on choisit une saison passée.
+- [ ] **Étape 3** : commit `fix(ranking): make the chosen past season readable in light mode`.
