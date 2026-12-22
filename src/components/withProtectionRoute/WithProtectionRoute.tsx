@@ -41,7 +41,7 @@ export const WithProtectionRoute = ({
     if (isAdminRestricted && !isModeratorOrAdmin(user)) {
         return (
             <Result
-                status="403"
+                status="warning"
                 title="403"
                 subTitle="Vous n’êtes pas autorisé à accéder à cette page."
                 extra={
