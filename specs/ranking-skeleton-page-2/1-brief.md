@@ -25,8 +25,8 @@ clignoter la page, pour tous ses visiteurs.
 
 La page est publique. Aucun droit ne change.
 
-| Rôle                             | Voit                        | Peut faire              | Est refusé |
-| -------------------------------- | --------------------------- | ----------------------- | ---------- |
+| Rôle                             | Voit                        | Peut faire               | Est refusé |
+| -------------------------------- | --------------------------- | ------------------------ | ---------- |
 | Anonyme, User, Modérateur, Admin | Classement général, saisons | Changer de saison, trier | Rien       |
 
 ## Scénarios
@@ -118,6 +118,9 @@ La page est publique. Aucun droit ne change.
 - **Durée totale** d'environ 0,6 s, validée par l'utilisateur : l'effet se voit sans faire attendre.
 - **Sans librairie** : l'animation est en CSS via emotion, déjà installé. Pas d'ADR : le choix est facile à défaire.
 - **Documentation** : une règle courte sur les animations est ajoutée à `docs/conventions/styling.md`.
+- **Tableau non virtuel** (ajouté à la planification) : la prop `virtual` du tableau des classés est sans effet, car antd
+  ne virtualise qu'avec un `scroll.y` numérique, absent ici. Toutes les lignes sont créées d'emblée : le défilement ne
+  peut pas rejouer la cascade, et le point de vigilance ci-dessous est levé.
 
 ## Point de vigilance pour le plan
 
