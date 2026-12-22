@@ -34,6 +34,9 @@
 - **Tâche 12** : faite. Commit `refactor(ranking): size the season picker without pixel media queries`. Vérification : lint,
   build et tests ok ; navigateur : écart de 0 px entre skeleton et contenu à 390, 767, 768, 1000 et 1280 px (`/ranking` et
   saison passée) ; aucun nouvel avertissement React.
+- **Tâche 13** : faite. Commit `fix(ranking): make the chosen past season readable in light mode`. Vérification : lint, build et
+  tests ok ; navigateur, 390 et 1280 px : contraste du texte de 14,9:1 en clair et 15,3:1 en sombre, 32 px de haut, titre au
+  même pixel avant et après le choix ; écart de 0 px entre skeleton et contenu, remesuré à 390, 767, 768, 1000 et 1280 px.
 
 ## Décisions
 
@@ -60,6 +63,9 @@
   exact, et le `@ts-expect-error` voisin disparaît ; sans coût.
 - **Tâche 12** : les largeurs des deux boutons du skeleton sont dans `SeasonChoice.skeleton.tsx`, seul fichier qui les utilise,
   et non plus dans le `.style.tsx` ; elles sont passées en prop ; sans coût.
+- **Tâche 13** : contour en `--ant-color-primary`, comme le plan le demande ; en thème clair il est vert encre, alors que celui
+  des cartes choisies est jaune (`Button` a sa propre couleur primaire dans `theme.ts`) ; coût : deux couleurs de contour pour
+  un même état en clair, identiques en sombre.
 
 ## Raccourcis
 

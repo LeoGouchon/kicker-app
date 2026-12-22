@@ -28,12 +28,13 @@ type PreviousSeasonOption = { value: string; label: ReactNode };
 
 // Same box whether a season is chosen or not: its title is taller and wider than the placeholder
 export const SeasonChoicePreviousSelect = styled(Select<string, PreviousSeasonOption>, {
-    shouldForwardProp: (prop) => prop !== 'isMobile',
-})<{ isMobile: boolean }>`
+    shouldForwardProp: (prop) => prop !== 'isMobile' && prop !== 'isSelected',
+})<{ isMobile: boolean; isSelected: boolean }>`
     && {
         height: var(--ant-control-height);
         align-items: center;
         ${({ isMobile }) => !isMobile && `min-width: ${PREVIOUS_SEASONS_WIDTH}px;`}
+        ${({ isSelected }) => isSelected && 'border-color: var(--ant-color-primary);'}
     }
 `;
 

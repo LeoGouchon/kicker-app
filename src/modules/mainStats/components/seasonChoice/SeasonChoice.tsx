@@ -63,6 +63,10 @@ export const SeasonChoice = React.memo(() => {
             ),
         }));
 
+    const selectedPreviousSeason = previousSeasonOptions.find(
+        (option) => option.value === `${currentSelectedYear}-${currentSelectedQuarter}`
+    )?.value;
+
     return (
         <FlexFullWidth gap={'small'} style={{ width: '100%' }} align={'center'} wrap>
             <SeasonCard
@@ -86,33 +90,17 @@ export const SeasonChoice = React.memo(() => {
                 <SeasonChoicePreviousSelect
                     isMobile={isMobile}
                     size="middle"
-                    variant={
-                        previousSeasonOptions.find(
-                            (option) => option.value === `${currentSelectedYear}-${currentSelectedQuarter}`
-                        )
-                            ? 'filled'
-                            : 'borderless'
-                    }
+                    // Outlined like a selected season card
+                    isSelected={!!selectedPreviousSeason}
+                    variant={selectedPreviousSeason ? 'outlined' : 'borderless'}
                     placeholder={'Saisons précédentes'}
-                    value={
-                        previousSeasonOptions.find(
-                            (option) => option.value === `${currentSelectedYear}-${currentSelectedQuarter}`
-                        )?.value
-                    }
+                    value={selectedPreviousSeason}
                     options={previousSeasonOptions}
                     styles={{
                         popup: {
                             root: {
                                 width: 'fit-content',
                             },
-                        },
-                        root: {
-                            backgroundColor: previousSeasonOptions.find(
-                                (option) => option.value === `${currentSelectedYear}-${currentSelectedQuarter}`
-                            )
-                                ? 'var(--ant-color-primary-bg)'
-                                : '',
-                            borderRadius: '6px',
                         },
                     }}
                     onChange={(value) => {
