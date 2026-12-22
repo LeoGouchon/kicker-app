@@ -1,6 +1,6 @@
 # Journal d'exécution : chargement de la page Classement, skeleton et cascade
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -63,11 +63,13 @@ La page Classement a un skeleton à sa forme, affiché après 200 ms. Elle garde
 changement de saison, et fait entrer les joueurs classés en cascade. Le classement et le sélecteur de saison ont chacun
 leur erreur avec « Réessayer ». La clé des lignes et la colonne d'évolution sont corrigées.
 
-À regarder en priorité pendant la vérification :
+Les trois constats de la vérification sont corrigés : plus aucun saut entre skeleton et contenu, de 390 à 1920 px ; après
+l'échec d'une saison, l'ancien classement ne revient plus ; les protections inutiles du sélecteur sont retirées.
 
-- **Vrai backend** : tout le parcours navigateur a été fait avec une API simulée.
-- **Thème clair** : seul le thème sombre a été regardé.
-- **Erreurs dans le navigateur** : prouvées par les tests seulement.
-- **Arrivée directe sur une saison passée** : avec une saison choisie, la liste mesure environ 38 px au lieu des 32 px du
-  skeleton ; un saut de quelques pixels est possible, non mesuré.
+À regarder en priorité pendant la nouvelle vérification :
+
+- **Critère « sans saut »** : à remesurer. Les largeurs du skeleton viennent des données actuelles (321, 327 et 241 px) ; des
+  compteurs plus longs peuvent décaler le retour à la ligne à quelques largeurs précises.
+- **En-tête du tableau** : sur grand écran, il fait maintenant 55 px au lieu de 37.
+- **Liste des saisons** : 32 px de haut et 241 px de large au minimum ; aspect à juger dans les deux thèmes.
 - **Ressenti de la cascade** : rythme et mouvement à juger à l'œil.
