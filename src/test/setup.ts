@@ -18,6 +18,16 @@ Object.defineProperty(window, 'matchMedia', {
     }),
 });
 
+// jsdom has no ResizeObserver, which antd's Avatar relies on
+vi.stubGlobal(
+    'ResizeObserver',
+    class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+    }
+);
+
 // Without vitest globals, Testing Library does not clean up automatically
 afterEach(() => {
     cleanup();
