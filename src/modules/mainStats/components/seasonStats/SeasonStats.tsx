@@ -61,7 +61,6 @@ export const SeasonStats = memo(
     ({ year: selectedYear, quarter: selectedQuarter }: SeasonStatsProps) => {
         const {
             data: playerData,
-            errorUpdateCount,
             isLoadingError,
             isPlaceholderData,
             refetch,
@@ -70,11 +69,16 @@ export const SeasonStats = memo(
             quarter: selectedQuarter,
         });
 
-        // Season of the ranking on screen: it lags behind the selected one until the new ranking arrives
-        const [displayedSeason, setDisplayedSeason] = useState({ year: selectedYear, quarter: selectedQuarter });
+        // Season of the ranking on screen: it lags behind the selected one until the new ranking arrives, and is null
+        // once an error has replaced the ranking
+        const [displayedSeason, setDisplayedSeason] = useState<SeasonStatsProps | null>({
+            year: selectedYear,
+            quarter: selectedQuarter,
+        });
         const isSelectionDisplayed =
-            displayedSeason.year === selectedYear && displayedSeason.quarter === selectedQuarter;
+            displayedSeason?.year === selectedYear && displayedSeason.quarter === selectedQuarter;
 
+        if (isLoadingError && displayedSeason) setDisplayedSeason(null);
         if (playerData && !isPlaceholderData && !isSelectionDisplayed)
             setDisplayedSeason({ year: selectedYear, quarter: selectedQuarter });
 
@@ -82,15 +86,14 @@ export const SeasonStats = memo(
             const currentYear = new Date().getFullYear();
             const currentQuarter = Math.floor(new Date().getMonth() / 3) + 1;
 
-            return displayedSeason.year === currentYear && displayedSeason.quarter === currentQuarter;
+            return displayedSeason?.year === currentYear && displayedSeason.quarter === currentQuarter;
         }, [displayedSeason]);
 
-        const isAllTime = displayedSeason.year === 0;
+        const isAllTime = displayedSeason?.year === 0;
 
-        // The previous ranking is not kept when it is empty (its message would be wrong for the awaited season), nor once
-        // the awaited season has failed: retrying must not bring it back in place of the error
-        const isPreviousRankingHidden = isPlaceholderData && (playerData?.length === 0 || errorUpdateCount > 0);
-        const hasRanking = playerData && !isPreviousRankingHidden;
+        // The previous ranking is not kept when it is empty: its message would be wrong for the awaited season
+        const isPreviousRankingEmpty = isPlaceholderData && playerData?.length === 0;
+        const hasRanking = playerData && displayedSeason && !isPreviousRankingEmpty;
         const isWaiting = useDelayedFlag(!isLoadingError && (!hasRanking || isPlaceholderData));
 
         const rankingKey =

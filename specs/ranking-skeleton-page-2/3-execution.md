@@ -28,6 +28,9 @@
   « Réessayer » → skeleton, jamais l'ancien classement ; actualisation en échec → classement toujours affiché.
 - **Tâche 10** : faite. Commit `refactor(ranking): drop needless guards in the season picker`. Vérification : lint, build et
   tests ok.
+- **Tâche 11** : faite. Commit `fix(ranking): bring back the previous ranking only when it was on screen`. Vérification :
+  lint, build et tests ok (497) ; les deux nouveaux tests échouaient avant le correctif ; navigateur, B en échec : clic sur C →
+  skeleton, jamais A ; retour sur A puis clic sur B → A reste, atténuée ; « Réessayer » et retour sur l'onglet → skeleton.
 
 ## Décisions
 

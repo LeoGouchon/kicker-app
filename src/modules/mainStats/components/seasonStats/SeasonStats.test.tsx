@@ -76,19 +76,22 @@ const createStatsStore = (initial: Record<number, StubbedQuery>) => {
     };
 };
 
-const SeasonSwitcher = ({ from, to }: { from: number; to: number }) => {
-    const [year, setYear] = useState(from);
+// Starts on the first year
+const SeasonSwitcher = ({ years }: { years: number[] }) => {
+    const [year, setYear] = useState(years[0]);
 
     return (
         <>
-            <button onClick={() => setYear(to)}>Changer de saison</button>
+            {years.map((option) => (
+                <button key={option} onClick={() => setYear(option)}>{`Choisir ${option}`}</button>
+            ))}
             <SeasonStats year={year} quarter={year === 0 ? 0 : 1} />
         </>
     );
 };
 
 // fireEvent: user-event waits on real timers, which some of these tests replace
-const switchSeason = () => fireEvent.click(screen.getByRole('button', { name: 'Changer de saison' }));
+const switchSeason = (year: number) => fireEvent.click(screen.getByRole('button', { name: `Choisir ${year}` }));
 
 const seasonPlayer = buildPlayer({ playerId: 'season', firstname: 'Sam', lastname: 'Saison', rank: 1 });
 
@@ -207,9 +210,9 @@ describe('SeasonStats', () => {
             0: { data: [rankedPlayer] },
             2025: { data: [rankedPlayer], isPlaceholderData: true },
         });
-        renderWithProviders(<SeasonSwitcher from={0} to={2025} />);
+        renderWithProviders(<SeasonSwitcher years={[0, 2025]} />);
 
-        switchSeason();
+        switchSeason(2025);
 
         expect(screen.getByText('Toutes les saisons cumulées')).toBeInTheDocument();
         expect(screen.getByText('Rita Classée', { exact: false })).toBeInTheDocument();
@@ -230,10 +233,10 @@ describe('SeasonStats', () => {
             0: { data: [rankedPlayer] },
             2025: { data: [rankedPlayer], isPlaceholderData: true },
         });
-        renderWithProviders(<SeasonSwitcher from={0} to={2025} />);
+        renderWithProviders(<SeasonSwitcher years={[0, 2025]} />);
         const ranking = screen.getByText('Toutes les saisons cumulées').parentElement;
 
-        switchSeason();
+        switchSeason(2025);
         act(() => vi.advanceTimersByTime(199));
         expect(ranking).not.toHaveStyle({ opacity: '0.5' });
 
@@ -246,9 +249,9 @@ describe('SeasonStats', () => {
             0: { data: [rankedPlayer] },
             2025: { data: undefined, isLoadingError: true },
         });
-        renderWithProviders(<SeasonSwitcher from={0} to={2025} />);
+        renderWithProviders(<SeasonSwitcher years={[0, 2025]} />);
 
-        switchSeason();
+        switchSeason(2025);
 
         expect(screen.queryByText('Rita Classée', { exact: false })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
@@ -260,8 +263,8 @@ describe('SeasonStats', () => {
             0: { data: [rankedPlayer] },
             2025: { data: undefined, isLoadingError: true },
         });
-        renderWithProviders(<SeasonSwitcher from={0} to={2025} />);
-        switchSeason();
+        renderWithProviders(<SeasonSwitcher years={[0, 2025]} />);
+        switchSeason(2025);
 
         store.update(2025, {
             data: [rankedPlayer],
@@ -280,15 +283,53 @@ describe('SeasonStats', () => {
         expect(screen.getByText('Sam Saison', { exact: false })).toBeInTheDocument();
     });
 
+    it('shows the skeleton when choosing another season after a failure', () => {
+        vi.useFakeTimers();
+        const store = createStatsStore({
+            0: { data: [rankedPlayer] },
+            2025: { data: undefined, isLoadingError: true },
+            2024: { data: [rankedPlayer], isPlaceholderData: true, errorUpdateCount: 0 },
+        });
+        renderWithProviders(<SeasonSwitcher years={[0, 2025, 2024]} />);
+        switchSeason(2025);
+
+        switchSeason(2024);
+        act(() => vi.advanceTimersByTime(200));
+
+        expect(screen.queryByText('Rita Classée', { exact: false })).not.toBeInTheDocument();
+        expect(screen.getByRole('status', { name: 'Chargement du classement' })).toBeInTheDocument();
+
+        store.update(2024, { data: [seasonPlayer], isPlaceholderData: false });
+
+        expect(screen.getByText('Année 2024 - Trimestre 1')).toBeInTheDocument();
+        expect(screen.getByText('Sam Saison', { exact: false })).toBeInTheDocument();
+    });
+
+    it('keeps the ranking on screen when choosing a season that failed before', () => {
+        const store = createStatsStore({
+            0: { data: [rankedPlayer] },
+            2025: { data: undefined, isLoadingError: true },
+        });
+        renderWithProviders(<SeasonSwitcher years={[0, 2025]} />);
+        switchSeason(2025);
+        switchSeason(0);
+        store.update(2025, { data: [rankedPlayer], isPlaceholderData: true, errorUpdateCount: 1 });
+
+        switchSeason(2025);
+
+        expect(screen.getByText('Toutes les saisons cumulées')).toBeInTheDocument();
+        expect(screen.getByText('Rita Classée', { exact: false })).toBeInTheDocument();
+    });
+
     it('shows the skeleton when leaving an empty season', () => {
         vi.useFakeTimers();
         createStatsStore({
             2020: { data: [] },
             2025: { data: [], isPlaceholderData: true },
         });
-        renderWithProviders(<SeasonSwitcher from={2020} to={2025} />);
+        renderWithProviders(<SeasonSwitcher years={[2020, 2025]} />);
 
-        switchSeason();
+        switchSeason(2025);
         act(() => vi.advanceTimersByTime(200));
 
         expect(screen.queryByText(/La saison sélectionnée n'existe pas/)).not.toBeInTheDocument();
