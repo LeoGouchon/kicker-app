@@ -1,3 +1,7 @@
+// Share of the rarity colour in the background of a level badge: the strongest tint under a scale colour, so the
+// contrast of the scale is measured on it
+export const BADGE_TINT_PERCENT = 14;
+
 // Mix of a rarity colour with the container background. Always on the container, never on the page: the start of
 // the ramp is too pale against the light page
 export const getRarityTint = (color: string, percent: number): string =>

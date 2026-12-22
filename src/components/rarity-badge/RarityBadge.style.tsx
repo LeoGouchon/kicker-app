@@ -1,15 +1,14 @@
 import styled from '@emotion/styled';
 import { Progress } from 'antd';
 
-import { getRarityTint, getTopSurfaceGradient } from './RarityBadge.utils.tsx';
+import { BADGE_TINT_PERCENT, getRarityTint, getTopSurfaceGradient } from './RarityBadge.utils.tsx';
 
 type RarityProps = { rarityColor: string };
 
 // The top of an achievement stands out from every other level
 type TopProps = { isTop: boolean };
 
-// Share of the rarity colour in the background of a badge, stronger at the top
-const BADGE_TINT_PERCENT = 15;
+// Share of the gold gradient in the background of a top badge
 const TOP_BADGE_TINT_PERCENT = 35;
 
 // The top fades from gold to amber: never a flat yellow, which would read as an action
