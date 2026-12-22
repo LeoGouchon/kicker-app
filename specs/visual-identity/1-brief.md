@@ -30,12 +30,16 @@ porteuse de sens. Aucune URL, aucun parcours ni aucune donnée ne change.
   | Positif (lime)             | `#b6f36a`            | `#b6f36a` en fond, `#2f6b12` en texte |
   | Défaite, perte (terracotta)| `#e2725b`            | `#a8482a`                        |
   | Sommet de succès (ambre)   | `#f2a93b`            | `#8f5400`                        |
+  | Or du sommet (dégradé)     | `#ffd83d` → `#f2a93b`, icône `#0d0e0e` | idem                |
   | Avant-dernier (ambre atténué) | `#99742e`         | `#aa7e3d`                        |
 
 - **Une couleur, un sens** :
     - **lime** = positif uniquement : victoire, gain d'ELO, haut de classement ;
     - **terracotta** = négatif uniquement : défaite, perte d'ELO, bas de classement ;
     - **ambre** = sommet d'un succès uniquement ;
+    - **dans un succès** (amendement du 22/12/2026, demande de l'utilisateur) : le framboise termine la rampe des
+      niveaux et le jaune ouvre le dégradé or du sommet. Ils n'y sont **jamais un aplat ni un texte** : seulement
+      symbole, jauge, liseré, fond légèrement teinté ou dégradé. Une action reste un aplat jaune uni ou un texte ;
     - **jaune** = action : boutons primaires, liens, sélection, focus, item actif du menu latéral. En clair, le jaune
       n'est qu'un aplat (boutons primaires, segment choisi) ; liens, focus et contrôles cochés passent en encre ;
     - **framboise** = accent réservé à la saison en cours des courbes ELO.
@@ -127,9 +131,10 @@ Un élément réservé reste conditionné dans le rendu, jamais masqué par CSS 
     - les 2e et 3e se distinguent d'une place ordinaire, et l'ordre se perçoit sans la couleur ;
     - des ex æquo ont le même rendu.
 - **Rareté relative au succès** (écart accepté à « style seul », voir Décisions). Pour un succès à N niveaux :
-    - **dernier niveau (sommet)** : ambre, symbole `✦`, tous les crans ;
+    - **dernier niveau (sommet)** : ambre, symbole `✦`, tous les crans ; ses surfaces (fond, pastilles) passent en
+      dégradé or, du jaune à l'ambre ;
     - **avant-dernier niveau** : ambre atténué, symbole `❖` ;
-    - **niveaux 1 à N − 2** : une teinte d'encre propre à chaque niveau, répartie régulièrement du gris-vert à l'encre
+    - **niveaux 1 à N − 2** : une teinte propre à chaque niveau, répartie régulièrement du gris au framboise
       pleine selon le total. Ils sont groupés par symbole : on pose m = N − 2 ; le groupe bas `◈` compte round(2m/3)
       niveaux, et le groupe haut `◆` prend le reste.
 
@@ -151,9 +156,9 @@ Un élément réservé reste conditionné dans le rendu, jamais masqué par CSS 
       se distinguent à peine à l'œil : ce sont les crans qui rendent la progression visible ;
     - **intensité qui monte avec le rang** (ajout du 22/12/2026, retour de revue « pas assez de contraste ») : la
       part de la couleur de rareté dans le fond de la carte et du panneau de détail vaut 0 % au niveau 0, de 3 à
-      10 % le long de la rampe, 14 % à l'avant-dernier et 20 % au sommet (plafond qui garde le texte secondaire
+      10 % le long de la rampe, 14 % à l'avant-dernier et 18 % au sommet (plafond qui garde le texte secondaire
       au-dessus de 4,5:1). L'icône de fond suit la même intensité. Le sommet a en plus un liseré épais, une pastille
-      d'icône en aplat ambre (icône découpée dans la couleur du conteneur) et une pastille de niveau plus teintée ;
+      d'icône en dégradé or (icône découpée en quasi-noir) et une pastille de niveau plus teintée, en dégradé or ;
     - **niveau 0** : éteint (`#3a5243` en sombre, `#c2cec5` en clair), symbole `◇`, aucun cran, « Non obtenu » écrit ;
     - **texte** : « Niveau n / total » ou « Non obtenu » reste écrit et lu par les lecteurs d'écran. Le symbole est
       décoratif ;

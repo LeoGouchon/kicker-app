@@ -12,7 +12,7 @@ export const FONT_DISPLAY = '\'Unbounded Variable\', \'JetBrains Mono Variable\'
 export const FONT_SYMBOLS = '\'Kicker Symbols\'';
 
 // "Forest and lime" palette: neutrals (green-tinted in light, near-black in dark), lime for positive, terracotta for
-// negative, amber for achievement tops. Action (yellow, 56°) and accent (raspberry, 326°) come from the square of the
+// negative, amber for achievement tops (gold gradient at the very top), raspberry for the achievement ramp. Action (yellow, 56°) and accent (raspberry, 326°) come from the square of the
 // sider's forest green (146°). Yellow is unreadable as text on a light surface: in light mode it is only a fill
 // (`actionFill`, primary buttons, selected segment) and text-like action (links, focus, checked controls) is ink.
 type Palette = {
@@ -86,6 +86,10 @@ export const PALETTES: Record<ThemeMode, Palette> = {
 };
 
 // The side menu and the mobile drawer keep the darkest tint of the family in both modes.
+// Gold of an achievement top, the same in both modes: always a gradient from yellow to amber, never a flat fill, so
+// that it never reads as a yellow action button. Its icon is cut out in near-black
+export const RARITY_GOLD = { from: '#ffd83d', to: '#f2a93b', on: '#0d0e0e' } as const;
+
 export const SIDER_PALETTE = {
     bg: '#0c1a12',
     ink: '#e6f2e4',
@@ -328,7 +332,11 @@ export const getKickerCssVariables = (mode: ThemeMode): Record<string, string> =
         '--kicker-rarity-penultimate': palette.rarityPenultimate,
         '--kicker-rarity-off': palette.rarityOff,
         '--kicker-rarity-ramp-start': palette.rarityRampStart,
-        '--kicker-rarity-ramp-end': palette.ink,
+        // The ramp of an achievement climbs from grey to raspberry, then the penultimate and top turn amber and gold
+        '--kicker-rarity-ramp-end': palette.accent,
+        '--kicker-rarity-gold-from': RARITY_GOLD.from,
+        '--kicker-rarity-gold-to': RARITY_GOLD.to,
+        '--kicker-rarity-gold-on': RARITY_GOLD.on,
         '--kicker-font-display': FONT_DISPLAY,
         '--kicker-font-symbols': FONT_SYMBOLS,
     };

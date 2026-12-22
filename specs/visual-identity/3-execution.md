@@ -279,6 +279,15 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   niveau à 35 %. Aplat ambre et non encre : pas de confusion avec la 1re place. Contrastes ajoutés à `theme.test.ts`
   (texte secondaire sur fond sommet ≥ 4,5 : 4,93 en sombre, 4,73 en clair). `SURFACE_TINT_PERCENT` supprimé.
   Rendu non vu dans le navigateur (pas de navigateur pilotable dans cette session) : à la checklist de l'utilisateur.
+- **Retours de revue (brief amendé le 22/12/2026)** : l'utilisateur veut des paliers de couleur, à partir du jaune et
+  du framboise, sans qu'on les prenne pour une action. Rampe des niveaux 1 à N − 2 du gris au framboise
+  (`--kicker-rarity-ramp-end` = `accent`) ; avant-dernier inchangé (ambre atténué) ; sommet en dégradé or
+  `RARITY_GOLD` (jaune `#ffd83d` → ambre `#f2a93b`, icône `#0d0e0e`, identique dans les deux modes) sur la pastille
+  d'icône, la pastille de niveau, le marqueur de la liste des niveaux et le fond de la carte et du panneau
+  (`getTopSurfaceGradient`, testé). Règle : dans un succès, jaune et framboise ne sont jamais un aplat ni un texte.
+  **Décision** : sommet ramené de 20 à 18 % : le bout or du dégradé à 20 % donnait 4,42:1 au texte secondaire en
+  sombre ; à 18 %, les deux bouts passent 4,5 (test). Rampe gris → framboise : contraste strictement croissant et
+  ≥ 3 dans les deux modes (test). Rendu non vu dans le navigateur : à la checklist de l'utilisateur.
 
 ## Raccourcis
 

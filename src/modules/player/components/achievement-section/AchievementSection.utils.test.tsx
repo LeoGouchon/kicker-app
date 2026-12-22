@@ -475,7 +475,7 @@ describe('getRarityTintPercent', () => {
         ['level 3 of 7, middle of the ramp', 3, 7, 7],
         ['level 5 of 7, end of the ramp', 5, 7, 10],
         ['penultimate', 6, 7, 14],
-        ['top', 7, 7, 20],
+        ['top', 7, 7, 18],
         ['single ramp level of a 3-level achievement', 1, 3, 10],
     ])('tints the surface of %s', (_, level, total, expected) => {
         expect(getRarityTintPercent(getRarity(level, total))).toBe(expected);

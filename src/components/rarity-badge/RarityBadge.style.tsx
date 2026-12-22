@@ -1,7 +1,7 @@
 import styled from '@emotion/styled';
 import { Progress } from 'antd';
 
-import { getRarityTint } from './RarityBadge.utils.tsx';
+import { getRarityTint, getTopSurfaceGradient } from './RarityBadge.utils.tsx';
 
 type RarityProps = { rarityColor: string };
 
@@ -12,11 +12,12 @@ type TopProps = { isTop: boolean };
 const BADGE_TINT_PERCENT = 15;
 const TOP_BADGE_TINT_PERCENT = 35;
 
-const getBadgeTint = (rarityColor: string, isTop: boolean): string =>
-    getRarityTint(rarityColor, isTop ? TOP_BADGE_TINT_PERCENT : BADGE_TINT_PERCENT);
+// The top fades from gold to amber: never a flat yellow, which would read as an action
+const getBadgeBackground = (rarityColor: string, isTop: boolean): string =>
+    isTop ? getTopSurfaceGradient(TOP_BADGE_TINT_PERCENT) : getRarityTint(rarityColor, BADGE_TINT_PERCENT);
 
 // Square in the colour of a level on the rarity scale; each use sets its size. At the top, the icon is cut out of a
-// solid amber square
+// gold to amber gradient
 export const RarityBadge = styled('span', {
     shouldForwardProp: (prop) => prop !== 'rarityColor' && prop !== 'isTop',
 })<RarityProps & TopProps>`
@@ -25,8 +26,11 @@ export const RarityBadge = styled('span', {
     align-items: center;
     justify-content: center;
     border-radius: var(--ant-border-radius-sm);
-    color: ${({ rarityColor, isTop }) => (isTop ? 'var(--ant-color-bg-container)' : rarityColor)};
-    background-color: ${({ rarityColor, isTop }) => (isTop ? rarityColor : getBadgeTint(rarityColor, false))};
+    color: ${({ rarityColor, isTop }) => (isTop ? 'var(--kicker-rarity-gold-on)' : rarityColor)};
+    background: ${({ rarityColor, isTop }) =>
+        isTop
+            ? 'linear-gradient(to bottom left, var(--kicker-rarity-gold-from), var(--kicker-rarity-gold-to))'
+            : getBadgeBackground(rarityColor, false)};
 `;
 
 // Level of an achievement: its rarity glyph then the level text, which keeps the colour of the text
@@ -39,7 +43,7 @@ export const RarityBadgeLevel = styled('span', {
     gap: var(--ant-margin-xxs);
     padding-inline: var(--ant-padding-xxs) var(--ant-padding-xs);
     border-radius: var(--ant-border-radius-sm);
-    background-color: ${({ rarityColor, isTop }) => getBadgeTint(rarityColor, isTop)};
+    background: ${({ rarityColor, isTop }) => getBadgeBackground(rarityColor, isTop)};
 `;
 
 // Only the glyph takes the rarity colour: a graphic, never text

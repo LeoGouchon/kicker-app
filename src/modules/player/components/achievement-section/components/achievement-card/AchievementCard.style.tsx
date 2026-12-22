@@ -3,7 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Badge, Card, Flex, Typography } from 'antd';
 
 import { RarityBadge } from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
-import { getRarityTint } from '../../../../../../components/rarity-badge/RarityBadge.utils.tsx';
+import { getRarityTint, getTopSurfaceGradient } from '../../../../../../components/rarity-badge/RarityBadge.utils.tsx';
 
 type RarityProps = { rarityColor: string };
 
@@ -29,7 +29,8 @@ export const AchievementCardWrapper = styled(Card, {
         /* A bold outline at the top, in place of a glow: the theme draws no shadow */
         border-width: ${({ isTop }) => (isTop ? 'var(--ant-line-width-bold)' : 'var(--ant-line-width)')};
         border-color: ${({ rarityColor }) => rarityColor};
-        background-color: ${({ rarityColor, rarityTint }) => getRarityTint(rarityColor, rarityTint)};
+        background: ${({ rarityColor, rarityTint, isTop }) =>
+            isTop ? getTopSurfaceGradient(rarityTint) : getRarityTint(rarityColor, rarityTint)};
     }
 
     &:focus-visible {

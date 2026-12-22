@@ -14,7 +14,9 @@ Règles pour écrire du style. Le fonctionnement du thème est décrit dans
 - `src/components/typography/Typography.style.tsx` : `TitleWithoutMargin`.
 - `src/components/rarity-badge/` : rareté des succès, partagée par la carte et la fenêtre de détail.
   `RarityBadge.utils.tsx` : `getRarityTint(couleur, pourcentage)`, **seul** mélange d'une couleur de rareté, toujours
-  avec `--ant-color-bg-container` (jamais avec le fond de la page). `RarityBadge.style.tsx` : `RarityBadge`, carré
+  avec `--ant-color-bg-container` (jamais avec le fond de la page), et `getTopSurfaceGradient`, dégradé or du sommet
+  qui s'appuie dessus. Dans un succès, le jaune et le framboise ne sont jamais un aplat ni un texte : c'est ce qui les
+  distingue d'une action. `RarityBadge.style.tsx` : `RarityBadge`, carré
   teinté (chaque usage fixe sa taille) ; `RarityBadgeLevel` et `RarityBadgeGlyph`, symbole teinté suivi du texte du
   niveau ; `RarityBadgeGauge`, jauge à crans étirée sur la largeur.
 

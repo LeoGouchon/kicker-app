@@ -169,11 +169,11 @@ export const getRarityColor = (rarity: Rarity): string => {
 };
 
 // Share of the rarity colour in a surface background: none at level 0, 3 to 10 % along the ramp, then a jump for the
-// penultimate and the top. 20 % at most keeps the secondary text above 4.5:1 on the amber of the top
+// penultimate and the top. 18 % at most keeps the secondary text above 4.5:1 on the gold to amber of the top
 const RAMP_TINT_START = 3;
 const RAMP_TINT_END = 10;
 const PENULTIMATE_TINT = 14;
-const TOP_TINT = 20;
+const TOP_TINT = 18;
 
 export const getRarityTintPercent = (rarity: Rarity): number => {
     switch (rarity.tier) {

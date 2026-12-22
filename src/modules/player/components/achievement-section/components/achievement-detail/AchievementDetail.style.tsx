@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { Modal, Typography } from 'antd';
 
 import { RarityBadge } from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
-import { getRarityTint } from '../../../../../../components/rarity-badge/RarityBadge.utils.tsx';
+import { getRarityTint, getTopSurfaceGradient } from '../../../../../../components/rarity-badge/RarityBadge.utils.tsx';
 
 type RarityProps = { rarityColor: string };
 
@@ -32,7 +32,8 @@ export const AchievementDetailPanel = styled('div', {
     border: ${({ isTop }) => (isTop ? 'var(--ant-line-width-bold)' : 'var(--ant-line-width)')} solid
         ${({ rarityColor }) => rarityColor};
     border-radius: var(--ant-border-radius-lg);
-    background-color: ${({ rarityColor, rarityTint }) => getRarityTint(rarityColor, rarityTint)};
+    background: ${({ rarityColor, rarityTint, isTop }) =>
+        isTop ? getTopSurfaceGradient(rarityTint) : getRarityTint(rarityColor, rarityTint)};
 `;
 
 export const AchievementDetailValue = styled(Typography.Text)`

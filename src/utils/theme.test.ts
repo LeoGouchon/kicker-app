@@ -11,6 +11,7 @@ import {
     PALETTES,
     PANEL_TONES,
     parseThemeMode,
+    RARITY_GOLD,
     SELECTED_ITEM_TINT,
     SIDER_PALETTE,
     THEME_MODES,
@@ -123,9 +124,11 @@ const getTextPairs = (p: ModePalette): [string, string, string][] => [
     ['sider secondary text on sider', SIDER_PALETTE.inkSecondary, SIDER_PALETTE.bg],
     ['active menu item on sider', PALETTES.dark.action, SIDER_PALETTE.bg],
     ['"Non obtenu" on container', p.inkSecondary, p.container],
-    // Strongest tints of an achievement: its top card (20 %) and its top level badge (35 %)
-    ['secondary text on a top achievement card', p.inkSecondary, mixHex(p.container, p.rarityTop, 0.2)],
-    ['level text on a top level badge', p.ink, mixHex(p.container, p.rarityTop, 0.35)],
+    // Strongest tints of an achievement: both ends of its top card gradient (18 %) and of its top level badge (35 %)
+    ['secondary text on a top achievement card (amber end)', p.inkSecondary, mixHex(p.container, p.rarityTop, 0.18)],
+    ['secondary text on a top achievement card (gold end)', p.inkSecondary, mixHex(p.container, RARITY_GOLD.from, 0.18)],
+    ['level text on a top level badge (amber end)', p.ink, mixHex(p.container, p.rarityTop, 0.35)],
+    ['level text on a top level badge (gold end)', p.ink, mixHex(p.container, RARITY_GOLD.from, 0.35)],
 ];
 
 const getGraphicPairs = (p: ModePalette): [string, string, string][] => [
@@ -137,8 +140,11 @@ const getGraphicPairs = (p: ModePalette): [string, string, string][] => [
     ['rarity top on container', p.rarityTop, p.container],
     ['rarity penultimate on container', p.rarityPenultimate, p.container],
     ['rarity ramp start on container', p.rarityRampStart, p.container],
-    ['icon cut out of a top badge', p.container, p.rarityTop],
+    ['icon cut out of a top badge (gold end)', RARITY_GOLD.on, RARITY_GOLD.from],
+    ['icon cut out of a top badge (amber end)', RARITY_GOLD.on, RARITY_GOLD.to],
     ['top glyph on a top level badge', p.rarityTop, mixHex(p.container, p.rarityTop, 0.35)],
+    ['top glyph on the gold end of a top level badge', p.rarityTop, mixHex(p.container, RARITY_GOLD.from, 0.35)],
+    ['raspberry end of the achievement ramp on container', p.accent, p.container],
 ];
 
 const buildCases = (getPairs: typeof getTextPairs): ContrastCase[] =>
@@ -160,11 +166,11 @@ describe('contrast (graphics, >= 3)', () => {
     });
 
     it.each(MODES)(
-        'gives each of the 9 ramp levels of an 11-level achievement a strictly rising contrast in %s mode',
+        'gives each of the 9 ramp levels of an 11-level achievement, grey to raspberry, a strictly rising contrast in %s mode',
         (mode) => {
             const p = PALETTES[mode];
             const ratios = Array.from({ length: 9 }, (_, index) =>
-                getContrastRatio(mixHex(p.rarityRampStart, p.ink, index / 8), p.container)
+                getContrastRatio(mixHex(p.rarityRampStart, p.accent, index / 8), p.container)
             );
 
             ratios.forEach((ratio, index) => {
