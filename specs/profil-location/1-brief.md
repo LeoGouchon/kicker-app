@@ -114,6 +114,9 @@ Aucun droit existant ne change.
 - **Q5** : « Voir ma fiche » est ajouté au contenu du clic et répond à l'issue #42. L'issue imaginait un bouton en haut
   de l'écran : le compte est retenu à la place. Le libellé est celui de l'issue.
 - **Q6** : squelette pendant le chargement, pour éviter un saut visuel.
+- **Q7** (ajouté à la planification) : « Recalculer les ELOs » demande une confirmation avant de lancer le recalcul, comme
+  le veut `ui-feedback.md`. Les messages de succès et d'erreur ne changent pas. Seule exception au hors périmètre
+  « Refonte des actions du popover ».
 
 ## Glossaire
 
