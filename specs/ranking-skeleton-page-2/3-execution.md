@@ -17,6 +17,9 @@
   changements rapides, aucun skeleton en venant de l'accueil.
 - **Tâche 6** : faite. Commit `fix(ranking): key the ranked rows and widen the rank evolution column`. Vérification : lint,
   build et tests ok ; le test de la clé échouait avant le correctif.
+- **Tâche 7** : faite. Commit `feat(ranking): make the ranked rows enter in cascade`. Vérification : lint, build et tests ok ;
+  navigateur (build de production) : cascade à l'arrivée et au changement de saison, en cache ou non ; rien au tri, au
+  défilement, sur saison vide ni avec `prefers-reduced-motion` ; aucun débordement horizontal.
 
 ## Décisions
 
@@ -29,6 +32,11 @@
   sous 1 px par ligne.
 - **Vérification au navigateur** : Edge headless sur un port à part (5199), API simulée à latence réglable ; le port 5173
   est pris par un autre worktree et la page est publique ; le parcours avec le vrai backend reste à faire en phase 4.
+- **Tâche 7** : la classe d'entrée est retirée après 1500 ms, pas 700 ms ; la première image peut arriver tard (320 ms mesurées
+  en production), et 700 ms coupait les dernières lignes ; le mouvement et ses délais restent ceux du brief ; coût : une
+  actualisation qui réordonne les lignes dans ce délai peut rejouer leur entrée.
+- **Tâche 7** : après l'échec d'une saison, « Réessayer » fait revenir l'ancien classement, qui rejoue sa cascade avant celle
+  du nouveau ; cas non tranché par le brief, laissé tel quel ; coût : une animation de trop.
 
 ## Raccourcis
 

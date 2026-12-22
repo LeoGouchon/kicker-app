@@ -1,7 +1,14 @@
+import { css, keyframes } from '@emotion/react';
 import styled from '@emotion/styled';
 import { Typography } from 'antd';
 
 import { FlexFullWidth } from '../../../../App.style.tsx';
+import {
+    getRowEntranceClassName,
+    getRowEntranceDelay,
+    ROW_ENTRANCE_COUNT,
+    ROW_ENTRANCE_DURATION_MS,
+} from './SeasonStats.utils.tsx';
 
 export const SeasonStatsNewText = styled(Typography.Text)`
     && {
@@ -63,6 +70,28 @@ export const SeasonStatsWrapper = styled(FlexFullWidth, {
     shouldForwardProp: (prop) => prop !== 'isDimmed',
 })<{ isDimmed: boolean }>`
     opacity: ${({ isDimmed }) => (isDimmed ? 0.5 : 1)};
+`;
+
+const rowEntrance = keyframes`
+    from {
+        opacity: 0;
+        transform: translateX(-24px);
+    }
+`;
+
+// Holds the ranked table: the rows carrying an entrance class slide in one after the other
+export const SeasonStatsCascade = styled.div`
+    @media (prefers-reduced-motion: no-preference) {
+        ${Array.from(
+            { length: ROW_ENTRANCE_COUNT },
+            (_, index) => css`
+                .${getRowEntranceClassName(index)} {
+                    animation: ${rowEntrance} ${ROW_ENTRANCE_DURATION_MS}ms ease-out ${getRowEntranceDelay(index)}ms
+                        backwards;
+                }
+            `
+        )}
+    }
 `;
 
 // Heights measured on the real ranked table (41.4px and 54.7px), so the content lands where its skeleton was

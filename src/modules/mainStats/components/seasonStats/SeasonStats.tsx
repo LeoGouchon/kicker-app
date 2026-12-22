@@ -9,15 +9,23 @@ import type { GlobalStats } from '../../../../types/GlobalStats.type.ts';
 import type { Player } from '../../../../types/Player.type.ts';
 import { getEloDelta } from '../../../../utils/eloDelta.ts';
 import { useDelayedFlag } from '../../hooks/useDelayedFlag.ts';
+import { useRowCascade } from '../../hooks/useRowCascade.ts';
 import { SeasonStatsSkeleton } from './SeasonStats.skeleton.tsx';
 import {
     SeasonStatsBlurredEloText,
+    SeasonStatsCascade,
     SeasonStatsEloText,
     SeasonStatsNewText,
     SeasonStatsResultChip,
     SeasonStatsWrapper,
 } from './SeasonStats.style.tsx';
-import { compareNullableNumbers, getRankEvolution, getRankingTitles, getUnrankedTag } from './SeasonStats.utils.tsx';
+import {
+    compareNullableNumbers,
+    getRankEvolution,
+    getRankingTitles,
+    getRowEntranceClassName,
+    getUnrankedTag,
+} from './SeasonStats.utils.tsx';
 
 // A virtual table only accepts a numeric `scroll.x` ('max-content' falls back to the container width and squeezes
 // the columns): below this width the ranking scrolls horizontally, above it the columns stretch to fill the row.
@@ -82,6 +90,10 @@ export const SeasonStats = memo(
         const hasRanking = playerData && !(isPlaceholderData && playerData.length === 0);
         const isWaiting = useDelayedFlag(!isLoadingError && (!hasRanking || isPlaceholderData));
 
+        const rankingKey =
+            hasRanking && playerData.length > 0 ? `${displayedSeason.year}-${displayedSeason.quarter}` : null;
+        const { isCascading, stopCascade } = useRowCascade(rankingKey);
+
         if (isLoadingError)
             return (
                 <Result
@@ -117,104 +129,110 @@ export const SeasonStats = memo(
             <SeasonStatsWrapper vertical isDimmed={isWaiting} aria-busy={isPlaceholderData}>
                 <Typography.Title level={2}>{titles.season}</Typography.Title>
                 <Typography.Title level={4}>{titles.ranked}</Typography.Title>
-                <Table
-                    size={'small'}
-                    virtual
-                    scroll={{ x: RANKED_TABLE_MIN_WIDTH }}
-                    rowKey={(record) => record.playerId}
-                    dataSource={playerData.filter((player) => player.rank > 0)}
-                    pagination={false}
-                    columns={[
-                        {
-                            key: 'rank',
-                            dataIndex: 'rank',
-                            width: 64,
-                            render: (rank: number) => <PodiumRank rank={rank} label={String(rank)} />,
-                        },
-                        {
-                            key: 'rankLastWeek',
-                            dataIndex: 'rankLastWeek',
-                            width: 72,
-                            hidden: !(isCurrentSeason() || isAllTime),
-                            render: (_, record) => {
-                                const evolution = getRankEvolution(record);
-                                return evolution === 'new' ? (
-                                    <SeasonStatsNewText>New</SeasonStatsNewText>
-                                ) : (
-                                    <DeltaIndicator delta={evolution} />
-                                );
+                <SeasonStatsCascade>
+                    <Table
+                        key={rankingKey}
+                        size={'small'}
+                        virtual
+                        scroll={{ x: RANKED_TABLE_MIN_WIDTH }}
+                        rowKey={(record) => record.playerId}
+                        rowClassName={(_, index) => (isCascading ? getRowEntranceClassName(index) : '')}
+                        // Sorting moves the rows in the DOM, which would replay their entrance
+                        onChange={stopCascade}
+                        dataSource={playerData.filter((player) => player.rank > 0)}
+                        pagination={false}
+                        columns={[
+                            {
+                                key: 'rank',
+                                dataIndex: 'rank',
+                                width: 64,
+                                render: (rank: number) => <PodiumRank rank={rank} label={String(rank)} />,
                             },
-                        },
-                        {
-                            key: 'name',
-                            title: 'Nom',
-                            render: (_, player: GlobalStats) => (
-                                <LinkPlayer
-                                    player={
-                                        {
-                                            id: player.playerId,
-                                            lastname: player.lastname,
-                                            firstname: player.firstname,
-                                        } as Player
-                                    }
-                                    showFullLastName
-                                />
-                            ),
-                        },
-                        {
-                            key: 'elo',
-                            title: 'Elo',
-                            width: 80,
-                            align: 'center',
-                            defaultSortOrder: 'descend',
-                            sorter: (a, b) => compareNullableNumbers(a.currentElo, b.currentElo),
-                            dataIndex: 'currentElo',
-                            render: (variable) => (
-                                <Tag variant={'outlined'}>
-                                    <SeasonStatsEloText>{variable}</SeasonStatsEloText>
-                                </Tag>
-                            ),
-                        },
-                        {
-                            title: 'Diff 7j',
-                            hidden: !(isCurrentSeason() || isAllTime),
-                            sorter: (a, b) => compareNullableNumbers(getEloDelta(a), getEloDelta(b)),
-                            render: (_, record) => <DeltaIndicator delta={getEloDelta(record)} />,
-                        },
-                        {
-                            key: 'count',
-                            title: 'Nb. match',
-                            dataIndex: 'totalMatches',
-                            sorter: (a, b) => a.totalMatches - b.totalMatches,
-                        },
-                        {
-                            key: 'win',
-                            title: 'Victoire',
-                            sorter: (a, b) => a.wins - b.wins,
-                            dataIndex: 'wins',
-                        },
-                        {
-                            key: 'lose',
-                            title: 'Défaite',
-                            sorter: (a, b) => a.losses - b.losses,
-                            dataIndex: 'losses',
-                        },
-                        {
-                            key: 'winrate',
-                            title: 'Ratio',
-                            dataIndex: 'winRate',
-                            sorter: (a, b) => a.winRate - b.winRate,
-                            render: (variable) => (variable * 100).toFixed(0) + '%',
-                        },
-                        {
-                            key: 'lastMatches',
-                            dataIndex: 'lastMatches',
-                            title: 'Dernier matches',
-                            hidden: !(isCurrentSeason() || isAllTime),
-                            render: (variable?: boolean[]) => renderLastMatches(variable),
-                        },
-                    ]}
-                />
+                            {
+                                key: 'rankLastWeek',
+                                dataIndex: 'rankLastWeek',
+                                width: 72,
+                                hidden: !(isCurrentSeason() || isAllTime),
+                                render: (_, record) => {
+                                    const evolution = getRankEvolution(record);
+                                    return evolution === 'new' ? (
+                                        <SeasonStatsNewText>New</SeasonStatsNewText>
+                                    ) : (
+                                        <DeltaIndicator delta={evolution} />
+                                    );
+                                },
+                            },
+                            {
+                                key: 'name',
+                                title: 'Nom',
+                                render: (_, player: GlobalStats) => (
+                                    <LinkPlayer
+                                        player={
+                                            {
+                                                id: player.playerId,
+                                                lastname: player.lastname,
+                                                firstname: player.firstname,
+                                            } as Player
+                                        }
+                                        showFullLastName
+                                    />
+                                ),
+                            },
+                            {
+                                key: 'elo',
+                                title: 'Elo',
+                                width: 80,
+                                align: 'center',
+                                defaultSortOrder: 'descend',
+                                sorter: (a, b) => compareNullableNumbers(a.currentElo, b.currentElo),
+                                dataIndex: 'currentElo',
+                                render: (variable) => (
+                                    <Tag variant={'outlined'}>
+                                        <SeasonStatsEloText>{variable}</SeasonStatsEloText>
+                                    </Tag>
+                                ),
+                            },
+                            {
+                                title: 'Diff 7j',
+                                hidden: !(isCurrentSeason() || isAllTime),
+                                sorter: (a, b) => compareNullableNumbers(getEloDelta(a), getEloDelta(b)),
+                                render: (_, record) => <DeltaIndicator delta={getEloDelta(record)} />,
+                            },
+                            {
+                                key: 'count',
+                                title: 'Nb. match',
+                                dataIndex: 'totalMatches',
+                                sorter: (a, b) => a.totalMatches - b.totalMatches,
+                            },
+                            {
+                                key: 'win',
+                                title: 'Victoire',
+                                sorter: (a, b) => a.wins - b.wins,
+                                dataIndex: 'wins',
+                            },
+                            {
+                                key: 'lose',
+                                title: 'Défaite',
+                                sorter: (a, b) => a.losses - b.losses,
+                                dataIndex: 'losses',
+                            },
+                            {
+                                key: 'winrate',
+                                title: 'Ratio',
+                                dataIndex: 'winRate',
+                                sorter: (a, b) => a.winRate - b.winRate,
+                                render: (variable) => (variable * 100).toFixed(0) + '%',
+                            },
+                            {
+                                key: 'lastMatches',
+                                dataIndex: 'lastMatches',
+                                title: 'Dernier matches',
+                                hidden: !(isCurrentSeason() || isAllTime),
+                                render: (variable?: boolean[]) => renderLastMatches(variable),
+                            },
+                        ]}
+                    />
+                </SeasonStatsCascade>
 
                 <Typography.Title level={4}>
                     {isAllTime

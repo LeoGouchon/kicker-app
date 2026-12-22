@@ -282,4 +282,25 @@ describe('SeasonStats', () => {
         expect(screen.queryByText(/La saison sélectionnée n'existe pas/)).not.toBeInTheDocument();
         expect(screen.getByRole('status', { name: 'Chargement du classement' })).toBeInTheDocument();
     });
+
+    it('cascades the ranked rows only', () => {
+        mockStats([rankedPlayer, newPlayer]);
+
+        renderWithProviders(<SeasonStats year={0} quarter={0} />);
+
+        expect(screen.getByRole('row', { name: /Rita Classée/ })).toHaveClass('season-stats-row-entrance-0');
+        expect(screen.getByRole('row', { name: /Nina Martin/ }).className).not.toContain('row-entrance');
+    });
+
+    it('does not animate the rows after a sort', () => {
+        // Frozen timers: only the sort can end the cascade
+        vi.useFakeTimers();
+        mockStats([rankedPlayer]);
+        renderWithProviders(<SeasonStats year={0} quarter={0} />);
+        expect(screen.getByRole('row', { name: /Rita Classée/ })).toHaveClass('season-stats-row-entrance-0');
+
+        fireEvent.click(screen.getAllByRole('columnheader', { name: /Ratio/ })[0]);
+
+        expect(screen.getByRole('row', { name: /Rita Classée/ }).className).not.toContain('row-entrance');
+    });
 });
