@@ -92,8 +92,8 @@ describe('toAchievementViews', () => {
             definition: ACHIEVEMENT_CATALOG.WINS,
             level: 2,
             levelText: 'Niveau 2 / 3',
-            rarity: { tier: 'penultimate', glyph: '❖', steps: 2, total: 3, inkRatio: null },
-            rarityColor: 'var(--kicker-rarity-penultimate)',
+            rarity: { tier: 'penultimate', glyph: '❖', steps: 2, total: 3, rampRatio: null },
+            rarityColor: 'var(--kicker-rarity-scale-4)',
             rarityTint: 14,
             nextGoal: 'Encore 3 victoires pour le niveau 3',
             hasRecentUnlock: false,
@@ -105,21 +105,21 @@ describe('toAchievementViews', () => {
             levels: [
                 {
                     level: 1,
-                    rarity: { tier: 'low', glyph: '◈', steps: 1, total: 3, inkRatio: 1 },
+                    rarity: { tier: 'low', glyph: '◈', steps: 1, total: 3, rampRatio: 1 },
                     threshold: '5 victoires',
                     unlockedAt: '04/03/2025',
                     unlockedShare: '61\u202f% des joueurs',
                 },
                 {
                     level: 2,
-                    rarity: { tier: 'penultimate', glyph: '❖', steps: 2, total: 3, inkRatio: null },
+                    rarity: { tier: 'penultimate', glyph: '❖', steps: 2, total: 3, rampRatio: null },
                     threshold: '20 victoires',
                     unlockedAt: '18/06/2025',
                     unlockedShare: '43\u202f% des joueurs',
                 },
                 {
                     level: 3,
-                    rarity: { tier: 'none', glyph: '◇', steps: 0, total: 3, inkRatio: null },
+                    rarity: { tier: 'none', glyph: '◇', steps: 0, total: 3, rampRatio: null },
                     threshold: '40 victoires',
                     unlockedAt: null,
                     unlockedShare: 'Aucun joueur',
@@ -148,7 +148,7 @@ describe('toAchievementViews', () => {
 
         expect(view.unlockedAt).toBeNull();
         expect(view.levelText).toBe('Non obtenu');
-        expect(view.rarity).toEqual({ tier: 'none', glyph: '◇', steps: 0, total: 2, inkRatio: null });
+        expect(view.rarity).toEqual({ tier: 'none', glyph: '◇', steps: 0, total: 2, rampRatio: null });
         expect(view.rarityColor).toBe('var(--kicker-rarity-off)');
         expect(view.levels.map(({ rarity }) => rarity.tier)).toEqual(['none', 'none']);
         expect(view.progress).toBe('3 / 8 matchs');
@@ -169,7 +169,7 @@ describe('toAchievementViews', () => {
 
         expect(view.isMaxLevel).toBe(true);
         expect(view.levelText).toBe('Niveau 2 / 2');
-        expect(view.rarity).toEqual({ tier: 'top', glyph: '✦', steps: 2, total: 2, inkRatio: null });
+        expect(view.rarity).toEqual({ tier: 'top', glyph: '✦', steps: 2, total: 2, rampRatio: null });
         expect(view.rarityColor).toBe('var(--kicker-rarity-top)');
         expect(view.progress).toBeNull();
         expect(view.percent).toBeNull();
@@ -439,15 +439,15 @@ describe('getRarity', () => {
             expect(rarity.glyph).toBe(glyphOf[rarity.tier as keyof typeof glyphOf]);
         });
 
-        // Levels 1 to N - 2 have a strictly increasing share of ink, ending at full ink
-        const inkRatios = rarities.slice(0, Math.max(total - 2, 0)).map(({ inkRatio }) => inkRatio);
-        inkRatios.forEach((inkRatio, index) => {
-            expect(inkRatio).not.toBeNull();
-            if (index > 0) expect(inkRatio as number).toBeGreaterThan(inkRatios[index - 1] as number);
+        // Levels 1 to N - 2 have a strictly increasing position, from 0 to 1
+        const rampRatios = rarities.slice(0, Math.max(total - 2, 0)).map(({ rampRatio }) => rampRatio);
+        rampRatios.forEach((rampRatio, index) => {
+            expect(rampRatio).not.toBeNull();
+            if (index > 0) expect(rampRatio as number).toBeGreaterThan(rampRatios[index - 1] as number);
         });
-        if (inkRatios.length > 0) {
-            expect(inkRatios[0]).toBe(inkRatios.length === 1 ? 1 : 0);
-            expect(inkRatios.at(-1)).toBe(1);
+        if (rampRatios.length > 0) {
+            expect(rampRatios[0]).toBe(rampRatios.length === 1 ? 1 : 0);
+            expect(rampRatios.at(-1)).toBe(1);
         }
 
         const renderings = new Set(rarities.map((rarity) => `${getRarityColor(rarity)}|${rarity.steps}`));
@@ -455,16 +455,16 @@ describe('getRarity', () => {
     });
 
     it('renders level 0 as not obtained, with ◇ and no step', () => {
-        expect(getRarity(0, 7)).toEqual({ tier: 'none', glyph: '◇', steps: 0, total: 7, inkRatio: null });
+        expect(getRarity(0, 7)).toEqual({ tier: 'none', glyph: '◇', steps: 0, total: 7, rampRatio: null });
     });
 
     it('renders level 12 of 11 as the top', () => {
-        expect(getRarity(12, 11)).toEqual({ tier: 'top', glyph: '✦', steps: 11, total: 11, inkRatio: null });
+        expect(getRarity(12, 11)).toEqual({ tier: 'top', glyph: '✦', steps: 11, total: 11, rampRatio: null });
     });
 
     it('does not break on an empty level list', () => {
-        expect(getRarity(0, 0)).toEqual({ tier: 'none', glyph: '◇', steps: 0, total: 1, inkRatio: null });
-        expect(getRarity(2, 0)).toEqual({ tier: 'top', glyph: '✦', steps: 1, total: 1, inkRatio: null });
+        expect(getRarity(0, 0)).toEqual({ tier: 'none', glyph: '◇', steps: 0, total: 1, rampRatio: null });
+        expect(getRarity(2, 0)).toEqual({ tier: 'top', glyph: '✦', steps: 1, total: 1, rampRatio: null });
     });
 });
 
@@ -492,33 +492,31 @@ describe('getRarityTintPercent', () => {
 describe('getRarityColor', () => {
     it.each<[string, number, string]>([
         ['not obtained', 0, 'var(--kicker-rarity-off)'],
-        [
-            'level 1 of 7, start of the ramp',
-            1,
-            'color-mix(in srgb, var(--kicker-rarity-ramp-end) 0%, var(--kicker-rarity-ramp-start))',
-        ],
-        ['level 3 of 7', 3, 'color-mix(in srgb, var(--kicker-rarity-ramp-end) 50%, var(--kicker-rarity-ramp-start))'],
-        [
-            'level 5 of 7, full ink',
-            5,
-            'color-mix(in srgb, var(--kicker-rarity-ramp-end) 100%, var(--kicker-rarity-ramp-start))',
-        ],
-        ['level 6 of 7, penultimate', 6, 'var(--kicker-rarity-penultimate)'],
+        ['level 1 of 7, first stop (grey)', 1, 'var(--kicker-rarity-scale-0)'],
+        ['level 2 of 7', 2, 'color-mix(in oklch, var(--kicker-rarity-scale-1) 80%, var(--kicker-rarity-scale-0))'],
+        ['level 3 of 7', 3, 'color-mix(in oklch, var(--kicker-rarity-scale-2) 60%, var(--kicker-rarity-scale-1))'],
+        ['level 4 of 7', 4, 'color-mix(in oklch, var(--kicker-rarity-scale-3) 40%, var(--kicker-rarity-scale-2))'],
+        ['level 5 of 7', 5, 'color-mix(in oklch, var(--kicker-rarity-scale-4) 20%, var(--kicker-rarity-scale-3))'],
+        ['level 6 of 7, penultimate on the last stop (raspberry)', 6, 'var(--kicker-rarity-scale-4)'],
         ['level 7 of 7, top', 7, 'var(--kicker-rarity-top)'],
     ])('colours %s', (_, level, expected) => {
         expect(getRarityColor(getRarity(level, 7))).toBe(expected);
     });
 
-    it('rounds the share of ink to 2 decimals', () => {
+    it('puts each level 1 to 5 of a 6-level achievement on its own stop', () => {
+        expect([1, 2, 3, 4, 5].map((level) => getRarityColor(getRarity(level, 6)))).toEqual(
+            [0, 1, 2, 3, 4].map((index) => `var(--kicker-rarity-scale-${index})`)
+        );
+    });
+
+    it('puts the penultimate of a 2-level achievement on the last stop', () => {
+        expect(getRarityColor(getRarity(1, 2))).toBe('var(--kicker-rarity-scale-4)');
+    });
+
+    it('rounds the share between two stops to 2 decimals', () => {
+        // Level 2 of 11: position 1 / 9, that is 4 / 9 of the first segment
         expect(getRarityColor(getRarity(2, 11))).toBe(
-            'color-mix(in srgb, var(--kicker-rarity-ramp-end) 12.5%, var(--kicker-rarity-ramp-start))'
-        );
-        expect(getRarityColor(getRarity(2, 5))).toBe(
-            'color-mix(in srgb, var(--kicker-rarity-ramp-end) 50%, var(--kicker-rarity-ramp-start))'
-        );
-        // 1 / 3 of ink for level 2 of 6
-        expect(getRarityColor(getRarity(2, 6))).toBe(
-            'color-mix(in srgb, var(--kicker-rarity-ramp-end) 33.33%, var(--kicker-rarity-ramp-start))'
+            'color-mix(in oklch, var(--kicker-rarity-scale-1) 44.44%, var(--kicker-rarity-scale-0))'
         );
     });
 });

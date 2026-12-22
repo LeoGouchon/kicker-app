@@ -292,6 +292,15 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   326 px). La colonne compacte en `1fr` prenait la largeur des lignes non coupées ; elle passe en `minmax(0, 1fr)`, et
   le nom ou le libellé trop long est coupé par une ellipse. Mesuré dans Edge sur une vraie page joueur, en sombre :
   cartes à la largeur de la grille à 360 et 320 px. Commit `fix(achievement): keep the compact cards within the screen`.
+- **Retours de revue (brief amendé le 22/12/2026)** : l'utilisateur a demandé des échelles de teintes à comparer
+  (jusqu'à 12 niveaux, certains succès en ont 6). Page de comparaison de cinq échelles en sombre et en clair
+  (artefact « Échelles de teintes des succès ») ; choix : **B, rareté de jeu**. Cinq repères par mode dans
+  `PALETTES.rarityScale` (OKLCH, teintes 160/195/255/300/345°, clarté qui s'éloigne du conteneur), posés en
+  `--kicker-rarity-scale-0..4`. `getRarityColor` répartit les niveaux 1 à N − 1 sur l'échelle et mélange deux
+  repères voisins `in oklch` (la teinte tourne au lieu de griser). L'avant-dernier prend le framboise (fin de
+  l'échelle) au lieu de l'ambre atténué : `rarityPenultimate`, `rarityRampStart` et `--kicker-rarity-ramp-*`
+  supprimés. `inkRatio` renommé `rampRatio` (il n'y a plus d'encre). Tests : contraste des repères ≥ 3 sur la carte
+  la plus teintée (14 %) et strictement croissant, valeurs de `getRarityColor` sur 7, 6, 2 et 11 niveaux.
 
 ## Raccourcis
 

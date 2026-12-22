@@ -31,7 +31,7 @@ porteuse de sens. Aucune URL, aucun parcours ni aucune donnée ne change.
   | Défaite, perte (terracotta)| `#e2725b`            | `#a8482a`                        |
   | Sommet de succès (ambre)   | `#f2a93b`            | `#8f5400`                        |
   | Or du sommet (dégradé)     | `#ffd83d` → `#f2a93b`, icône `#0d0e0e` | idem                |
-  | Avant-dernier (ambre atténué) | `#99742e`         | `#aa7e3d`                        |
+  | Échelle des niveaux (gris, sarcelle, bleu, violet, framboise) | `#6f7772` `#239a9a` `#619eea` `#bd9afb` `#faa5d5` | `#808884` `#248a8a` `#326eb7` `#6e4aa4` `#8e2269` |
 
 - **Une couleur, un sens** :
     - **lime** = positif uniquement : victoire, gain d'ELO, haut de classement ;
@@ -133,9 +133,12 @@ Un élément réservé reste conditionné dans le rendu, jamais masqué par CSS 
 - **Rareté relative au succès** (écart accepté à « style seul », voir Décisions). Pour un succès à N niveaux :
     - **dernier niveau (sommet)** : ambre, symbole `✦`, tous les crans ; ses surfaces (fond, pastilles) passent en
       dégradé or, du jaune à l'ambre ;
-    - **avant-dernier niveau** : ambre atténué, symbole `❖` ;
-    - **niveaux 1 à N − 2** : une teinte propre à chaque niveau, répartie régulièrement du gris au framboise
-      pleine selon le total. Ils sont groupés par symbole : on pose m = N − 2 ; le groupe bas `◈` compte round(2m/3)
+    - **avant-dernier niveau** : framboise, dernier repère de l'échelle, symbole `❖` ;
+    - **niveaux 1 à N − 1** (amendement du 22/12/2026, échelle « rareté de jeu » choisie sur comparaison) : une teinte
+      propre à chaque niveau sur l'échelle gris → sarcelle → bleu → violet → framboise, répartie régulièrement selon le
+      total (le niveau 1 sur le gris, l'avant-dernier sur le framboise, mélange OKLCH entre deux repères). Sur 6
+      niveaux, les niveaux 1 à 5 tombent chacun sur un repère. Le contraste monte avec le niveau dans les deux modes.
+      Les niveaux 1 à N − 2 Ils sont groupés par symbole : on pose m = N − 2 ; le groupe bas `◈` compte round(2m/3)
       niveaux, et le groupe haut `◆` prend le reste.
 
       | Niveaux | Groupes (bas, haut, avant-dernier, sommet) |

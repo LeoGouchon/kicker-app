@@ -88,8 +88,8 @@ export type Rarity = {
     steps: number;
     // Steps of the whole gauge, at least 1
     total: number;
-    // Share of ink on the ramp, from 0 to 1; only for the low and high tiers
-    inkRatio: number | null;
+    // Position among levels 1 to N - 2, from 0 to 1; only for the low and high tiers
+    rampRatio: number | null;
 };
 
 export type AchievementLevelView = {
@@ -132,15 +132,16 @@ const getLowGroupSize = (rampLength: number): number => Math.round((2 * rampLeng
 export const getRarity = (level: number, total: number): Rarity => {
     const gaugeTotal = Math.max(total, 1);
 
-    if (level <= 0) return { tier: 'none', glyph: GLYPHS.NONE, steps: 0, total: gaugeTotal, inkRatio: null };
-    if (level >= total) return { tier: 'top', glyph: GLYPHS.TOP, steps: gaugeTotal, total: gaugeTotal, inkRatio: null };
+    if (level <= 0) return { tier: 'none', glyph: GLYPHS.NONE, steps: 0, total: gaugeTotal, rampRatio: null };
+    if (level >= total)
+        return { tier: 'top', glyph: GLYPHS.TOP, steps: gaugeTotal, total: gaugeTotal, rampRatio: null };
     if (level === total - 1) {
-        return { tier: 'penultimate', glyph: GLYPHS.PENULTIMATE, steps: level, total: gaugeTotal, inkRatio: null };
+        return { tier: 'penultimate', glyph: GLYPHS.PENULTIMATE, steps: level, total: gaugeTotal, rampRatio: null };
     }
 
-    // Levels 1 to m = total - 2 are spread evenly on the ink ramp
+    // Levels 1 to m = total - 2 are spread evenly from 0 to 1
     const rampLength = total - 2;
-    const inkRatio = rampLength === 1 ? 1 : (level - 1) / (rampLength - 1);
+    const rampRatio = rampLength === 1 ? 1 : (level - 1) / (rampLength - 1);
     const isLow = level <= getLowGroupSize(rampLength);
 
     return {
@@ -148,12 +149,16 @@ export const getRarity = (level: number, total: number): Rarity => {
         glyph: isLow ? GLYPHS.LOW : GLYPHS.HIGH,
         steps: level,
         total: gaugeTotal,
-        inkRatio,
+        rampRatio,
     };
 };
 
 // Rounded to 2 decimals: neighbouring levels stay distinct below 10 000 levels
 const toPercent = (ratio: number): number => Math.round(ratio * 10_000) / 100;
+
+// Stops of the rarity scale set by the theme (grey, teal, blue, violet, raspberry), from level 1 to the penultimate
+const SCALE_SEGMENT_COUNT = 4;
+const getScaleStop = (index: number): string => `var(--kicker-rarity-scale-${index})`;
 
 export const getRarityColor = (rarity: Rarity): string => {
     switch (rarity.tier) {
@@ -161,10 +166,17 @@ export const getRarityColor = (rarity: Rarity): string => {
             return 'var(--kicker-rarity-off)';
         case 'top':
             return 'var(--kicker-rarity-top)';
-        case 'penultimate':
-            return 'var(--kicker-rarity-penultimate)';
-        default:
-            return `color-mix(in srgb, var(--kicker-rarity-ramp-end) ${toPercent(rarity.inkRatio ?? 0)}%, var(--kicker-rarity-ramp-start))`;
+        default: {
+            // Level 1 sits on the first stop and the penultimate on the last; the others are spread evenly between
+            // them, mixed in OKLCH so that the hue turns from one stop to the next instead of greying
+            const position = rarity.total <= 2 ? 1 : (rarity.steps - 1) / (rarity.total - 2);
+            const index = Math.min(Math.floor(position * SCALE_SEGMENT_COUNT), SCALE_SEGMENT_COUNT - 1);
+            const share = toPercent(position * SCALE_SEGMENT_COUNT - index);
+
+            if (share === 0) return getScaleStop(index);
+            if (share === 100) return getScaleStop(index + 1);
+            return `color-mix(in oklch, ${getScaleStop(index + 1)} ${share}%, ${getScaleStop(index)})`;
+        }
     }
 };
 
@@ -184,7 +196,7 @@ export const getRarityTintPercent = (rarity: Rarity): number => {
         case 'penultimate':
             return PENULTIMATE_TINT;
         default:
-            return Math.round(RAMP_TINT_START + (RAMP_TINT_END - RAMP_TINT_START) * (rarity.inkRatio ?? 0));
+            return Math.round(RAMP_TINT_START + (RAMP_TINT_END - RAMP_TINT_START) * (rarity.rampRatio ?? 0));
     }
 };
 

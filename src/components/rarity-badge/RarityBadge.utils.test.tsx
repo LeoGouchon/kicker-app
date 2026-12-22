@@ -10,7 +10,7 @@ describe('getRarityTint', () => {
     });
 
     it('keeps a colour that is itself a mix', () => {
-        const rampColor = 'color-mix(in srgb, var(--kicker-rarity-ramp-end) 50%, var(--kicker-rarity-ramp-start))';
+        const rampColor = 'color-mix(in oklch, var(--kicker-rarity-scale-1) 50%, var(--kicker-rarity-scale-0))';
 
         expect(getRarityTint(rampColor, 15)).toBe(
             `color-mix(in srgb, ${rampColor} 15%, var(--ant-color-bg-container))`

@@ -126,7 +126,11 @@ const getTextPairs = (p: ModePalette): [string, string, string][] => [
     ['"Non obtenu" on container', p.inkSecondary, p.container],
     // Strongest tints of an achievement: both ends of its top card gradient (18 %) and of its top level badge (35 %)
     ['secondary text on a top achievement card (amber end)', p.inkSecondary, mixHex(p.container, p.rarityTop, 0.18)],
-    ['secondary text on a top achievement card (gold end)', p.inkSecondary, mixHex(p.container, RARITY_GOLD.from, 0.18)],
+    [
+        'secondary text on a top achievement card (gold end)',
+        p.inkSecondary,
+        mixHex(p.container, RARITY_GOLD.from, 0.18),
+    ],
     ['level text on a top level badge (amber end)', p.ink, mixHex(p.container, p.rarityTop, 0.35)],
     ['level text on a top level badge (gold end)', p.ink, mixHex(p.container, RARITY_GOLD.from, 0.35)],
 ];
@@ -138,13 +142,16 @@ const getGraphicPairs = (p: ModePalette): [string, string, string][] => [
     ['negative on container (bottom outline)', p.negative, p.container],
     ['border on container', p.border, p.container],
     ['rarity top on container', p.rarityTop, p.container],
-    ['rarity penultimate on container', p.rarityPenultimate, p.container],
-    ['rarity ramp start on container', p.rarityRampStart, p.container],
+    // A scale stop on the strongest tint below the top: the penultimate card (14 %)
+    ...p.rarityScale.map((colour, index): [string, string, string] => [
+        `rarity scale stop ${index} on its tinted card`,
+        colour,
+        mixHex(p.container, colour, 0.14),
+    ]),
     ['icon cut out of a top badge (gold end)', RARITY_GOLD.on, RARITY_GOLD.from],
     ['icon cut out of a top badge (amber end)', RARITY_GOLD.on, RARITY_GOLD.to],
     ['top glyph on a top level badge', p.rarityTop, mixHex(p.container, p.rarityTop, 0.35)],
     ['top glyph on the gold end of a top level badge', p.rarityTop, mixHex(p.container, RARITY_GOLD.from, 0.35)],
-    ['raspberry end of the achievement ramp on container', p.accent, p.container],
 ];
 
 const buildCases = (getPairs: typeof getTextPairs): ContrastCase[] =>
@@ -165,22 +172,17 @@ describe('contrast (graphics, >= 3)', () => {
         expect(getContrastRatio(foreground, background)).toBeGreaterThanOrEqual(3);
     });
 
-    it.each(MODES)(
-        'gives each of the 9 ramp levels of an 11-level achievement, grey to raspberry, a strictly rising contrast in %s mode',
-        (mode) => {
-            const p = PALETTES[mode];
-            const ratios = Array.from({ length: 9 }, (_, index) =>
-                getContrastRatio(mixHex(p.rarityRampStart, p.accent, index / 8), p.container)
-            );
+    it.each(MODES)('gives the 5 stops of the rarity scale a strictly rising contrast in %s mode', (mode) => {
+        const p = PALETTES[mode];
+        const ratios = p.rarityScale.map((colour) => getContrastRatio(colour, p.container));
 
-            ratios.forEach((ratio, index) => {
-                expect(ratio).toBeGreaterThanOrEqual(3);
-                if (index > 0) {
-                    expect(ratio).toBeGreaterThan(ratios[index - 1]);
-                }
-            });
-        }
-    );
+        ratios.forEach((ratio, index) => {
+            expect(ratio).toBeGreaterThanOrEqual(3);
+            if (index > 0) {
+                expect(ratio).toBeGreaterThan(ratios[index - 1]);
+            }
+        });
+    });
 });
 
 describe('getPanelThemeConfig', () => {

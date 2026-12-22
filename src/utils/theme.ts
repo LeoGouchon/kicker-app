@@ -12,8 +12,8 @@ export const FONT_DISPLAY = '\'Unbounded Variable\', \'JetBrains Mono Variable\'
 export const FONT_SYMBOLS = '\'Kicker Symbols\'';
 
 // "Forest and lime" palette: neutrals (green-tinted in light, near-black in dark), lime for positive, terracotta for
-// negative, amber for achievement tops (gold gradient at the very top), raspberry for the achievement ramp. Action (yellow, 56°) and accent (raspberry, 326°) come from the square of the
-// sider's forest green (146°). Yellow is unreadable as text on a light surface: in light mode it is only a fill
+// negative, a game-like rarity scale for achievement levels (grey, teal, blue, violet, raspberry) crowned in gold.
+// Action (yellow, 56°) and accent (raspberry, 326°) come from the square of the sider's forest green (146°). Yellow is unreadable as text on a light surface: in light mode it is only a fill
 // (`actionFill`, primary buttons, selected segment) and text-like action (links, focus, checked controls) is ink.
 type Palette = {
     page: string;
@@ -28,9 +28,10 @@ type Palette = {
     negative: string;
     negativeOn: string;
     rarityTop: string;
-    rarityPenultimate: string;
     rarityOff: string;
-    rarityRampStart: string;
+    // Stops of the level scale, from level 1 to the penultimate: grey, teal, blue, violet, raspberry. Taken from
+    // OKLCH with a lightness that moves away from the container, so the contrast rises with the level
+    rarityScale: readonly [string, string, string, string, string];
     action: string;
     actionFill: string;
     actionOn: string;
@@ -52,9 +53,8 @@ export const PALETTES: Record<ThemeMode, Palette> = {
         negative: '#e2725b',
         negativeOn: '#0d0e0e',
         rarityTop: '#f2a93b',
-        rarityPenultimate: '#99742e',
         rarityOff: '#3c423f',
-        rarityRampStart: '#636a66',
+        rarityScale: ['#6f7772', '#239a9a', '#619eea', '#bd9afb', '#faa5d5'],
         action: '#ffd83d',
         actionFill: '#ffd83d',
         actionOn: '#0d0e0e',
@@ -74,9 +74,8 @@ export const PALETTES: Record<ThemeMode, Palette> = {
         negative: '#a8482a',
         negativeOn: '#f9fbf5',
         rarityTop: '#8f5400',
-        rarityPenultimate: '#aa7e3d',
         rarityOff: '#c2cec5',
-        rarityRampStart: '#7d9284',
+        rarityScale: ['#808884', '#248a8a', '#326eb7', '#6e4aa4', '#8e2269'],
         action: '#10291b',
         actionFill: '#ffd83d',
         actionOn: '#10291b',
@@ -329,11 +328,8 @@ export const getKickerCssVariables = (mode: ThemeMode): Record<string, string> =
         '--kicker-negative': palette.negative,
         '--kicker-negative-on': palette.negativeOn,
         '--kicker-rarity-top': palette.rarityTop,
-        '--kicker-rarity-penultimate': palette.rarityPenultimate,
         '--kicker-rarity-off': palette.rarityOff,
-        '--kicker-rarity-ramp-start': palette.rarityRampStart,
-        // The ramp of an achievement climbs from grey to raspberry, then the penultimate and top turn amber and gold
-        '--kicker-rarity-ramp-end': palette.accent,
+        ...Object.fromEntries(palette.rarityScale.map((colour, index) => [`--kicker-rarity-scale-${index}`, colour])),
         '--kicker-rarity-gold-from': RARITY_GOLD.from,
         '--kicker-rarity-gold-to': RARITY_GOLD.to,
         '--kicker-rarity-gold-on': RARITY_GOLD.on,
