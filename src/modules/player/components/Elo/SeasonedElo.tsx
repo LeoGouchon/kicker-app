@@ -15,7 +15,7 @@ import {
     QUARTILE_FILL_ALPHA,
     roundTickToStep,
 } from '../../../../utils/chart.ts';
-import { getCurrentSeason } from '../../../../utils/currentSeason.ts';
+import { getCurrentSeason, getSeasonProgress } from '../../../../utils/currentSeason.ts';
 import {
     SeasonedEloChartWrapper,
     SeasonedEloEmpty,
@@ -47,15 +47,6 @@ export type AllTimeStats = {
     losses: number | null;
     rank: number;
     eloHistory: EloHistory[];
-};
-
-const getSeasonProgress = () => {
-    const now = new Date();
-    const startMonth = Math.floor(now.getMonth() / 3) * 3;
-    const start = new Date(now.getFullYear(), startMonth, 1);
-    const end = new Date(start);
-    end.setMonth(start.getMonth() + 3);
-    return Math.min(1, Math.max(0, (now.getTime() - start.getTime()) / (end.getTime() - start.getTime())));
 };
 
 const normalizeEloToPercent = (eloHistory: EloHistory[], seasonProgress = 1) => {
