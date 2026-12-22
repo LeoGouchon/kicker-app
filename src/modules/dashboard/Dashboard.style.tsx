@@ -1,6 +1,28 @@
 import styled from '@emotion/styled';
 import { Flex, Typography } from 'antd';
 
+// Below this width of its own, the grid cuts the names of the ranking beside the history: the viewport width says nothing
+// about the room left by the sider
+const SINGLE_COLUMN_MAX_WIDTH = '930px';
+// Room for two player names around the score of the history card
+const SIDE_COLUMN_MIN_WIDTH = '340px';
+
+export const DashboardGridContainer = styled.div`
+    container-type: inline-size;
+    width: 100%;
+`;
+
+// One grid for all the cards, so that those of a column stay aligned at every width
+export const DashboardGrid = styled.div`
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(${SIDE_COLUMN_MIN_WIDTH}, 1fr);
+    gap: var(--ant-margin);
+
+    @container (max-width: ${SINGLE_COLUMN_MAX_WIDTH}) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+`;
+
 export const DashboardCardContent = styled(Flex)`
     min-height: 104px;
 `;

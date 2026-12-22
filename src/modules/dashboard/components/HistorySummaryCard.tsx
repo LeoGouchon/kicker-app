@@ -44,7 +44,7 @@ export const HistorySummaryCard = () => {
     }
 
     return (
-        <DashboardCard flex={1} onActivate={() => navigate(ROUTES.HISTORY)}>
+        <DashboardCard onActivate={() => navigate(ROUTES.HISTORY)}>
             <DashboardCardContent vertical justify="space-between" gap="middle">
                 <DashboardCardTitle level={4}>Historique</DashboardCardTitle>
                 {content}

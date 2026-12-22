@@ -37,6 +37,9 @@
   actualisation qui réordonne les lignes dans ce délai peut rejouer leur entrée.
 - **Tâche 7** : après l'échec d'une saison, « Réessayer » fait revenir l'ancien classement, qui rejoue sa cascade avant celle
   du nouveau ; cas non tranché par le brief, laissé tel quel ; coût : une animation de trop.
+- **Hors périmètre, à la demande de l'utilisateur** : les quatre cartes de l'accueil partagent une grille (commit
+  `fix(dashboard): align the cards on a shared grid`) ; entre 768 et 1000 px, les noms de l'historique débordaient de leur
+  carte ; coût : l'accueil est à vérifier aussi, à plusieurs largeurs, menu replié et déplié.
 
 ## Raccourcis
 
