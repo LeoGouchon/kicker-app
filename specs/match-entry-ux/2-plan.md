@@ -438,3 +438,81 @@ isSubmitting: boolean }`. `undefined` = rien n'a été envoyé.
 - [ ] **Étape 7** : preuves, puis commit `feat(new-match): serve match entry from a single public page`.
 - [ ] **Étape 8** : noter au journal, pour l'utilisateur, ce qui revient au dépôt hubscore : terme « Derniers à avoir joué »
       au glossaire, dettes « liste des joueurs sans tri stable » et « scores 10 - 10 et 12 - 10 acceptés ».
+
+---
+
+## Corrections après vérification
+
+Sept problèmes relevés dans [4-verification.md](4-verification.md) (constats 1 à 7), à corriger avant la PR. Décision de
+l'utilisateur : tout corriger. Chaque test ajouté doit d'abord échouer sur le code actuel.
+
+### Tâche 10 : historique à jour après un échec d'envoi
+
+**Fichiers** : `src/hooks/useApiEndPoint/useMatch.ts`, `NM/hooks/useSubmitMatch.test.tsx`
+
+- [ ] **Étape 1** : test : une liste de matchs en cache et encore fraîche, un envoi sans réponse → la liste est marquée
+      périmée, donc redemandée à l'ouverture de l'historique.
+- [ ] **Étape 2** : `useCreateMatch` et `useCreatePublicMatch` : `onError` invalide `matchKeys.all`, sans renvoyer la
+      promesse (le message d'échec ne doit pas attendre).
+- [ ] **Étape 3** : preuves, puis commit `fix(new-match): refresh the matches after a failed save`.
+
+### Tâche 11 : saisie bloquée pendant l'envoi
+
+**Fichiers** : `NM/NewMatch.tsx`, `NM/NewMatch.saving.test.tsx`, au besoin `PlayerSlot.tsx`
+
+- [ ] **Étape 1** : test : pendant l'envoi, les scores, les cases, leurs croix, le choix 1 contre 1 ou 2 contre 2 et le code
+      ne sont pas modifiables ; ils le redeviennent après un échec, saisie gardée.
+- [ ] **Étape 2** : `disabled={isSubmitting}` sur le formulaire. Le bouton « Enregistrer » garde `disabled={false}`, pour ne
+      pas perdre le focus. Vérifier que les boutons de `PlayerSlot` suivent l'état du formulaire.
+- [ ] **Étape 3** : dans le navigateur, à 360 px : pas de saut de mise en page, contrastes corrects dans les deux thèmes.
+- [ ] **Étape 4** : preuves, puis commit `fix(new-match): lock the entry while saving`.
+
+### Tâche 12 : résultat visible quand on quitte la page
+
+**Fichiers** : `NM/NewMatch.tsx` ou `NM/hooks/useSubmitMatch.tsx`, et le test correspondant
+
+- [ ] **Étape 1** : test : la page est démontée pendant l'envoi, puis l'API répond 500 → le texte prévu s'affiche ; même chose
+      pour un succès.
+- [ ] **Étape 2** : si la page n'est plus affichée à la fin de l'envoi, montrer le résultat par `message.success` ou
+      `message.error` (`App.useApp()`), avec les textes de `SAVE_FAILURE_MESSAGES`. Sur la page, rien ne change : bandeau
+      seul, pas de `message`. Attention au double montage de `StrictMode`.
+- [ ] **Étape 3** : preuves, puis commit `fix(new-match): report the result after leaving the page`.
+
+### Tâche 13 : test probant du code absent de la console
+
+**Fichiers** : `NM/NewMatch.saving.test.tsx`
+
+- [ ] **Étape 1** : l'erreur simulée porte le code dans `config.data`, comme une vraie erreur axios, et la recherche du code
+      parcourt les objets passés à la console, pas leur conversion en texte.
+- [ ] **Étape 2** : prouver que le test échoue si l'on ajoute `console.error(error)` dans l'envoi, puis retirer cet ajout.
+- [ ] **Étape 3** : preuves, puis commit `test(new-match): prove the code stays out of the console`.
+
+### Tâche 14 : bandeau de succès sans attendre les listes
+
+**Fichiers** : `src/hooks/useApiEndPoint/useMatch.ts`, `docs/architecture/data-fetching.md`,
+`docs/conventions/api-hooks.md`, et un test
+
+- [ ] **Étape 1** : test : après l'envoi, la relecture des listes ne répond pas → le succès est quand même renvoyé.
+- [ ] **Étape 2** : les deux mutations d'enregistrement lancent `invalidateAfterMatchCreated` sans renvoyer sa promesse.
+- [ ] **Étape 3** : noter cette exception à la convention, et sa raison, dans la doc.
+- [ ] **Étape 4** : preuves, puis commit `fix(new-match): confirm the save without waiting for the lists`.
+
+### Tâche 15 : panneau de joueurs hors ligne
+
+**Fichiers** : `src/hooks/useApiEndPoint/usePlayer.ts`, `PlayerPanel.tsx`, `PlayerPanel.test.tsx`
+
+- [ ] **Étape 1** : test : hors ligne avant l'ouverture (`onlineManager.setOnline(false)`, rétabli après le test) → message
+      « Impossible de charger les joueurs. » et « Réessayer » ; de retour en ligne, « Réessayer » affiche la liste.
+- [ ] **Étape 2** : `networkMode: 'always'` dans `useGetAllPlayers` ; le panneau n'attend plus les matchs quand leur
+      `fetchStatus` vaut `paused`.
+- [ ] **Étape 3** : preuves, puis commit `fix(new-match): show an error when the players cannot load offline`.
+
+### Tâche 16 : barre de défilement des scores
+
+**Fichiers** : `ScorePicker.style.tsx`
+
+- [ ] **Étape 1** : la barre de la rangée suit le thème (tokens antd) ou disparaît, le fondu signalant déjà la suite. La
+      rangée doit rester défilable à la souris et au clavier.
+- [ ] **Étape 2** : dans le navigateur, à 800 px dans les deux thèmes et à 360 px : plus de barre blanche, 0 toujours
+      atteignable.
+- [ ] **Étape 3** : preuves, puis commit `fix(new-match): match the score scrollbar to the theme`.
