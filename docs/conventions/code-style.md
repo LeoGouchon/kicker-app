@@ -50,7 +50,7 @@ Prettier ou ESLint corrigent.
     Ou une simple union quand il n'y a pas besoin de valeurs au runtime :
     `type AuthState = 'initializing' | 'authenticated'`. ✅
 - **`type` plutôt qu'`interface`.** `interface` est réservé à l'augmentation de module (`declare module 'axios'`,
-  `emotion.d.ts`). ⚠️ `UserContextType` et `ThemeContextType` sont encore des `interface`.
+  `emotion.d.ts`).
 - **Pas d'assertion non-null `!`** pour masquer un cas possible. Valider la donnée, ou utiliser `enabled` dans une
   query. Exception tolérée : `document.getElementById('root')!` dans `main.tsx`.
 - **Type de retour explicite** pour les fonctions exportées de `utils` et les `queryFn` (`Promise<T>`).
