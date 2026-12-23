@@ -516,3 +516,38 @@ l'utilisateur : tout corriger. Chaque test ajouté doit d'abord échouer sur le 
 - [ ] **Étape 2** : dans le navigateur, à 800 px dans les deux thèmes et à 360 px : plus de barre blanche, 0 toujours
       atteignable.
 - [ ] **Étape 3** : preuves, puis commit `fix(new-match): match the score scrollbar to the theme`.
+
+## Corrections après la seconde vérification
+
+Trois constats de [4-verification.md](4-verification.md) (1 à 3), à corriger avant la PR. Décision de l'utilisateur. Chaque
+test ajouté ou modifié doit d'abord échouer sur le code actuel. Exécution dans la conversation.
+
+### Tâche 17 : envoi limité dans le temps
+
+**Fichiers** : `src/hooks/useApiEndPoint/useMatch.ts`, `NM/hooks/useSubmitMatch.test.tsx`, `NM/NewMatch.saving.test.tsx`,
+`docs/architecture/data-fetching.md`
+
+- [ ] **Étape 1** : tests : les deux envois partent avec `timeout: 30_000`.
+- [ ] **Étape 2** : ajouter cette limite aux deux `POST`. Un dépassement est une erreur sans réponse, donc le texte « Pas de
+      réponse » s'affiche et la saisie est rendue.
+- [ ] **Étape 3** : preuves, puis commit `fix(new-match): stop waiting for a frozen save`.
+
+### Tâche 18 : joueurs affichés sans attendre des matchs muets
+
+**Fichiers** : `src/hooks/useApiEndPoint/useMatch.ts`, `NM/NewMatch.tsx`, `NM/NewMatch.utils.tsx`, `PlayerPanel.tsx`,
+`PlayerPanel.test.tsx`
+
+- [ ] **Étape 1** : test : la lecture des derniers matchs du panneau part avec `timeout: 5000`. L'affichage de la liste dès le
+      premier échec est déjà testé.
+- [ ] **Étape 2** : `useGetMatches` accepte un `timeout` facultatif, donné seulement par la page de saisie : l'accueil,
+      l'historique et la fiche joueur gardent leur comportement.
+- [ ] **Étape 3** : preuves, puis commit `fix(new-match): show the players when the matches do not answer`.
+
+### Tâche 19 : focus gardé pendant l'envoi
+
+**Fichiers** : `NM/NewMatch.tsx`, `NM/NewMatch.saving.test.tsx`
+
+- [ ] **Étape 1** : test : Entrée dans le champ du code → le focus est sur « Enregistrer » pendant l'envoi et après un échec.
+- [ ] **Étape 2** : donner le focus au bouton « Enregistrer », jamais désactivé, au début de l'envoi. Vaut aussi pour Entrée
+      sur un score.
+- [ ] **Étape 3** : preuves, puis commit `fix(new-match): keep the focus while saving`.

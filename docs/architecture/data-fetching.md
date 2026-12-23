@@ -41,7 +41,10 @@ export const api = import.meta.env.VITE_MOCK_API === 'true' ? mockApi : realApi;
     - les matchs ont `staleTime` 1 min et `placeholderData: keepPreviousData` (pagination fluide) ;
     - le classement (`useGetGlobalStats`) a aussi `placeholderData: keepPreviousData` : l'ancien reste affiché pendant
       le chargement d'une autre saison ;
-    - la matrice de score a `staleTime` 1 h.
+    - la matrice de score a `staleTime` 1 h ;
+    - la liste complète des joueurs (`useGetAllPlayers`) a `networkMode: 'always'` : hors ligne, elle échoue avec une erreur
+      à afficher au lieu de rester en pause. Ce mode coupe `refetchOnReconnect`, remis à `true` pour que la liste revienne
+      seule au retour du réseau.
 - **Enregistrement d'un match** (`useCreateMatch`, `useCreatePublicMatch`, `useFetchLatestMatches`) :
     - `networkMode: 'always'` : hors ligne, la requête échoue tout de suite. Avec la valeur par défaut, TanStack Query la
       mettrait en pause et enverrait le match seul au retour du réseau ;
