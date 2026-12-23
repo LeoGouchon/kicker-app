@@ -1,6 +1,6 @@
 # Journal d'exécution : ergonomie de l'enregistrement d'un match
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -212,6 +212,8 @@ Hors de ce dépôt, à faire par l'utilisateur :
   scores aux couleurs du thème, et un test qui prouve que le code reste hors de la console.
 - Trois constats de la seconde vérification sont corrigés (tâches 17 à 19) : envoi limité à 30 s, joueurs affichés même si les
   derniers matchs ne répondent pas, focus gardé quand on envoie avec Entrée.
+- Le constat retenu de la troisième vérification est corrigé (tâche 20) : si les joueurs ne répondent pas, un message et
+  « Réessayer » s'affichent après 10 s.
 
 La vérification doit regarder d'abord :
 
