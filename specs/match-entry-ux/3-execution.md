@@ -41,6 +41,8 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   retour arrière sans boucle, menu et accueil vers `/new-match`, les trois autres routes protégées le restent ; les 93
   contrôles de la page passent sur la vraie route. Non vérifié : la vraie API, une vraie connexion OIDC, les rôles
   `MODERATOR` et `ADMIN`, Safari iOS, Firefox.
+- **Retours de l'utilisateur** : faits. Commit `fix(new-match): apply feedback on banner, player panel and widths`. Vérification :
+  lint, build, tests ok (683 tests), panneau et page remesurés dans Edge avec une API simulée, à 360 et 1440 px.
 
 ## Décisions
 
@@ -110,6 +112,13 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 9** : un passage des preuves a échoué, deux tests dépassant 5 s (`SeasonStats`, que la branche ne touche pas, et
   `TeamCard`), et la mesure des routes a dépassé son délai ; le poste était chargé. Relancés sans rien changer, tous passent
   (2,1 s pour ces deux tests lancés à part) ; des échecs restent possibles sur une machine chargée.
+- **Retours de l'utilisateur** : bandeau de succès en vert lime dans les deux thèmes ; remplace le gris-vert de la tâche 7.
+- **Retours de l'utilisateur** : à partir de `md`, le panneau de joueurs est une fenêtre centrée de 640 px, sur trois colonnes, au
+  lieu du tiroir à droite du plan ; sous `md`, il reste un tiroir en bas.
+- **Retours de l'utilisateur** : le texte jaune des cases survolées, illisible en thème clair, venait du thème ; corrigé dans
+  `theme.ts`, donc pour tous les boutons ordinaires de l'app, menu et en-tête compris.
+- **Retours de l'utilisateur** : formulaire limité à 640 px, juste assez pour les 11 scores sur une ligne ; le bandeau suit cette
+  largeur, et un texte long y passe sur deux lignes. Le projet n'a pas de convention de largeur des champs.
 
 ## Raccourcis
 
@@ -134,7 +143,8 @@ Hors de ce dépôt, à faire par l'utilisateur :
 La vérification doit regarder d'abord :
 
 - un vrai téléphone (Safari iOS surtout), clavier ouvert : barre « Enregistrer » collée, panneau, champ du code ;
-- la couleur gris-vert du bandeau de succès en thème clair, et la hauteur du bandeau « Pas de réponse » (170 px à 360 px) ;
+- la hauteur du bandeau « Pas de réponse » (170 px à 360 px) ;
+- le survol des boutons ordinaires sur les autres pages, dont la couleur a changé en thème clair ;
 - un réseau lent ou coupé : bandeau de succès tardif, squelette sans message si la page s'ouvre hors ligne ;
 - les homonymes, coupés à environ 11 caractères dans les cases à 360 px ;
 - « Enregistrer » sous le pli à 1440 × 900 en anonyme.

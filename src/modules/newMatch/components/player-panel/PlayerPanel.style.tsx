@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { Button, Drawer, Flex, Input, Skeleton, Typography } from 'antd';
+import { Button, Drawer, Flex, Input, Modal, Skeleton, Typography } from 'antd';
 
 const TOUCH_TARGET_SIZE = 44;
 
@@ -17,6 +17,20 @@ export const PlayerPanelDrawer = styled(Drawer)`
     // No padding below: the list scrolls down to the edge of the panel
     && .ant-drawer-body {
         padding: var(--ant-padding) var(--ant-padding) 0;
+    }
+`;
+
+export const PlayerPanelModal = styled(Modal)`
+    && .ant-modal-close {
+        top: var(--ant-padding-xs);
+        inset-inline-end: var(--ant-padding-xs);
+        width: ${TOUCH_TARGET_SIZE}px;
+        height: ${TOUCH_TARGET_SIZE}px;
+    }
+
+    // Fixed, so the window neither moves nor shrinks while searching
+    && .ant-modal-body {
+        height: min(560px, 100dvh - 160px);
     }
 `;
 
@@ -62,7 +76,8 @@ export const PlayerPanelSectionTitle = styled(Typography.Title)`
 
 export const PlayerPanelGrid = styled.div`
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    // Two columns on a phone, three in the window
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: var(--ant-margin-xs);
 `;
 

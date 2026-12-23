@@ -10,6 +10,7 @@ import {
     PlayerPanelDrawer,
     PlayerPanelGrid,
     PlayerPanelList,
+    PlayerPanelModal,
     PlayerPanelPlayerButton,
     PlayerPanelRetryButton,
     PlayerPanelSearchInput,
@@ -156,34 +157,60 @@ export const PlayerPanel = ({ isOpen, slot, placedPlayers, onSelect, onClose, on
     const matches = useGetMatches({ page: 0, size: LATEST_MATCHES_COUNT });
     const title = `Équipe ${getSlotTeam(slot)}, joueur ${slot.endsWith('1') ? 1 : 2}`;
 
+    const handleOpenChange = (isVisible: boolean) => {
+        if (isVisible) return;
+        setClosingsCount((count) => count + 1);
+        onClosed();
+    };
+
+    const sharedProps = {
+        open: isOpen,
+        title,
+        closable: { 'aria-label': 'Fermer' },
+        // The page takes the focus on closing
+        focusable: { focusTriggerAfterClose: false },
+        afterOpenChange: handleOpenChange,
+    };
+
+    const content = (
+        // The key clears the search and brings the list back to the top for each slot
+        <PlayerPanelContent
+            key={slot}
+            title={title}
+            players={players}
+            matches={matches}
+            placedPlayers={placedPlayers}
+            onSelect={onSelect}
+        />
+    );
+
+    // The key resets the panel after each closing; destroyOnHidden would skip afterOpenChange when closed during the opening
+    if (!isMobile) {
+        return (
+            <PlayerPanelModal
+                key={closingsCount}
+                {...sharedProps}
+                centered
+                width={640}
+                footer={null}
+                onCancel={onClose}
+            >
+                {content}
+            </PlayerPanelModal>
+        );
+    }
+
     return (
         <PlayerPanelDrawer
-            // Reset after each closing; destroyOnHidden would skip afterOpenChange when closed during the opening
             key={closingsCount}
-            open={isOpen}
-            title={title}
-            placement={isMobile ? 'bottom' : 'right'}
-            size={isMobile ? '85%' : 'default'}
-            closable={{ 'aria-label': 'Fermer' }}
-            // The content takes the focus on opening, the page on closing
+            {...sharedProps}
+            placement="bottom"
+            size="85%"
+            // The content takes the focus on opening
             autoFocus={false}
-            focusable={{ focusTriggerAfterClose: false }}
             onClose={onClose}
-            afterOpenChange={(isVisible) => {
-                if (isVisible) return;
-                setClosingsCount((count) => count + 1);
-                onClosed();
-            }}
         >
-            {/* The key clears the search and brings the list back to the top for each slot */}
-            <PlayerPanelContent
-                key={slot}
-                title={title}
-                players={players}
-                matches={matches}
-                placedPlayers={placedPlayers}
-                onSelect={onSelect}
-            />
+            {content}
         </PlayerPanelDrawer>
     );
 };

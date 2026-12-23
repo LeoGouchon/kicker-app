@@ -15,6 +15,15 @@ export const SaveFeedbackAlert = styled(Alert)`
         padding: 0 0 0 var(--ant-padding-sm);
     }
 
+    // antd derives its success background from the text green, a dull grey-green in light mode
+    &&.ant-alert-success {
+        background-color: var(--kicker-positive-bg);
+    }
+
+    &&.ant-alert-success :is(.ant-alert-icon, .ant-alert-title, .ant-alert-close-icon, a) {
+        color: var(--kicker-positive-on);
+    }
+
     // No antd prop or token for the padding of the text alone, nor for the size of the close button
     && .ant-alert-section {
         padding: var(--ant-padding-xs) 0;

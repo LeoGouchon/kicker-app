@@ -4,8 +4,12 @@ import { Button, Form, Input, Segmented } from 'antd';
 import type { MatchFormValues } from './NewMatch.type.ts';
 
 const TOUCH_TARGET_SIZE = 44;
+// Just wide enough for the 11 scores of a team on one row
+const FORM_MAX_WIDTH = 640;
 
 export const NewMatchForm = styled(Form<MatchFormValues>)`
+    max-width: ${FORM_MAX_WIDTH}px;
+
     // Room for the stuck banner and submit bar, and for a two-line error, when a field takes the focus
     .ant-form-item :is(button, input) {
         scroll-margin-block: 120px calc(120px + env(safe-area-inset-bottom));

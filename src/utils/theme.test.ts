@@ -225,6 +225,22 @@ describe('contrast (graphics, >= 3)', () => {
     });
 });
 
+describe('hovered default button', () => {
+    it.each(MODES)('keeps its text and border readable in %s mode', (mode) => {
+        const button = getThemeConfig(mode).components?.Button ?? {};
+        const colours = [
+            button.defaultHoverColor,
+            button.defaultHoverBorderColor,
+            button.defaultActiveColor,
+            button.defaultActiveBorderColor,
+        ];
+
+        colours.forEach((colour) =>
+            expect(getContrastRatio(colour ?? '', PALETTES[mode].container)).toBeGreaterThanOrEqual(4.5)
+        );
+    });
+});
+
 describe('getPanelThemeConfig', () => {
     it.each(MODES.flatMap((mode) => PANEL_TONE_VALUES.map((tone) => [mode, tone] as const)))(
         'keeps the panel colours in a nested provider (%s mode, %s tone)',
@@ -281,6 +297,8 @@ describe('getPanelThemeConfig', () => {
         );
         expect(button.defaultBorderColor).toBe(SIDER_PALETTES[mode].border);
         expect(getContrastRatio(button.defaultColor ?? '', button.defaultBg ?? '')).toBeGreaterThanOrEqual(4.5);
+        expect(getContrastRatio(button.defaultHoverColor ?? '', SIDER_PALETTE.bg)).toBeGreaterThanOrEqual(4.5);
+        expect(getContrastRatio(button.defaultActiveColor ?? '', SIDER_PALETTE.bg)).toBeGreaterThanOrEqual(4.5);
     });
 
     it.each(MODES)('keeps a hovered danger entry readable on the forest panel in %s mode', (mode) => {
