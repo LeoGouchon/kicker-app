@@ -1,7 +1,8 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getCurrentUser, handleCallback, oauthClient } from '../auth/client.ts';
+import { getCurrentUser, handleCallback, logout, oauthClient, refreshSession } from '../auth/client.ts';
+import { renderWithProviders } from '../test/renderWithProviders.tsx';
 import { UserRole } from '../types/User.type.ts';
 import { UserProvider, useUser } from './UserContext.tsx';
 
@@ -39,7 +40,7 @@ const AuthStateProbe = () => {
 };
 
 const renderProvider = () =>
-    render(
+    renderWithProviders(
         <UserProvider>
             <AuthStateProbe />
         </UserProvider>
@@ -117,5 +118,22 @@ describe('UserProvider', () => {
         // Settles the shared profile promise, so that it does not leak into another test
         await act(async () => resolveRenewal(profile));
         expect(renderedStates).toEqual(['initializing', ...renderedStates.slice(1).map(() => 'authenticated')]);
+    });
+
+    it('stays authenticated when the token expires after a failed renewal', async () => {
+        vi.mocked(getCurrentUser).mockResolvedValue(oidcUser);
+        apiGet.mockResolvedValue(profile);
+        renderProvider();
+        await screen.findByText('authenticated');
+
+        vi.mocked(getCurrentUser).mockResolvedValue({ expired: true, expires_in: 0 } as OidcUser);
+        vi.mocked(refreshSession).mockRejectedValue(new TypeError('Failed to fetch'));
+        const [handleExpired] = vi.mocked(oauthClient.events.addAccessTokenExpired).mock.calls[0];
+        await act(async () => {
+            await handleExpired();
+        });
+
+        expect(logout).not.toHaveBeenCalled();
+        expect(screen.getByText('authenticated')).toBeInTheDocument();
     });
 });
