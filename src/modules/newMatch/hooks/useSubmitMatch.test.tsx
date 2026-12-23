@@ -208,7 +208,7 @@ describe('useSubmitMatch', () => {
             await send();
 
             await waitForOutcomes({ type: 'success', match: SAVED_MATCH });
-            expect(get).toHaveBeenCalledWith('/kicker/matches?page=0&size=10&dateOrder=descend');
+            expect(get).toHaveBeenCalledWith('/kicker/matches?page=0&size=10&dateOrder=descend', {});
         }
     );
 

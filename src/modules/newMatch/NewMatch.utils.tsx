@@ -7,6 +7,8 @@ import type { MatchFormValues, PlacedPlayers, PlayerSlotName, TeamSide, TeamSize
 export const SCORES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 export const WINNING_SCORE = 10;
 export const LATEST_MATCHES_COUNT = 5;
+// The players show without the latest matches past this delay
+export const LATEST_MATCHES_PARAMS = { page: 0, size: LATEST_MATCHES_COUNT, timeout: 5000 };
 export const SIMILAR_MATCH_WINDOW_MS = 60 * 60 * 1000;
 
 export const getScoreError = (score: number | undefined, otherScore: number | undefined): string | undefined => {

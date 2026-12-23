@@ -67,6 +67,8 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   transparent, 0 reste atteignable à la molette horizontale et aux flèches du clavier.
 - **Tâche 17** : faite. Commit `fix(new-match): stop waiting for a frozen save`. Vérification : tests vus en échec avant la
   correction, lint, build, tests ok (701 tests).
+- **Tâche 18** : faite. Commit `fix(new-match): show the players when the matches do not answer`. Vérification : test vu en
+  échec avant la correction, lint, build, tests ok (701 tests).
 
 ## Décisions
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useGetMatches } from '../../../../hooks/useApiEndPoint/useMatch.ts';
 import { useGetAllPlayers } from '../../../../hooks/useApiEndPoint/usePlayer.ts';
 import type { PlacedPlayers, PlayerSlotName } from '../../NewMatch.type.ts';
-import { getPlayerSlots, getSlotTeam, LATEST_MATCHES_COUNT } from '../../NewMatch.utils.tsx';
+import { getPlayerSlots, getSlotTeam, LATEST_MATCHES_PARAMS } from '../../NewMatch.utils.tsx';
 import {
     PlayerPanelContentWrapper,
     PlayerPanelDrawer,
@@ -156,7 +156,7 @@ export const PlayerPanel = ({ isOpen, slot, placedPlayers, onSelect, onClose, on
     const [closingsCount, setClosingsCount] = useState(0);
     // Read here rather than in the content, so they load before the panel is first opened
     const players = useGetAllPlayers();
-    const matches = useGetMatches({ page: 0, size: LATEST_MATCHES_COUNT });
+    const matches = useGetMatches(LATEST_MATCHES_PARAMS);
     const title = `Équipe ${getSlotTeam(slot)}, joueur ${slot.endsWith('1') ? 1 : 2}`;
 
     const handleOpenChange = (isVisible: boolean) => {

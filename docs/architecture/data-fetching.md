@@ -38,7 +38,8 @@ export const api = import.meta.env.VITE_MOCK_API === 'true' ? mockApi : realApi;
     - 3 retries ;
     - refetch au focus de la fenêtre.
 - **Ajustements par hook** :
-    - les matchs ont `staleTime` 1 min et `placeholderData: keepPreviousData` (pagination fluide) ;
+    - les matchs ont `staleTime` 1 min et `placeholderData: keepPreviousData` (pagination fluide). La page
+      de saisie leur donne aussi un `timeout` de 5 s, car le choix des joueurs se passe d'eux ;
     - le classement (`useGetGlobalStats`) a aussi `placeholderData: keepPreviousData` : l'ancien reste affiché pendant
       le chargement d'une autre saison ;
     - la matrice de score a `staleTime` 1 h ;

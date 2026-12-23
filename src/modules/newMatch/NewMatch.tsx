@@ -26,7 +26,7 @@ import {
     NewMatchTeamSizeSegmented,
 } from './NewMatch.style.tsx';
 import type { MatchFormValues, PlayerSlotName } from './NewMatch.type.ts';
-import { getNextEmptySlot, getPlayerSlots, LATEST_MATCHES_COUNT } from './NewMatch.utils.tsx';
+import { getNextEmptySlot, getPlayerSlots, LATEST_MATCHES_PARAMS } from './NewMatch.utils.tsx';
 
 const { useBreakpoint } = Grid;
 
@@ -45,7 +45,7 @@ export const NewMatch = () => {
     const [isPanelOpen, setIsPanelOpen] = useState(false);
     const [outcome, setOutcome] = useState<SaveOutcome>();
     const { data: players = [] } = useGetAllPlayers();
-    const { data: latestMatches } = useGetMatches({ page: 0, size: LATEST_MATCHES_COUNT });
+    const { data: latestMatches } = useGetMatches(LATEST_MATCHES_PARAMS);
 
     // Same names as in the panel, players of the latest matches included
     const { latest, others } = buildPlayerChoices(players, latestMatches?.content ?? []);

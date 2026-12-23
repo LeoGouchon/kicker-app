@@ -66,7 +66,9 @@ describe('PlayerPanel', () => {
         await screen.findByRole('button', { name: 'Zoé P' });
         expect(getSectionNames('Derniers à avoir joué')).toEqual(['Tom B', 'Léa M', 'Max D', 'Ana R']);
         expect(getSectionNames('Tous les joueurs')).toEqual(['Zoé P']);
-        expect(get).toHaveBeenCalledWith('/kicker/matches?page=0&size=5&dateOrder=descend');
+        expect(get).toHaveBeenCalledWith('/kicker/matches?page=0&size=5&dateOrder=descend', {
+            timeout: 5000,
+        });
     });
 
     it('waits for the latest matches before showing the players', async () => {

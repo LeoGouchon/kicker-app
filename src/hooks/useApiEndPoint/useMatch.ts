@@ -51,9 +51,17 @@ type UseGetMatchesParams = {
     dateOrder?: SortOrder;
     playerFilter?: PlayerFilter;
     playerIds?: string[];
+    timeout?: number;
 };
 
-export const useGetMatches = ({ page, size, dateOrder = 'descend', playerIds, playerFilter }: UseGetMatchesParams) => {
+export const useGetMatches = ({
+    page,
+    size,
+    dateOrder = 'descend',
+    playerIds,
+    playerFilter,
+    timeout,
+}: UseGetMatchesParams) => {
     const formattedPlayerIds = playerIds?.map((playerId) => `&playerIds=${playerId}`).join('') ?? '';
     const formattedDateOrder = dateOrder ? '&dateOrder=' + dateOrder : '';
     const formattedPlayerFilter = constructComplexPlayerFilter(playerFilter);
@@ -62,7 +70,8 @@ export const useGetMatches = ({ page, size, dateOrder = 'descend', playerIds, pl
         queryKey: [...matchKeys.all, page, size, dateOrder, playerIds, playerFilter],
         queryFn: async () => {
             const res = await api.get(
-                `/kicker/matches?page=${page}&size=${size}${formattedDateOrder}${formattedPlayerIds}${formattedPlayerFilter}`
+                `/kicker/matches?page=${page}&size=${size}${formattedDateOrder}${formattedPlayerIds}${formattedPlayerFilter}`,
+                { timeout }
             );
             return res.data;
         },
