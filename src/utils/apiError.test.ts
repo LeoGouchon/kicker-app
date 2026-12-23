@@ -1,7 +1,7 @@
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import { describe, expect, it } from 'vitest';
 
-import { isMissingResourceError } from './apiError.ts';
+import { isMissingResourceError, isTimeoutError } from './apiError.ts';
 
 const config: InternalAxiosRequestConfig = { headers: new AxiosHeaders() };
 
@@ -28,5 +28,17 @@ describe('isMissingResourceError', () => {
         ['null', null, false],
     ])('returns the expected value for %s', (_, error, expected) => {
         expect(isMissingResourceError(error)).toBe(expected);
+    });
+});
+
+describe('isTimeoutError', () => {
+    it.each<[string, unknown, boolean]>([
+        ['a timeout', new AxiosError('timeout of 10000ms exceeded', AxiosError.ECONNABORTED, config), true],
+        ['a network error without response', networkError, false],
+        ['a 500 response', buildHttpError(500), false],
+        ['a plain error', new Error('boom'), false],
+        ['null', null, false],
+    ])('returns the expected value for %s', (_, error, expected) => {
+        expect(isTimeoutError(error)).toBe(expected);
     });
 });

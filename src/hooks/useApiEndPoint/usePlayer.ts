@@ -3,10 +3,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Pagination } from '../../types/Pagination.type.ts';
 import type { Player } from '../../types/Player.type.ts';
 import { api } from '../../utils/api.ts';
+import { isTimeoutError } from '../../utils/apiError.ts';
 import { mergePlayerPages } from '../../utils/mergePlayerPages.ts';
 
 // Largest page the API accepts
 const MAX_PAGE_SIZE = 50;
+const PLAYERS_TIMEOUT_MS = 10_000;
+// Same as the TanStack Query default
+const MAX_RETRIES = 3;
 
 export const playerKeys = {
     all: ['players'] as const,
@@ -14,7 +18,10 @@ export const playerKeys = {
 };
 
 const fetchPlayerPage = async (page: number): Promise<Pagination<Player>> => {
-    const { data } = await api.get('/players', { params: { page, size: MAX_PAGE_SIZE, sport: 'kicker' } });
+    const { data } = await api.get('/players', {
+        params: { page, size: MAX_PAGE_SIZE, sport: 'kicker' },
+        timeout: PLAYERS_TIMEOUT_MS,
+    });
     return data;
 };
 
@@ -29,6 +36,8 @@ export const useGetAllPlayers = () =>
 
             return mergePlayerPages([firstPage, ...otherPages]);
         },
+        // The user has already waited long enough: show the error rather than wait as long again
+        retry: (failureCount, error) => !isTimeoutError(error) && failureCount < MAX_RETRIES,
         // Offline, fails with an error to show instead of pausing without a word
         networkMode: 'always',
         // Off by default in this mode

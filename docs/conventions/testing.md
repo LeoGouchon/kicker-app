@@ -57,9 +57,9 @@ describe('isAdmin', () => {
 
 ## Tester un composant
 
-- **Rendu** : toujours par `renderWithProviders(ui, { route })`. Il fournit un `QueryClient` neuf (sans `retry`), un
-  `MemoryRouter` et le `ThemeProvider` de l'app (antd et emotion). Il renvoie aussi `user`, issu de
-  `userEvent.setup()`.
+- **Rendu** : toujours par `renderWithProviders(ui, { route })`. Il fournit un `QueryClient` neuf (sans `retry`, et sans
+  délai entre les essais pour un hook qui règle le sien), un `MemoryRouter` et le `ThemeProvider` de l'app (antd et
+  emotion). Il renvoie aussi `user`, issu de `userEvent.setup()`.
 - **Requêtes** : par rôle (`getByRole('link', { name: 'Léo G.' })`) ou par texte visible (`getByText`), comme
   l'utilisateur. Jamais par classe CSS ; `data-testid` seulement si aucun rôle ni texte ne convient.
 - **Interactions** : `await user.click(...)`, `await user.type(...)` plutôt que `fireEvent`.

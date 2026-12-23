@@ -45,7 +45,9 @@ export const api = import.meta.env.VITE_MOCK_API === 'true' ? mockApi : realApi;
     - la matrice de score a `staleTime` 1 h ;
     - la liste complète des joueurs (`useGetAllPlayers`) a `networkMode: 'always'` : hors ligne, elle échoue avec une erreur
       à afficher au lieu de rester en pause. Ce mode coupe `refetchOnReconnect`, remis à `true` pour que la liste revienne
-      seule au retour du réseau.
+      seule au retour du réseau. Chaque page a un `timeout` de 10 s, sans nouvel essai après un dépassement
+      (`isTimeoutError`, `src/utils/apiError.ts`) : la saisie ne peut pas se passer des joueurs, et avec les 3 retries
+      l'erreur n'arriverait qu'après environ 47 s. Les autres erreurs gardent ces retries.
 - **Enregistrement d'un match** (`useCreateMatch`, `useCreatePublicMatch`, `useFetchLatestMatches`) :
     - `networkMode: 'always'` : hors ligne, la requête échoue tout de suite. Avec la valeur par défaut, TanStack Query la
       mettrait en pause et enverrait le match seul au retour du réseau ;

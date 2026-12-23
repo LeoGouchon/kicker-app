@@ -73,6 +73,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   correction, lint, build, tests ok (702 tests).
 - **Tâches 17 à 19, dans Edge** avec une API simulée, à 360 px : envoi figé, « Pas de réponse » après 30 s et saisie rendue ;
   matchs muets, joueurs affichés en moins de 8 s ; Entrée dans le code, focus sur « Enregistrer » sans que la page défile.
+- **Tâche 20** : faite. Commit `fix(new-match): show an error when the players do not answer`. Vérification : tests vus en échec
+  avant la correction, lint, build, tests ok (708 tests). Mesuré dans Edge à 360 px : joueurs qui ne répondent jamais, message
+  après 10,1 s et une seule requête, liste affichée par « Réessayer » (API locale) ; hors ligne, message après 7,4 s et quatre
+  essais, liste revenue seule au retour du réseau.
 
 ## Décisions
 
@@ -177,6 +181,12 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   contenu de l'écran et une lecture lente vaut mieux qu'une erreur.
 - **Tâche 19** : focus sur « Enregistrer » plutôt que rendu au champ du code ; le bouton n'est jamais désactivé, et la même
   règle vaut pour Entrée sur un score.
+- **Tâche 20** : `isTimeoutError` ajouté à `src/utils/apiError.ts`, hors de la liste du plan ; même modèle que
+  `isMissingResourceError`, déjà utilisé pour le `retry` des succès.
+- **Tâche 20** : `retryDelay: 0` ajouté à `renderWithProviders` et noté dans `testing.md` ; le `retry` d'un hook l'emporte sur le
+  `retry: false` des tests, et trois tests du panneau attendaient les vrais délais.
+- **Tâche 20** : la limite vaut par page ; si la première page répond lentement et la seconde jamais, le message peut arriver
+  après presque 20 s.
 
 ## Raccourcis
 

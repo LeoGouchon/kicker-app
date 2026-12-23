@@ -1,5 +1,6 @@
 import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
+import { AxiosError } from 'axios';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -114,6 +115,12 @@ describe('PlayerPanel', () => {
         await user.click(screen.getByRole('button', { name: 'Zoé P' }));
         expect(callbacks.onSelect).toHaveBeenCalledExactlyOnceWith('zoe');
         expect(fetchPlayerPage.mock.calls).toEqual([[0], [1]]);
+        for (const page of [0, 1]) {
+            expect(get).toHaveBeenCalledWith('/players', {
+                params: { page, size: 50, sport: 'kicker' },
+                timeout: 10_000,
+            });
+        }
     });
 
     it('disables and strikes a placed player, with the tag of the team, even in the current slot', async () => {
@@ -148,6 +155,24 @@ describe('PlayerPanel', () => {
         expect(screen.queryByText('Impossible de charger les joueurs.')).not.toBeInTheDocument();
     });
 
+    it('shows an error as soon as the players time out, without any retry, then the list on demand', async () => {
+        fetchPlayerPage.mockRejectedValue(new AxiosError('timeout of 10000ms exceeded', AxiosError.ECONNABORTED));
+        // Same retries as the app
+        const { user } = renderWithProviders(
+            <QueryClientProvider client={new QueryClient()}>
+                <PlayerPanel isOpen slot="playerA1" placedPlayers={{}} {...callbacks} />
+            </QueryClientProvider>
+        );
+
+        expect(await screen.findByText('Impossible de charger les joueurs.')).toBeInTheDocument();
+        expect(fetchPlayerPage).toHaveBeenCalledOnce();
+
+        fetchPlayerPage.mockResolvedValue([ZOE]);
+        await user.click(screen.getByRole('button', { name: 'Réessayer' }));
+
+        expect(await screen.findByRole('button', { name: 'Zoé P' })).toBeInTheDocument();
+    });
+
     describe('opened offline', () => {
         beforeEach(() => {
             onlineManager.setOnline(false);
@@ -161,6 +186,8 @@ describe('PlayerPanel', () => {
         it('shows an error, then the list after a retry', async () => {
             const { user } = renderPanel();
             expect(await screen.findByText('Impossible de charger les joueurs.')).toBeInTheDocument();
+            // The first try and three retries: a short cut must not show the error
+            expect(fetchPlayerPage).toHaveBeenCalledTimes(4);
 
             // The network answers again, before the browser says so
             fetchPlayerPage.mockResolvedValue([ZOE]);
