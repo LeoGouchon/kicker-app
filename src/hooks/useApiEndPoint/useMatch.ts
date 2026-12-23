@@ -18,6 +18,7 @@ import { statsKeys } from './useStats.ts';
 
 export const matchKeys = {
     all: ['matches'] as const,
+    duplicateCheck: () => [...matchKeys.all, 'duplicate-check'] as const,
 };
 
 // A new match changes the derived stats and the achievements of the players who played it
@@ -102,18 +103,38 @@ export const useGetInfiniteMatches = ({
     });
 };
 
+// Always asks the API: someone may have just saved the same match on another device
+export const useFetchLatestMatches = (): (() => Promise<Match[]>) => {
+    const queryClient = useQueryClient();
+
+    return () =>
+        queryClient.query({
+            // Its own key, so it never joins a screen's request that is running or paused
+            queryKey: matchKeys.duplicateCheck(),
+            queryFn: async (): Promise<Match[]> => {
+                const { data } = await api.get('/kicker/matches', {
+                    params: { page: 0, size: 5, dateOrder: 'descend' },
+                    timeout: 5000,
+                });
+                return data.content;
+            },
+            staleTime: 0,
+            gcTime: 0,
+            retry: false,
+            networkMode: 'always',
+        });
+};
+
 export const useCreateMatch = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: async (match: CreateMatchPayload): Promise<Match> => {
-            try {
-                return await api.post('/kicker/matches', match).then((res) => res.data);
-            } catch (error) {
-                console.error('Erreur lors de la création du match', error);
-                throw error;
-            }
+            const { data } = await api.post('/kicker/matches', match);
+            return data;
         },
+        // Offline, fails at once instead of waiting for the network and sending the match unprompted
+        networkMode: 'always',
         onSuccess: (_, match) => invalidateAfterMatchCreated(queryClient, match),
     });
 };
@@ -123,15 +144,10 @@ export const useCreatePublicMatch = () => {
 
     return useMutation({
         mutationFn: async ({ code, match }: { code: string; match: CreateMatchPayload }): Promise<Match> => {
-            try {
-                return await api
-                    .post('/kicker/matches/public', { code, match }, { skipAuthRefresh: true })
-                    .then((res) => res.data);
-            } catch (error) {
-                console.error('Erreur lors de la création du match public', error);
-                throw error;
-            }
+            const { data } = await api.post('/kicker/matches/public', { code, match }, { skipAuthRefresh: true });
+            return data;
         },
+        networkMode: 'always',
         onSuccess: (_, { match }) => invalidateAfterMatchCreated(queryClient, match),
     });
 };

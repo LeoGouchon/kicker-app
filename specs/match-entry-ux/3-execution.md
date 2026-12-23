@@ -26,6 +26,11 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   dans Edge, panneau monté seul, avec 60 joueurs simulés sur deux pages, à 360 et 1440 px, dans les deux thèmes : 85 % de la
   hauteur en bas ou colonne à droite, cibles de 44 px, pas de débordement, focus jamais sur la recherche. Non vérifié :
   Safari iOS, Firefox, un vrai clavier de téléphone, un vrai lecteur d'écran.
+- **Tâche 7** : faite. Commit `feat(new-match): add save feedback and duplicate check`. Vérification : lint, build, tests ok
+  (651 tests). Mesuré dans Edge avec une API simulée, à 360 et 1440 px, dans les deux thèmes : bandeau de 44 px collé en
+  haut, texte défilant sans saut, « Historique » et la croix fixes, arrêt si les animations sont réduites, fenêtre de doublon
+  sans erreur de routeur, vérification abandonnée après 5 s, un seul envoi hors ligne. Non vérifié : pause doigt appuyé,
+  Safari iOS, Firefox, un vrai lecteur d'écran.
 
 ## Décisions
 
@@ -62,6 +67,17 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   complets des homonymes doivent rester lisibles ; un peu plus de défilement.
 - **Tâche 6** : hors ligne dès l'ouverture, le squelette devrait rester affiché jusqu'au retour du réseau, sans message
   (déduit, non testé) ; à regarder en phase Vérifier.
+- **Tâche 7** : `queryClient.query` au lieu de `fetchQuery`, déprécié dans la version installée ; mêmes options.
+- **Tâche 7** : dans la fenêtre de doublon, le focus va sur « Annuler » ; antd le met sur la confirmation, et un double appui sur
+  Entrée aurait confirmé le doublon.
+- **Tâche 7** : `useSubmitMatch.style.tsx` ajouté, hors de la carte du plan ; les boutons de la fenêtre faisaient 32 px de
+  haut, sous les 44 px demandés.
+- **Tâche 7** : fond du bandeau de succès gris-vert en thème clair (token `colorSuccessBg` dérivé par antd) ; lisible (contraste
+  de 6,6), mais peu « succès » ; le changer toucherait toute l'app, donc à montrer à l'utilisateur en phase Vérifier.
+- **Tâche 7** : bandeau « Pas de réponse » sur 7 lignes (170 px) à 360 px ; le texte vient du brief, qui permet plusieurs lignes.
+- **Tâche 7** : après l'envoi, le succès attend le rechargement des listes affichées (promesse renvoyée par `onSuccess`,
+  convention du projet) ; sur un réseau lent, le bandeau peut tarder alors que le match est créé ; à regarder en phase
+  Vérifier.
 
 ## Raccourcis
 

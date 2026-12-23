@@ -7,6 +7,7 @@ Comment informer l'utilisateur : messages, confirmations, et états de chargemen
 - `src/context/ThemeProvider.tsx` : `<AntdApp>` qui rend `App.useApp()` disponible partout.
 - `src/modules/player/components/GameHistory.tsx` : exemple complet des états erreur, chargement et vide.
 - `src/modules/kickerMatchCodes/KickerMatchCodes.tsx` : exemple de mutation avec message et spinner par ligne.
+- `src/modules/newMatch/components/save-feedback/SaveFeedback.tsx` : exemple d'`Alert` collée en haut de la page.
 - `src/modules/publicNewMatch/PublicNewMatch.tsx` : extraction du message d'erreur de l'API.
 
 ## Une seule API : `App.useApp()`
@@ -21,9 +22,12 @@ const { message, modal, notification } = App.useApp();
 - **À ne pas utiliser** : `message.useMessage()`, `notification.useNotification()`, `Modal.confirm` statique.
   ⚠️ `CreatePlayer`, `Invite` et `AppContent` utilisent encore `useMessage` ou `useNotification`.
 - **Quel outil pour quel cas** :
-    - `message` : retour bref d'une action (succès, erreur) ;
+    - `message` : retour bref d'une action (succès, erreur), sans action à proposer ;
+    - `Alert` collée en haut de la page : retour avec une action ou un lien, ou qui doit rester visible ;
     - `notification` : information longue ou persistante (processus en cours) ;
     - `modal.confirm` : confirmation d'une action.
+- **`Alert` ou `message`** : un retour qui propose une action ou un lien, ou qui doit rester visible, s'affiche dans une
+  `Alert` collée en haut de la page. Un retour bref sans action reste un `message`.
 
 ## États d'une donnée distante
 
@@ -63,10 +67,10 @@ Avec `placeholderData: keepPreviousData`, on garde l'ancien rendu pendant le cha
     ```tsx
     loading={revokeCode.isPending && revokeCode.variables === code.id}
     ```
-- **Succès** : `message.success('Match supprimé')`. Un formulaire réussi est réinitialisé (`form.resetFields()`) ou
-  redirige.
-- **Échec** : toujours un `message.error(…)`. Une mutation ne doit jamais échouer en silence. ⚠️ `NewMatch` et
-  `useLogout` échouent sans message.
+- **Succès** : `message.success('Match supprimé')`, ou une `Alert` selon la règle ci-dessus. Un formulaire réussi est
+  réinitialisé (`form.resetFields()`) ou redirige.
+- **Échec** : toujours un retour visible, `message.error(…)` ou `Alert` selon la règle ci-dessus. Une mutation ne doit
+  jamais échouer en silence. ⚠️ `NewMatch` et `useLogout` échouent sans message.
 - **Message d'erreur** : afficher celui de l'API quand il existe, sinon un texte générique :
     ```ts
     const getErrorMessage = (error: unknown, fallback: string) =>

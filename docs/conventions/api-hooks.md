@@ -63,7 +63,7 @@ export const useGetMatches = (params: MatchListParams) =>
 - **Query string** : via l'option axios `params`, jamais par concaténation de chaînes.
   ⚠️ Toutes les URL actuelles sont construites à la main.
 - **Pas de `try/catch` + `console.error`** dans la `queryFn` ou la `mutationFn` : l'erreur remonte dans
-  `error` / `isError` et est affichée par le composant. ⚠️ `useMatch`, `usePlayer` et `useTeam` le font.
+  `error` / `isError` et est affichée par le composant. ⚠️ `usePlayer` et `useTeam` le font.
 - **`staleTime`** : à fixer quand la donnée change rarement (stats, matrice), sinon on garde le défaut.
 - **`placeholderData: keepPreviousData`** : pour la pagination et les filtres, afin d'éviter le clignotement.
 - **`select`** : pour transformer la réponse. Il doit être **pur** : `[...data].sort()`, jamais `data.sort()`, qui
