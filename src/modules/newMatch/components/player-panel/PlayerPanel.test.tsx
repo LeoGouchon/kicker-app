@@ -1,7 +1,7 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { screen, waitFor, within } from '@testing-library/react';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../../../test/renderWithProviders.tsx';
 import type { Player } from '../../../../types/Player.type.ts';
@@ -144,6 +144,38 @@ describe('PlayerPanel', () => {
         await screen.findByRole('button', { name: 'Zoé P' });
         expect(getSectionNames('Tous les joueurs')).toEqual(['Léa M', 'Zoé P']);
         expect(screen.queryByText('Impossible de charger les joueurs.')).not.toBeInTheDocument();
+    });
+
+    describe('opened offline', () => {
+        beforeEach(() => {
+            onlineManager.setOnline(false);
+            fetchPlayerPage.mockRejectedValue(new Error('Network Error'));
+        });
+
+        afterEach(() => {
+            onlineManager.setOnline(true);
+        });
+
+        it('shows an error, then the list after a retry', async () => {
+            const { user } = renderPanel();
+            expect(await screen.findByText('Impossible de charger les joueurs.')).toBeInTheDocument();
+
+            // The network answers again, before the browser says so
+            fetchPlayerPage.mockResolvedValue([ZOE]);
+            await user.click(screen.getByRole('button', { name: 'Réessayer' }));
+
+            expect(await screen.findByRole('button', { name: 'Zoé P' })).toBeInTheDocument();
+        });
+
+        it('loads the list by itself once back online', async () => {
+            renderPanel();
+            await screen.findByText('Impossible de charger les joueurs.');
+
+            fetchPlayerPage.mockResolvedValue([ZOE]);
+            act(() => onlineManager.setOnline(true));
+
+            expect(await screen.findByRole('button', { name: 'Zoé P' })).toBeInTheDocument();
+        });
     });
 
     it('tells a search without result from an empty list', async () => {

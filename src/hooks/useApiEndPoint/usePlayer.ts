@@ -29,6 +29,10 @@ export const useGetAllPlayers = () =>
 
             return mergePlayerPages([firstPage, ...otherPages]);
         },
+        // Offline, fails with an error to show instead of pausing without a word
+        networkMode: 'always',
+        // Off by default in this mode
+        refetchOnReconnect: true,
     });
 
 export const useGetUnlinkedPlayers = () => {

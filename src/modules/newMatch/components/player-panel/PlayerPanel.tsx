@@ -93,8 +93,10 @@ const PlayerPanelContent = ({ title, players, matches, placedPlayers, onSelect }
             );
         }
 
-        // The list does not wait for the retries of the matches, which it can do without
-        if (players.isPending || (!matches.isFetched && matches.failureCount === 0)) {
+        // The list can do without the matches: it waits neither for their retries nor for the network to come back
+        const isWaitingForMatches =
+            !matches.isFetched && matches.failureCount === 0 && matches.fetchStatus !== 'paused';
+        if (players.isPending || isWaitingForMatches) {
             return (
                 <Flex vertical gap="small">
                     <Skeleton.Input active size="small" />

@@ -59,6 +59,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   `console.error(error)` ajouté puis retiré dans l'envoi, les cinq cas échouent ; lint, build, tests ok (697 tests).
 - **Tâche 14** : faite. Commit `fix(new-match): confirm the save without waiting for the lists`. Vérification : tests vus en
   échec avant la correction, lint, build, tests ok (699 tests). Exception notée dans `api-hooks.md` et `data-fetching.md`.
+- **Tâche 15** : faite. Commit `fix(new-match): show an error when the players cannot load offline`. Vérification : tests vus en
+  échec avant la correction, lint, build, tests ok (701 tests). Mesuré dans Edge, réseau coupé avant d'arriver sur la page : le
+  message et « Réessayer » apparaissent après 8 s, la liste s'affiche au retour du réseau.
 
 ## Décisions
 
@@ -152,6 +155,10 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   long, laisse peu de temps pour lire.
 - **Tâche 13** : l'échauffement des deux fichiers de tests de la page a 30 s au lieu de 10 (`WARM_UP_TIMEOUT`), dans le même
   commit ; il a dépassé 10 s deux fois quand toute la suite tournait, dont une sans lint ni build à côté.
+- **Tâche 15** : les trois nouveaux essais automatiques restent, donc le squelette dure environ 8 s avant le message ; les
+  retirer rendrait visible la moindre coupure brève.
+- **Tâche 15** : `refetchOnReconnect: true` ajouté ; `networkMode: 'always'` le coupe, et la liste ne reviendrait plus seule au
+  retour du réseau.
 
 ## Raccourcis
 
