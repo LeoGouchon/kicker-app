@@ -1,7 +1,7 @@
 import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { ConfigProvider } from 'antd';
-import { AxiosError, type AxiosResponse } from 'axios';
+import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import { StrictMode, useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -21,6 +21,7 @@ import {
     NO_MOTION,
     save,
     TOM,
+    WARM_UP_TIMEOUT,
 } from './NewMatch.testHelpers.ts';
 import { NewMatch } from './NewMatch.tsx';
 
@@ -72,8 +73,14 @@ const expectDuelKept = () => {
     expect(getScore('B', 7)).toBeChecked();
 };
 
+// Carries the sent code, like a real axios error
+const CONFIG_WITH_CODE = {
+    headers: new AxiosHeaders(),
+    data: JSON.stringify({ code: CODE, match: DUEL_PAYLOAD }),
+};
+
 const buildHttpError = (status: number) =>
-    new AxiosError(`Status ${status}`, undefined, undefined, undefined, { status } as AxiosResponse);
+    new AxiosError(`Status ${status}`, undefined, CONFIG_WITH_CODE, undefined, { status } as AxiosResponse);
 
 describe('NewMatch saving', () => {
     // The first entry of a file builds the styles of antd, slow enough to weigh on the first tests
@@ -82,7 +89,7 @@ describe('NewMatch saving', () => {
         renderPage();
         await fillDuel();
         cleanup();
-    });
+    }, WARM_UP_TIMEOUT);
 
     beforeEach(() => {
         vi.resetAllMocks();
@@ -203,7 +210,11 @@ describe('NewMatch saving', () => {
             ['401', buildHttpError(401), SAVE_FAILURE_MESSAGES['code-refused']],
             ['429', buildHttpError(429), SAVE_FAILURE_MESSAGES['rate-limited']],
             ['500', buildHttpError(500), SAVE_FAILURE_MESSAGES.unknown],
-            ['no', new AxiosError('Network Error', AxiosError.ERR_NETWORK), SAVE_FAILURE_MESSAGES['no-response']],
+            [
+                'no',
+                new AxiosError('Network Error', AxiosError.ERR_NETWORK, CONFIG_WITH_CODE),
+                SAVE_FAILURE_MESSAGES['no-response'],
+            ],
         ])(
             'explains a failure with %s response and keeps the entry, code out of the console',
             async (_, error, text) => {
@@ -222,7 +233,8 @@ describe('NewMatch saving', () => {
                 expectDuelKept();
                 expect(screen.getByLabelText("Code d'accès")).toHaveValue(CODE);
                 expect(post).toHaveBeenCalledOnce();
-                expect(JSON.stringify(consoleSpies.map(({ mock }) => mock.calls.map(String)))).not.toContain(CODE);
+                // Not String, which reduces an error to its message: JSON goes through its config too
+                expect(JSON.stringify(consoleSpies.map(({ mock }) => mock.calls))).not.toContain(CODE);
             }
         );
 

@@ -15,6 +15,7 @@ import {
     NO_MOTION,
     save,
     waitForClosedPanel,
+    WARM_UP_TIMEOUT,
 } from './NewMatch.testHelpers.ts';
 import { NewMatch } from './NewMatch.tsx';
 import type { TeamSide } from './NewMatch.type.ts';
@@ -42,7 +43,7 @@ describe('NewMatch entry', () => {
         renderPage();
         await fillDuel();
         cleanup();
-    });
+    }, WARM_UP_TIMEOUT);
 
     beforeEach(() => {
         vi.resetAllMocks();

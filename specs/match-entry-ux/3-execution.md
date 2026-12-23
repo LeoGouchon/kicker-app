@@ -55,6 +55,8 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 12** : faite. Commit `fix(new-match): report the result after leaving the page`. Vérification : tests vus en échec
   avant la correction, lint, build, tests ok (697 tests). Dans Edge avec une API simulée, page quittée pour l'historique pendant
   l'envoi : le message s'affiche, pour une erreur 500 comme pour un succès.
+- **Tâche 13** : faite. Commit `test(new-match): prove the code stays out of the console`. Vérification : avec un
+  `console.error(error)` ajouté puis retiré dans l'envoi, les cinq cas échouent ; lint, build, tests ok (697 tests).
 
 ## Décisions
 
@@ -146,6 +148,8 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 12** : texte du bandeau sorti dans `getSaveOutcomeText`, partagé avec le `message` ; un seul texte à tenir.
 - **Tâche 12** : le `message` n'a pas le lien « Historique » et dure 3 s, la durée d'antd ; le texte « Pas de réponse », plus
   long, laisse peu de temps pour lire.
+- **Tâche 13** : l'échauffement des deux fichiers de tests de la page a 30 s au lieu de 10 (`WARM_UP_TIMEOUT`), dans le même
+  commit ; il a dépassé 10 s deux fois quand toute la suite tournait, dont une sans lint ni build à côté.
 
 ## Raccourcis
 
