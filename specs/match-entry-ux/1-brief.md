@@ -32,13 +32,13 @@ l'accueil mènent tout le monde à la même adresse.
    recherche facultative. Après un choix, il passe à la case vide suivante et se ferme quand la composition est complète.
 4. **Code d'accès**, après les scores, **seulement sans connexion**, avec un lien « Se connecter » _(défaut)_.
 5. **« Enregistrer »** toujours visible, collé en bas de l'écran sur mobile.
-6. **Bandeau fin, collé en haut de l'écran**, après l'enregistrement : on reste sur la page. Il tient sur une ligne, avec
-   un lien « Voir l'historique » et une croix.
+6. **Bandeau fin, collé en haut de l'écran**, après l'enregistrement : on reste sur la page. Il tient sur une ligne : le
+   match enregistré, en texte défilant sur mobile, puis un lien « Historique » et une croix, fixes à droite.
 7. **Vérification des doublons** à l'enregistrement : si un match similaire vient d'être enregistré, l'app prévient et
    demande confirmation, sans bloquer.
 
 ```
-[✓ Match enregistré  Voir l'historique  x]
+[ Enregistré - Léa M / M…  Historique  x ]
  [1 contre 1] [2 contre 2 ✓]        Panneau de joueurs
 +- Équipe A -------------------+   +--------------------------+
 | [ Léa M     ] [ Max D     ]  |   | Équipe B, joueur 2       |
@@ -64,10 +64,10 @@ vidé. Le parcours est le même sur ordinateur, avec plus de place.
 Personne ne gagne de droit : un anonyme enregistre toujours avec un code, un connecté toujours sans. Seul l'écran est
 commun. Le backend reste le seul garant.
 
-| Rôle                         | Voit                                    | Peut faire                                        | Est refusé                  |
-| ---------------------------- | --------------------------------------- | ------------------------------------------------- | --------------------------- |
-| Anonyme                      | la page, avec le champ du code d'accès  | enregistrer un match avec un code d'accès valide  | tout code absent ou invalide |
-| `USER`, `MODERATOR`, `ADMIN` | la page, sans le champ du code          | enregistrer un match sans code, même sans y jouer | rien                        |
+| Rôle                         | Voit                                   | Peut faire                                        | Est refusé                   |
+| ---------------------------- | -------------------------------------- | ------------------------------------------------- | ---------------------------- |
+| Anonyme                      | la page, avec le champ du code d'accès | enregistrer un match avec un code d'accès valide  | tout code absent ou invalide |
+| `USER`, `MODERATOR`, `ADMIN` | la page, sans le champ du code         | enregistrer un match sans code, même sans y jouer | rien                         |
 
 - Tant que la connexion se vérifie, le champ du code n'apparaît pas et l'envoi attend : pas de champ qui clignote pour un
   connecté _(défaut)_.
@@ -130,17 +130,17 @@ Tous les échanges existent déjà ; aucun changement dans hubscore.
 - Valide si **exactement un** des deux scores vaut 10. Un 0 est un score saisi, pas un score absent. Un score invalide
   peut être saisi, mais rien n'est envoyé.
 
-| Équipe A | Équipe B    | Attendu                                                       |
-| -------- | ----------- | ------------------------------------------------------------- |
-| 10       | 0           | accepté                                                       |
-| 0        | 10          | accepté                                                       |
-| 10       | 9           | accepté                                                       |
-| 10       | 10          | refusé (l'API l'accepterait)                                  |
-| 0        | 0           | refusé (le formulaire actuel le laisse passer, l'API refuse)  |
-| 7        | 0           | refusé (le formulaire actuel le laisse passer, l'API refuse)  |
-| 0        | 7           | refusé                                                        |
-| 7        | 3           | refusé                                                        |
-| 10 ou 0  | non choisi  | refusé, score à compléter                                     |
+| Équipe A | Équipe B   | Attendu                                                      |
+| -------- | ---------- | ------------------------------------------------------------ |
+| 10       | 0          | accepté                                                      |
+| 0        | 10         | accepté                                                      |
+| 10       | 9          | accepté                                                      |
+| 10       | 10         | refusé (l'API l'accepterait)                                 |
+| 0        | 0          | refusé (le formulaire actuel le laisse passer, l'API refuse) |
+| 7        | 0          | refusé (le formulaire actuel le laisse passer, l'API refuse) |
+| 0        | 7          | refusé                                                       |
+| 7        | 3          | refusé                                                       |
+| 10 ou 0  | non choisi | refusé, score à compléter                                    |
 
 ### Doublons
 
@@ -161,9 +161,10 @@ Tous les échanges existent déjà ; aucun changement dans hubscore.
 - Joueurs et score sont vidés tout de suite, donc un nouvel appui ne crée pas de doublon. Le choix 1 contre 1 ou 2 contre 2
   et le code d'accès restent _(défaut)_.
 - Le bandeau (`Alert` d'antd) fait une ligne d'environ 44 px, sous l'en-tête, sur toute la largeur. Il reste visible quand
-  la page défile. Sur mobile, il dit « Match enregistré » ; sur grand écran, il rappelle aussi les équipes et le
-  score.
-- Sa seule action est le lien « Voir l'historique ». Pour saisir un autre match, le formulaire est déjà vide.
+  la page défile. Il dit « Enregistré - Léa M / Max D 10-7 Tom B / Ana R ». Sur mobile, ce texte défile en
+  boucle ; toucher ou survoler le bandeau le met en pause. Sur grand écran, il est fixe. Si l'utilisateur réduit les
+  animations, il ne défile pas et passe à la ligne si besoin.
+- Sa seule action est le lien « Historique », qui reste fixe à droite. Pour saisir un autre match, le formulaire est déjà vide.
 - Le bandeau ne disparaît jamais seul : il part avec la croix ou une nouvelle saisie _(défaut)_.
 
 ### Code d'accès
@@ -185,13 +186,13 @@ Tous les échanges existent déjà ; aucun changement dans hubscore.
 - **Échec de l'envoi** : bandeau d'erreur au même endroit, sur plusieurs lignes si besoin, toute la saisie gardée, aucun nouvel envoi automatique. Le
   texte est en français, jamais celui de l'API :
 
-| Cause                                    | Le message dit                                                                      |
-| ---------------------------------------- | ----------------------------------------------------------------------------------- |
-| Code refusé (401, sans connexion)        | le code n'est pas accepté, sans dire s'il est inconnu, expiré ou révoqué ; signalé sur le champ du code |
-| Trop d'essais (429)                      | patienter avant de réessayer, sans dire que le code est faux                        |
-| Saisie refusée par l'API (400)           | le match est refusé, vérifier les joueurs et le score                               |
-| Pas de réponse (réseau)                  | vérifier l'historique (avec le lien) avant de réessayer : le match a pu être créé   |
-| Autre erreur                             | impossible d'enregistrer le match, réessayer                                        |
+| Cause                             | Le message dit                                                                                          |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Code refusé (401, sans connexion) | le code n'est pas accepté, sans dire s'il est inconnu, expiré ou révoqué ; signalé sur le champ du code |
+| Trop d'essais (429)               | patienter avant de réessayer, sans dire que le code est faux                                            |
+| Saisie refusée par l'API (400)    | le match est refusé, vérifier les joueurs et le score                                                   |
+| Pas de réponse (réseau)           | vérifier l'historique (avec le lien) avant de réessayer : le match a pu être créé                       |
+| Autre erreur                      | impossible d'enregistrer le match, réessayer                                                            |
 
 Connecté, une session expirée garde le comportement actuel de l'app.
 
@@ -260,7 +261,8 @@ l'ELO. « Session » = être connecté dans le navigateur.
 - [ ] Après un échec sans connexion, le code d'accès n'apparaît pas dans la console : prouvé par test de composant
       (code « SECRET123 »), puis dans le navigateur ; moyens : services locaux.
 - [ ] Après un succès, le bandeau reste affiché et le formulaire est vide ; le lien mène à l'historique : prouvé par test de composant ; moyens : aucun.
-- [ ] À 360 px, le bandeau de succès tient sur une ligne en haut de l'écran et reste visible quand la page défile : prouvé
+- [ ] À 360 px, le bandeau de succès tient sur une ligne en haut de l'écran, son texte défile, « Historique » et la croix ne
+      bougent pas, et il reste visible quand la page défile : prouvé
       dans le navigateur ; moyens : services locaux.
 - [ ] Un double appui, ou un nouvel appui après un succès, ne crée pas de second match : prouvé par test de composant ;
       moyens : aucun.
@@ -302,7 +304,7 @@ l'ELO. « Session » = être connecté dans le navigateur.
   un lien ([Common Region](https://lawsofux.com/law-of-common-region/),
   [Proximity](https://lawsofux.com/law-of-proximity/)).
 - **On reste sur la page, avec un bandeau** (Q3, Q12), fin et collé en haut (tour 7) : la page est prête pour le match
-  suivant et le bandeau ne prend pas la place de la saisie. Sa seule action est « Voir l'historique » (tour 8).
+  suivant et le bandeau ne prend pas la place de la saisie. Sa seule action est le lien vers l'historique (tour 8).
 - **Kicker-app seul** (Q4) : l'ergonomie se livre sans attendre le backend. Dette à noter côté hubscore : liste des joueurs
   sans tri stable, scores 10 - 10 et 12 - 10 acceptés.
 - **Textes d'erreur français selon la cause** (Q5) : **écart accepté** à la convention, qui demande le message de l'API ;
@@ -318,6 +320,18 @@ l'ELO. « Session » = être connecté dans le navigateur.
 - **Dettes soldées au passage**, imposées par les conventions pour le code touché : formulaire importé d'une page à l'autre,
   type du match à créer en double, champs en français dans le code, échec muet de la page connectée.
 - Aucune nouvelle librairie, aucun ADR.
+- **Une seule PR** (ajouté à la planification) : environ 1 000 lignes ajoutées, au-delà du repère de 400. L'écran forme un
+  tout ; la relecture se fait commit par commit, un par tâche.
+- **Bandeau collé tout en haut de l'écran, en-tête mobile non collant** (ajouté à la planification) : l'`overflow-x: hidden`
+  de la mise en page générale empêche aujourd'hui tout élément de rester collé. Il devient `clip`, et le `sticky` sans effet
+  de l'en-tête mobile est retiré pour que les autres pages ne changent pas. « Sous l'en-tête » décrit donc la place du
+  bandeau en haut de page ; au défilement, l'en-tête part et le bandeau se cale au bord haut.
+- **Texte défilant dans le bandeau de succès** (ajouté à la planification, demande de l'utilisateur) : sur mobile, le match
+  enregistré défile, et l'action, réduite à « Historique », reste fixe à droite. On voit ainsi ce qui a été enregistré sans
+  agrandir le bandeau. **Écart accepté** à la convention `styling.md`, qui veut des animations courtes : celle-ci tourne en boucle,
+  avec une pause au toucher.
+- **Croix d'une case** (ajouté à la planification) : `faCircleXmark` de FontAwesome, même dessin et même place que le
+  `allowClear` d'antd, car la convention n'admet que les icônes FontAwesome.
 
 ## Glossaire
 
