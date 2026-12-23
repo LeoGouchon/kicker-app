@@ -62,6 +62,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 15** : faite. Commit `fix(new-match): show an error when the players cannot load offline`. Vérification : tests vus en
   échec avant la correction, lint, build, tests ok (701 tests). Mesuré dans Edge, réseau coupé avant d'arriver sur la page : le
   message et « Réessayer » apparaissent après 8 s, la liste s'affiche au retour du réseau.
+- **Tâche 16** : faite. Commit `fix(new-match): match the score scrollbar to the theme`. Vérification : lint, build, tests ok
+  (701 tests). Mesuré dans Edge à 360 et 800 px, dans les deux thèmes : la barre prend la couleur des bordures sur fond
+  transparent, 0 reste atteignable à la molette horizontale et aux flèches du clavier.
 
 ## Décisions
 
@@ -159,6 +162,8 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   retirer rendrait visible la moindre coupure brève.
 - **Tâche 15** : `refetchOnReconnect: true` ajouté ; `networkMode: 'always'` le coupe, et la liste ne reviendrait plus seule au
   retour du réseau.
+- **Tâche 16** : barre gardée, fine et aux couleurs du thème, plutôt que cachée ; sans elle, une souris ordinaire
+  n'atteindrait plus les petits scores.
 
 ## Raccourcis
 

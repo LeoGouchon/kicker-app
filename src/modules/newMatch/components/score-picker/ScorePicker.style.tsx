@@ -14,6 +14,9 @@ export const ScorePickerWrapper = styled('div', {
 })<ScorePickerWrapperProps>`
     container-type: inline-size;
     overflow-x: auto;
+    // Kept: without it, a mouse without a horizontal wheel could not reach the first scores
+    scrollbar-width: thin;
+    scrollbar-color: var(--ant-color-border) transparent;
     // Room for the focus outline, which the scroll container would cut
     margin: -4px;
     padding: 4px;
