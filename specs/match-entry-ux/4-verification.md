@@ -2,22 +2,22 @@
 
 - **Statut** : bloqué (cycle des statuts : `specs/README.md`)
 - **Brief** : [1-brief.md](1-brief.md) · **Plan** : [2-plan.md](2-plan.md) · **Journal** : [3-execution.md](3-execution.md)
-- **Commits vérifiés** : `origin/dev...3efc4b2`. Seconde vérification, après les corrections des tâches 10 à 16 ; toutes les
+- **Commits vérifiés** : `origin/dev...ef9efb5`. Troisième vérification, après les corrections des tâches 17 à 19 ; toutes les
   preuves ont été refaites.
 
 ## Verdict
 
-Bloqué : l'utilisateur a choisi de corriger trois améliorations avant la PR. Tâches créées dans [2-plan.md](2-plan.md), section
-« Corrections après la seconde vérification » : constat 1 → tâche 17, 2 → 18, 3 → 19. Les sept constats de la première
-vérification sont corrigés et aucun bug bloquant n'a été trouvé.
+Bloqué : l'utilisateur a choisi de corriger le constat 1 avant la PR. Tâche créée dans [2-plan.md](2-plan.md), section
+« Corrections après la troisième vérification » : constat 1 → tâche 20. Le constat 2 est reporté dans `docs/tech-debt.md`. Les dix
+constats des deux premières vérifications sont corrigés et aucun bug bloquant n'a été trouvé.
 
 ## Preuves automatiques
 
 | Commande        | Résultat                                           |
 | --------------- | -------------------------------------------------- |
-| `npm run lint`  | 0 erreur, 72 avertissements                        |
+| `npm run lint`  | 0 erreur, 73 avertissements                        |
 | `npm run build` | exit 0                                             |
-| `npm test`      | 0 échec : 701 tests passés, 2 ignorés, 53 fichiers |
+| `npm test`      | 0 échec : 702 tests passés, 2 ignorés, 53 fichiers |
 
 ## Critères d'acceptation
 
@@ -39,7 +39,7 @@ lectures sur les services locaux.
 | Ouverture sur « 2 contre 2 », sans joueur                                | `NewMatch.test.tsx`, navigateur                                                 | ok                                 |
 | 2 contre 2 incomplet non envoyé ; 1 contre 1 à deux joueurs              | `NewMatch.test.tsx`, `NewMatch.saving.test.tsx`                                 | ok                                 |
 | Le panneau avance de case en case et se ferme                            | `NewMatch.test.tsx`, navigateur                                                 | ok                                 |
-| « Derniers à avoir joué », puis les autres                               | `PlayerPanel.utils.test.tsx`, `PlayerPanel.test.tsx`                            | ok, avec réserve (constat 2)       |
+| « Derniers à avoir joué », puis les autres                               | `PlayerPanel.utils.test.tsx`, `PlayerPanel.test.tsx`                            | ok                                 |
 | 51e joueur trouvé et choisi                                              | `PlayerPanel.test.tsx`                                                          | ok                                 |
 | Recherche sans casse ni accents, homonymes distincts                     | `normalizeText.test.ts`, `PlayerPanel.utils.test.tsx`                           | ok                                 |
 | Page de joueurs en échec : message et « Réessayer »                      | `PlayerPanel.test.tsx` ; navigateur hors ligne : message après 8 s              | ok                                 |
@@ -59,48 +59,42 @@ lectures sur les services locaux.
 
 ## Revue de code
 
-**Corrections 10 à 16** : confirmées par la relecture indépendante et, sauf la 13 (couverte par son test), dans le navigateur
-ou par les tests :
+**Corrections 17 à 19** : confirmées par la relecture indépendante et dans le navigateur, API simulée :
 
-- 10 : après « Pas de réponse », l'historique est redemandé à l'API ;
-- 11 : les 35 éléments gardent leur place, un score touché pendant l'envoi ne change pas ;
-- 12 : page quittée pour l'historique, le résultat s'affiche, en erreur comme en succès ;
-- 14 : prouvé par `useSubmitMatch.test.tsx`, non remesuré dans le navigateur ;
-- 15 : hors ligne, le message s'affiche, puis la liste revient seule au retour du réseau ;
-- 16 : barre aux couleurs du thème, 0 atteignable à la molette et au clavier.
+- 17 : envoi figé, « Pas de réponse » après 30,2 s, saisie rendue et déverrouillée, un seul envoi ;
+- 18 : matchs muets, joueurs affichés 4 à 5 s après l'ouverture du panneau, à 360 et 1440 px ;
+- 19 : Entrée depuis le code ou un score, le focus est sur « Enregistrer » pendant et après l'envoi, en échec comme en succès,
+  sans que la page défile.
 
-**Points de vigilance du plan** : les cinq sont conformes.
+**Points de vigilance du plan** : les cinq sont conformes ; le cinquième a une réserve, le constat 2.
 
-**Corrigé** : la doc ne disait pas pourquoi `useGetAllPlayers` a son propre mode réseau (`data-fetching.md`).
+**Corrigé** : rien, aucun constat « À corriger ».
 
-**À corriger** (tâches 17 à 19) : constats 1 à 3. **Reportés dans `docs/tech-debt.md`** : constats 4 et 5.
+**À corriger** (tâche 20) : constat 1. **Reporté dans `docs/tech-debt.md`** : constat 2.
 
-1. **À améliorer, conseillé avant la PR : l'envoi n'a pas de limite de temps** (`useMatch.ts`, les deux `POST`). Si le
-   réseau se fige sans se couper, le formulaire reste grisé jusqu'à l'abandon par le navigateur, et « Pas de réponse » n'arrive
-   qu'à ce moment. Lu dans le code, non reproduit. Correction : `timeout: 30_000` sur les deux envois.
-2. **À améliorer : des matchs qui ne répondent pas bloquent le choix des joueurs** (`PlayerPanel.tsx`, `useGetMatches`).
-   Reproduit : joueurs reçus, matchs en attente, toujours le squelette après 15 s. Correction : une limite de 5 s sur cette
-   lecture, partagée avec l'accueil, l'historique et la fiche joueur.
-3. **À améliorer : le focus se perd quand on envoie avec Entrée depuis le champ du code** (`NewMatch.tsx`). Reproduit : le champ
-   est désactivé pendant l'envoi, et après un refus le focus n'est plus nulle part. Gêne au clavier et au lecteur d'écran.
-   Effet de la tâche 11.
-4. **Optionnel : le message affiché après avoir quitté la page dure 3 s**, court pour « Pas de réponse… » (`NewMatch.tsx`).
-5. **Optionnel : la version ordinateur du panneau (fenêtre) n'a pas de test** (`PlayerPanel.tsx`) ; elle a été ouverte dans le
-   navigateur à 1440 px.
+1. **À améliorer, conseillé avant la PR : la liste des joueurs n'a pas de limite de temps** (`usePlayer.ts`,
+   `fetchPlayerPage`). Reproduit : joueurs qui ne répondent jamais, toujours le squelette après 35 s, sans message ni
+   « Réessayer ». Même défaut que les tâches 17 et 18, sur la seule donnée indispensable à la saisie. Correction : un `timeout`
+   sur cette lecture, et moins de nouveaux essais : avec 10 s et les trois essais par défaut, le message n'arriverait
+   qu'après environ 47 s.
+2. **Optionnel : un code peut partir alors qu'on vient de se connecter** (`useSubmitMatch.tsx`). Lu dans le code, non reproduit :
+   la fenêtre de doublon est ouverte, on se connecte dans un autre onglet, puis « Enregistrer quand même » envoie le match avec
+   le code. Le brief l'interdit, mais le cas est rare et le match est bien enregistré. Correction : relire l'état de connexion
+   après la confirmation.
 
 ## Vérification en conditions réelles
 
-| Vérification                          | Résultat                                                                                                  |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Thèmes clair et sombre                | mesurés à 360, 800, 1280, 1440 et 1920 px ; captures regardées : sombre à 360 et 800, clair à 360 et 1440 |
-| Largeurs                              | aucun débordement                                                                                         |
-| « Enregistrer » visible               | à 360, 1440 et 1920 px ; sans connexion, 52 px sous le bas à 800 × 900 et 32 px à 1280 × 900              |
-| Chargement, erreur, « Réessayer »     | hors ligne : ok ; voir aussi le constat 2                                                                 |
-| Bandeau « Pas de réponse » à 360 px   | 148 px de haut, lisible                                                                                   |
-| Navigation                            | redirection, menu, accueil, retour et rechargement ok                                                     |
-| Autres pages après `overflow-x: clip` | Accueil, Historique, Duo, Classement, Mathématiques : aucun défilement horizontal à 360 et 1440 px        |
-| Console                               | seul avertissement React : la prop `ismobile`, dette déjà connue                                          |
-| Données de test                       | aucun match créé ; un seul envoi réel, refusé (code invalide)                                             |
+| Vérification                          | Résultat                                                                                           |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Thèmes clair et sombre                | mesurés à 360, 800, 1280, 1440 et 1920 px, API locale ; captures regardées à 360 et 1440 px        |
+| Largeurs                              | aucun débordement                                                                                  |
+| « Enregistrer » visible               | à 360, 1440 et 1920 px ; sans connexion, 32 px sous le bas à 800 × 900 et à 1280 × 900             |
+| Chargement, erreur, « Réessayer »     | hors ligne et API coupée : ok ; voir aussi le constat 1                                            |
+| Bandeau « Pas de réponse » à 360 px   | 148 px de haut, lisible                                                                            |
+| Navigation                            | redirection, menu, accueil, retour et rechargement ok                                              |
+| Autres pages après `overflow-x: clip` | Accueil, Historique, Duo, Classement, Mathématiques : aucun défilement horizontal à 360 et 1440 px |
+| Console                               | seul avertissement React : la prop `ismobile`, dette déjà connue                                   |
+| Données de test                       | aucun match créé ; un seul envoi réel, refusé (code invalide)                                      |
 
 ## À faire par l'utilisateur
 
@@ -114,8 +108,7 @@ ou par les tests :
 
 ## Dette et documentation
 
-- **Ajouté à `docs/tech-debt.md`** : constats 4 et 5 (page Duo coupée à 800 px : ajoutée à la première passe).
+- **Ajouté à `docs/tech-debt.md`** : l'écart accepté du texte défilant du bandeau et le constat 2.
 - **Retiré de `docs/tech-debt.md`** : rien de plus que ce que la tâche 9 a retiré.
 - **Raccourcis** : aucun `shortcut:` dans le code.
-- **Doc mise à jour** : `docs/architecture/data-fetching.md` (mode réseau de la liste des joueurs). Tous les fichiers de doc
-  touchés restent sous 200 lignes.
+- **Doc mise à jour** : rien à compléter à cette passe. Tous les fichiers de doc touchés restent sous 200 lignes.

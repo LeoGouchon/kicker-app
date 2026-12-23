@@ -551,3 +551,23 @@ test ajouté ou modifié doit d'abord échouer sur le code actuel. Exécution da
 - [ ] **Étape 2** : donner le focus au bouton « Enregistrer », jamais désactivé, au début de l'envoi. Vaut aussi pour Entrée
       sur un score.
 - [ ] **Étape 3** : preuves, puis commit `fix(new-match): keep the focus while saving`.
+
+## Corrections après la troisième vérification
+
+Constat 1 de [4-verification.md](4-verification.md), à corriger avant la PR. Décision de l'utilisateur ; le constat 2 est reporté
+en dette. Chaque test ajouté doit d'abord échouer sur le code actuel. Exécution dans la conversation.
+
+### Tâche 20 : erreur affichée quand les joueurs ne répondent pas
+
+**Fichiers** : `src/hooks/useApiEndPoint/usePlayer.ts`, `PlayerPanel.test.tsx`, `docs/architecture/data-fetching.md`
+
+- [ ] **Étape 1** : tests : chaque page de joueurs est demandée avec un `timeout` de 10 s ; après un dépassement
+      (`ECONNABORTED`), le message « Impossible de charger les joueurs. » et « Réessayer » s'affichent sans nouvel essai
+      automatique, et « Réessayer » affiche la liste.
+- [ ] **Étape 2** : `timeout: 10_000` dans `fetchPlayerPage`. Dans `useGetAllPlayers`, `retry` ne relance pas après un
+      dépassement ; les autres erreurs gardent leurs trois nouveaux essais, pour ne pas montrer la moindre coupure brève
+      (décision de la tâche 15).
+- [ ] **Étape 3** : noter cette limite, et sa raison, dans `data-fetching.md`.
+- [ ] **Étape 4** : dans le navigateur, à 360 px, joueurs qui ne répondent jamais : le message arrive en 10 s environ ; hors
+      ligne, toujours en 8 s environ.
+- [ ] **Étape 5** : preuves, puis commit `fix(new-match): show an error when the players do not answer`.
