@@ -61,9 +61,10 @@ export const api = import.meta.env.VITE_MOCK_API === 'true' ? mockApi : realApi;
     (`['admin', 'kicker-match-codes']`). La convention cible est décrite dans
     [../conventions/api-hooks.md](../conventions/api-hooks.md).
 
-- **Invalidation** : dans le `onSuccess` du hook de mutation, qui renvoie sa promesse :
+- **Invalidation** : dans le `onSuccess` du hook de mutation, qui renvoie sa promesse, sauf pour créer un match :
     - créer un match (connecté ou par code d'accès) invalide `matchKeys.all`, `statsKeys.all` et les succès des
-      joueurs du match ;
+      joueurs du match, sans renvoyer la promesse : le bandeau de succès n'attend pas les listes. Un échec invalide
+      `matchKeys.all`, car sans réponse le match a pu être créé ;
     - créer un joueur invalide `playerKeys.all` ;
     - supprimer un match ou recalculer l'ELO invalide `statsKeys.all` et les succès de tous les joueurs
       (`playerAchievementKeys.all`), plus `matchKeys.all` pour la suppression.

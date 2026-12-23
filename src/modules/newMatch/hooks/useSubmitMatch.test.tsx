@@ -1,11 +1,12 @@
 import { onlineManager, type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { AxiosError } from 'axios';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthState } from '../../../auth/types.ts';
 import { UserContext } from '../../../context/UserContext.tsx';
-import { matchKeys } from '../../../hooks/useApiEndPoint/useMatch.ts';
+import { matchKeys, useGetMatches } from '../../../hooks/useApiEndPoint/useMatch.ts';
 import { renderWithProviders } from '../../../test/renderWithProviders.tsx';
 import type { SaveOutcome } from '../components/save-feedback/SaveFeedback.utils.tsx';
 import type { MatchFormValues } from '../NewMatch.type.ts';
@@ -49,10 +50,14 @@ const Trial = () => {
     return <p>{result.isSubmitting ? 'submitting' : 'idle'}</p>;
 };
 
-const renderTrial = (authState: AuthState = 'authenticated') =>
+// A list on screen, so a save asks for it again at once
+const MatchList = () => <p>{useGetMatches({ page: 0, size: 10 }).isSuccess ? 'list loaded' : 'list loading'}</p>;
+
+const renderTrial = (authState: AuthState = 'authenticated', otherContent?: ReactNode) =>
     renderWithProviders(
         <UserContext.Provider value={{ authState, setUser: () => undefined, clearSession: () => undefined }}>
             <Trial />
+            {otherContent}
         </UserContext.Provider>
     );
 
@@ -184,6 +189,22 @@ describe('useSubmitMatch', () => {
 
             await waitForOutcomes({ type: 'error', cause: 'no-response' });
             expect(queryClient.getQueryState(historyKey)?.isInvalidated).toBe(true);
+        }
+    );
+
+    it.each<AuthState>(['authenticated', 'anonymous'])(
+        'tells the success without waiting for the lists to be loaded again, when %s',
+        async (authState) => {
+            renderTrial(authState, <MatchList />);
+            await screen.findByText('list loaded');
+            get.mockImplementation((url: string) =>
+                url.includes('?') ? new Promise(() => undefined) : Promise.resolve({ data: { content: [] } })
+            );
+            get.mockClear();
+            await send();
+
+            await waitForOutcomes({ type: 'success', match: SAVED_MATCH });
+            expect(get).toHaveBeenCalledWith('/kicker/matches?page=0&size=10&dateOrder=descend');
         }
     );
 

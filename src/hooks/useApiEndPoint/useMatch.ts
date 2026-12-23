@@ -21,13 +21,14 @@ export const matchKeys = {
     duplicateCheck: () => [...matchKeys.all, 'duplicate-check'] as const,
 };
 
-// A new match changes the derived stats and the achievements of the players who played it
-const invalidateAfterMatchCreated = (queryClient: QueryClient, match: CreateMatchPayload): Promise<unknown> => {
+// A new match changes the derived stats and the achievements of the players who played it. Not awaited: the match is saved,
+// and slow lists would delay its confirmation
+const refreshAfterMatchCreated = (queryClient: QueryClient, match: CreateMatchPayload): void => {
     const playerIds = [match.player1AId, match.player2AId, match.player1BId, match.player2BId].filter(
         (playerId): playerId is string => Boolean(playerId)
     );
 
-    return Promise.all([
+    void Promise.all([
         queryClient.invalidateQueries({ queryKey: matchKeys.all }),
         queryClient.invalidateQueries({ queryKey: statsKeys.all }),
         ...playerIds.map((playerId) =>
@@ -131,7 +132,7 @@ export const useCreateMatch = () => {
         },
         // Offline, fails at once instead of waiting for the network and sending the match unprompted
         networkMode: 'always',
-        onSuccess: (_, match) => invalidateAfterMatchCreated(queryClient, match),
+        onSuccess: (_, match) => refreshAfterMatchCreated(queryClient, match),
         onError: () => refreshMatchesAfterFailedSave(queryClient),
     });
 };
@@ -145,7 +146,7 @@ export const useCreatePublicMatch = () => {
             return data;
         },
         networkMode: 'always',
-        onSuccess: (_, { match }) => invalidateAfterMatchCreated(queryClient, match),
+        onSuccess: (_, { match }) => refreshAfterMatchCreated(queryClient, match),
         onError: () => refreshMatchesAfterFailedSave(queryClient),
     });
 };

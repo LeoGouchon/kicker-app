@@ -57,6 +57,8 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   l'envoi : le message s'affiche, pour une erreur 500 comme pour un succès.
 - **Tâche 13** : faite. Commit `test(new-match): prove the code stays out of the console`. Vérification : avec un
   `console.error(error)` ajouté puis retiré dans l'envoi, les cinq cas échouent ; lint, build, tests ok (697 tests).
+- **Tâche 14** : faite. Commit `fix(new-match): confirm the save without waiting for the lists`. Vérification : tests vus en
+  échec avant la correction, lint, build, tests ok (699 tests). Exception notée dans `api-hooks.md` et `data-fetching.md`.
 
 ## Décisions
 
