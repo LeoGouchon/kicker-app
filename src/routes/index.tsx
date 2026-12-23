@@ -1,4 +1,4 @@
-import type { RouteObject } from 'react-router-dom';
+import { Navigate, type RouteObject } from 'react-router-dom';
 
 import { WithProtectionRoute } from '../components/withProtectionRoute/WithProtectionRoute.tsx';
 import { AuthCallbackPage } from '../modules/auth/AuthCallbackPage.tsx';
@@ -13,7 +13,6 @@ import { MainStats } from '../modules/mainStats/MainStats.tsx';
 import { NewMatch } from '../modules/newMatch/NewMatch.tsx';
 import { NotFound } from '../modules/notFound/NotFound.tsx';
 import { Player } from '../modules/player/Player.tsx';
-import { PublicNewMatch } from '../modules/publicNewMatch/PublicNewMatch.tsx';
 import { StatHelper } from '../modules/statHelper/StatHelper.tsx';
 import { ROUTES } from './constant.ts';
 
@@ -41,16 +40,9 @@ export const routes: AppRouteObject[] = [
         element: <Player />,
         breadcrumb: { label: 'Joueur' },
     },
-    {
-        path: ROUTES.NEW_MATCH,
-        element: (
-            <WithProtectionRoute>
-                <NewMatch />
-            </WithProtectionRoute>
-        ),
-        breadcrumb: { label: 'Nouveau match' },
-    },
-    { path: ROUTES.PUBLIC_NEW_MATCH, element: <PublicNewMatch />, breadcrumb: { label: 'Nouveau match' } },
+    { path: ROUTES.NEW_MATCH, element: <NewMatch />, breadcrumb: { label: 'Nouveau match' } },
+    // Former address of the entry with an access code, still found in shared links
+    { path: ROUTES.PUBLIC_NEW_MATCH, element: <Navigate to={ROUTES.NEW_MATCH} replace /> },
     {
         path: ROUTES.KICKER_MATCH_CODES,
         element: (

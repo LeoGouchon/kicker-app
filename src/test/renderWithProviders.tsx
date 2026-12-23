@@ -16,7 +16,8 @@ export const renderWithProviders = (
 ): RenderResult & { user: UserEvent } => {
     // A fresh client per test so cached data never leaks between tests
     const queryClient = new QueryClient({
-        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+        // No delay either: a hook with its own `retry` ignores `retry: false`
+        defaultOptions: { queries: { retry: false, retryDelay: 0 }, mutations: { retry: false } },
     });
 
     const user = userEvent.setup();

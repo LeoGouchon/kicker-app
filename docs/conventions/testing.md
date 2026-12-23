@@ -5,9 +5,9 @@ dans l'[ADR 0007](../decisions/0007-tests-automatises.md).
 
 ## Fichiers clés
 
-- `vite.config.ts` : bloc `test` (jsdom, fichiers inclus, setup, fuseau `UTC`).
-- `src/test/setup.ts` : matchers `jest-dom`, simulation de `window.matchMedia` et de
-  `ResizeObserver`, nettoyage après chaque test.
+- `vite.config.ts` : bloc `test` (jsdom, fichiers inclus, setup, fuseau `UTC`, 15 s au plus par test).
+- `src/test/setup.ts` : matchers `jest-dom`, simulation de `window.matchMedia`, de
+  `ResizeObserver` et de `scrollIntoView`, nettoyage après chaque test.
 - `src/test/renderWithProviders.tsx` : rendu d'un composant avec ses providers.
 - `src/utils/roles.test.ts` : exemple de test de logique pure.
 - `src/components/matchLine/MatchLine.test.tsx` : exemple de test de composant, avec horloge figée.
@@ -57,9 +57,9 @@ describe('isAdmin', () => {
 
 ## Tester un composant
 
-- **Rendu** : toujours par `renderWithProviders(ui, { route })`. Il fournit un `QueryClient` neuf (sans `retry`), un
-  `MemoryRouter` et le `ThemeProvider` de l'app (antd et emotion). Il renvoie aussi `user`, issu de
-  `userEvent.setup()`.
+- **Rendu** : toujours par `renderWithProviders(ui, { route })`. Il fournit un `QueryClient` neuf (sans `retry`, et sans
+  délai entre les essais pour un hook qui règle le sien), un `MemoryRouter` et le `ThemeProvider` de l'app (antd et
+  emotion). Il renvoie aussi `user`, issu de `userEvent.setup()`.
 - **Requêtes** : par rôle (`getByRole('link', { name: 'Léo G.' })`) ou par texte visible (`getByText`), comme
   l'utilisateur. Jamais par classe CSS ; `data-testid` seulement si aucun rôle ni texte ne convient.
 - **Interactions** : `await user.click(...)`, `await user.type(...)` plutôt que `fireEvent`.

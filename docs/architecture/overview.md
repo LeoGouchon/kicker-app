@@ -43,7 +43,8 @@ Stack, assemblage de l'application au démarrage et rôle de chaque dossier de `
 - **sans shell** pour `ROUTES.AUTH_CALLBACK`, `ROUTES.AUTH_LOGOUT_CALLBACK` et `ROUTES.INVITE` (liste en dur dans
   `AppContent.tsx`) ;
 - **avec shell** pour tout le reste : `Sider` (desktop), `Header`, `AppBreadcrumb`, contenu routé et `Footer`, avec
-  une largeur max de 1440 px.
+  une largeur max de 1440 px. Un emplacement vide entre `Header` et contenu reçoit les alertes de la page
+  (`components/page-alert/PageAlert.tsx`, par un portail).
 
 ## Rôle des dossiers de `src/`
 
@@ -51,7 +52,7 @@ Stack, assemblage de l'application au démarrage et rôle de chaque dossier de `
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `auth/`         | Client OIDC, instance axios et intercepteurs, configuration d'environnement                                                               |
 | `components/`   | Composants partagés entre pages (Header, Sider, Breadcrumb, `LinkPlayer`, `MatchLine`…)                                                   |
-| `context/`      | Contextes React globaux : thème (`ThemeProvider`), utilisateur (`UserContext`)                                                            |
+| `context/`      | Contextes React globaux : thème (`ThemeProvider`), utilisateur (`UserContext`), alertes de page (`PageAlertContext`)                      |
 | `hooks/`        | Hooks partagés. Hooks TanStack Query, un fichier par ressource : `useApiEndPoint/` (existant) et `api/` (nouveaux hooks, structure cible) |
 | `modules/`      | Une page routée par dossier, avec ses sous-composants (cible : `pages/`, voir conventions)                                                |
 | `routes/`       | `ROUTES` (chemins) et table des routes avec leur breadcrumb                                                                               |

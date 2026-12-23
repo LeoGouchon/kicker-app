@@ -36,7 +36,7 @@ export const matchKeys = {
 ```
 
 - **Pas de clé écrite à la main** dans un composant ou un autre hook : on passe par la fabrique. ⚠️ Hors `statsKeys`,
-  `matchKeys` et `playerAchievementKeys`, les clés sont des tableaux inline, et les clés de matchs gardent des
+  `matchKeys`, `playerKeys` et `playerAchievementKeys`, les clés sont des tableaux inline, et les clés de matchs gardent des
   paramètres positionnels. `useGetInfiniteMatches` oublie `playerFilter`.
 - **Paramètres** : un objet dans la clé (`matchKeys.list(params)`) plutôt qu'une suite positionnelle.
 
@@ -61,9 +61,9 @@ export const useGetMatches = (params: MatchListParams) =>
 - **Typage** : type de retour explicite de la `queryFn` (`Promise<T>`), sans générique sur `useQuery`. Le DTO vient de
   `src/types/`.
 - **Query string** : via l'option axios `params`, jamais par concaténation de chaînes.
-  ⚠️ Toutes les URL actuelles sont construites à la main.
+  ⚠️ La plupart des URL actuelles sont construites à la main.
 - **Pas de `try/catch` + `console.error`** dans la `queryFn` ou la `mutationFn` : l'erreur remonte dans
-  `error` / `isError` et est affichée par le composant. ⚠️ `useMatch`, `usePlayer` et `useTeam` le font.
+  `error` / `isError` et est affichée par le composant. ⚠️ `usePlayer` et `useTeam` le font.
 - **`staleTime`** : à fixer quand la donnée change rarement (stats, matrice), sinon on garde le défaut.
 - **`placeholderData: keepPreviousData`** : pour la pagination et les filtres, afin d'éviter le clignotement.
 - **`select`** : pour transformer la réponse. Il doit être **pur** : `[...data].sort()`, jamais `data.sort()`, qui
@@ -95,6 +95,9 @@ export const useDeleteMatch = () => {
 - **Invalidation** : dans le `onSuccess` **du hook**. Retourner la promesse pour que `isPending` dure jusqu'au
   refetch (voir
   [Invalidations from Mutations](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations)).
+  Exception : ne pas la retourner quand l'écran ne montre pas les listes invalidées et doit confirmer tout de suite.
+  `useCreateMatch` et `useCreatePublicMatch` le font : des listes lentes retardaient le bandeau de succès de plusieurs
+  secondes, et on pouvait croire le match non enregistré.
 - **Données dérivées** : invalider aussi ce qui dépend de la donnée modifiée. Un match créé ou supprimé change les
   stats et les ELO.
 - **Feedback UI** (message, reset de formulaire, navigation) : dans le **composant**, via
@@ -115,7 +118,7 @@ export const useDeleteMatch = () => {
 - **Fichier** : `src/types/<Name>.type.ts`, avec un `type` par DTO (pas d'`interface`), nommé comme la ressource
   (`Match`, `Player`).
 - **Payload de requête** : `Create<X>Payload` / `Update<X>Payload` dans le même fichier. Pas de type de payload défini
-  dans un hook ou un composant (⚠️ `CreateMatchPayload` dans `useMatch.ts`, `MatchPayload` dans `MatchForm.tsx`).
+  dans un hook ou un composant.
 - **Champs** : nommés comme l'API les renvoie. La transformation pour l'UI se fait dans `select` ou dans un
   `.utils.tsx`.
 

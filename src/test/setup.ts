@@ -28,6 +28,9 @@ vi.stubGlobal(
     }
 );
 
+// jsdom has no scrollIntoView, which ScorePicker relies on
+Element.prototype.scrollIntoView = () => {};
+
 // Without vitest globals, Testing Library does not clean up automatically
 afterEach(() => {
     cleanup();

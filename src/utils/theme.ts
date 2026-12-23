@@ -189,6 +189,11 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
                 algorithm: true,
                 primaryColor: palette.actionOn,
                 primaryShadow: 'none',
+                // The algorithm would derive them from the fill: yellow text on a light surface
+                defaultHoverColor: palette.action,
+                defaultHoverBorderColor: palette.action,
+                defaultActiveColor: palette.action,
+                defaultActiveBorderColor: palette.action,
                 defaultShadow: 'none',
                 dangerShadow: 'none',
                 fontWeight: 600,
@@ -202,6 +207,12 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
             Segmented: {
                 itemSelectedBg: palette.actionFill,
                 itemSelectedColor: palette.actionOn,
+            },
+            Radio: {
+                buttonSolidCheckedBg: palette.actionFill,
+                buttonSolidCheckedHoverBg: palette.actionFill,
+                buttonSolidCheckedActiveBg: palette.actionFill,
+                buttonSolidCheckedColor: palette.actionOn,
             },
             Statistic: {
                 contentFontSize: 28,
@@ -272,6 +283,10 @@ export const getPanelThemeConfig = (tone: PanelTone, mode: ThemeMode): ThemeConf
                       defaultActiveBg: panel.bg,
                       defaultBorderColor: panel.border,
                       defaultColor: panel.ink,
+                      defaultHoverColor: panel.action,
+                      defaultHoverBorderColor: panel.action,
+                      defaultActiveColor: panel.action,
+                      defaultActiveBorderColor: panel.action,
                   },
               }
             : undefined;

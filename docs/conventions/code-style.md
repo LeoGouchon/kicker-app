@@ -74,7 +74,7 @@ exporte aujourd'hui `useGetMenuItemElements`.
 
 - **Anglais** : identifiants, commentaires, messages de commit, messages `console`.
 - **Français** : textes affichés à l'utilisateur (accents corrects : « Général », pas « General ») et documentation.
-- Pas d'identifiants en français. ⚠️ Les champs `joueurA1…` de `MatchForm` font exception.
+- Pas d'identifiants en français.
 
 ## Commentaires
 

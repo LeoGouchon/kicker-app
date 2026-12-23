@@ -42,7 +42,7 @@ src/
 2. **Partagé dès la 2ᵉ page.** Quand une 2ᵉ page en a besoin, on le déplace dans `src/components/` ou `src/hooks/`
    (dans la même PR) au lieu de l'importer depuis l'autre page.
 3. **Jamais d'import entre pages.** `pages/a/` n'importe rien de `pages/b/`. ⚠️ Aujourd'hui, `player` importe
-   `history/components/MatchCard` et `publicNewMatch` importe `newMatch/components/MatchForm`.
+   `history/components/MatchCard` et `createPlayer` importe `newMatch/components/createPlayer/CreatePlayer`.
 4. **Sens des dépendances** : `pages` → `components` / `hooks` → `utils` / `types`. `utils` et `types` n'importent
    jamais un composant. ⚠️ `utils/quarterChanges.ts` importe un type depuis `SeasonedElo.tsx`.
 5. **Hooks API** : toujours dans `src/hooks/api/`, même s'ils ne servent qu'à une page. Le cache est global et la

@@ -27,8 +27,8 @@ règle isolée va dans le fichier existant le plus proche.
 - [components.md](components.md) : écrire un composant React (props, état, effets, `useReducer`, mémoïsation) et
   utiliser antd.
   _À lire si_ : tu crées ou modifies un composant.
-- [styling.md](styling.md) : fichiers `.style.tsx`, nommage `<Composant><Rôle>`, tokens antd, responsive, animations,
-  pas de style inline.
+- [styling.md](styling.md) : fichiers `.style.tsx`, nommage `<Composant><Rôle>`, tokens antd, largeur des formulaires,
+  responsive, animations, pas de style inline.
   _À lire si_ : tu ajoutes ou modifies du style.
 - [api-hooks.md](api-hooks.md) : hooks TanStack Query, fabrique de query keys, paramètres axios, invalidation,
   typage des DTO.

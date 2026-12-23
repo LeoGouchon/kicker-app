@@ -16,3 +16,12 @@ export type Match = {
     eloWinTeamA: number;
     eloWinTeamB: number;
 };
+
+export type CreateMatchPayload = {
+    scoreA: number;
+    scoreB: number;
+    player1AId: string;
+    player2AId?: string;
+    player1BId: string;
+    player2BId?: string;
+};

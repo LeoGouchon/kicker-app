@@ -1,6 +1,7 @@
 import { Button, type SelectProps } from 'antd';
 import { useMemo } from 'react';
 
+import { normalizeText } from '../../../../../../utils/normalizeText.ts';
 import type { TableData } from '../../../../types/TableData.type';
 import type { MetricKey } from '../../EnhancedTable.types.ts';
 import { metrics } from '../../EnhancedTable.utils.tsx';
@@ -21,12 +22,6 @@ const formatPlayerName = (player: TableData['player1']) => {
 
     return `${firstname} ${lastname}`.trim();
 };
-
-const normalizeSearchValue = (value: string) =>
-    value
-        .normalize('NFD')
-        .replaceAll(/[\u0300-\u036f]/g, '')
-        .toLowerCase();
 
 export const Filters = ({
     data,
@@ -58,8 +53,7 @@ export const Filters = ({
 
     const showSearch: NonNullable<SelectProps['showSearch']> = {
         optionFilterProp: 'label',
-        filterOption: (input, option) =>
-            normalizeSearchValue(String(option?.label ?? '')).includes(normalizeSearchValue(input)),
+        filterOption: (input, option) => normalizeText(String(option?.label ?? '')).includes(normalizeText(input)),
     };
 
     return (

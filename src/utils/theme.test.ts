@@ -73,6 +73,17 @@ describe('getThemeConfig', () => {
         expect(getContrastRatio(token.colorText, token[`color${status}Bg`])).toBeGreaterThanOrEqual(4.5);
     });
 
+    it.each(MODES)('fills the checked radio button with the action colour in %s mode', (mode) => {
+        const { actionFill, actionOn } = PALETTES[mode];
+
+        expect(getThemeConfig(mode).components?.Radio).toEqual({
+            buttonSolidCheckedBg: actionFill,
+            buttonSolidCheckedHoverBg: actionFill,
+            buttonSolidCheckedActiveBg: actionFill,
+            buttonSolidCheckedColor: actionOn,
+        });
+    });
+
     it('defines the same token keys in both modes', () => {
         const darkKeys = Object.keys(getThemeConfig(THEME_MODES.DARK).token ?? {}).sort();
         const lightKeys = Object.keys(getThemeConfig(THEME_MODES.LIGHT).token ?? {}).sort();
@@ -214,6 +225,22 @@ describe('contrast (graphics, >= 3)', () => {
     });
 });
 
+describe('hovered default button', () => {
+    it.each(MODES)('keeps its text and border readable in %s mode', (mode) => {
+        const button = getThemeConfig(mode).components?.Button ?? {};
+        const colours = [
+            button.defaultHoverColor,
+            button.defaultHoverBorderColor,
+            button.defaultActiveColor,
+            button.defaultActiveBorderColor,
+        ];
+
+        colours.forEach((colour) =>
+            expect(getContrastRatio(colour ?? '', PALETTES[mode].container)).toBeGreaterThanOrEqual(4.5)
+        );
+    });
+});
+
 describe('getPanelThemeConfig', () => {
     it.each(MODES.flatMap((mode) => PANEL_TONE_VALUES.map((tone) => [mode, tone] as const)))(
         'keeps the panel colours in a nested provider (%s mode, %s tone)',
@@ -270,6 +297,8 @@ describe('getPanelThemeConfig', () => {
         );
         expect(button.defaultBorderColor).toBe(SIDER_PALETTES[mode].border);
         expect(getContrastRatio(button.defaultColor ?? '', button.defaultBg ?? '')).toBeGreaterThanOrEqual(4.5);
+        expect(getContrastRatio(button.defaultHoverColor ?? '', SIDER_PALETTES[mode].bg)).toBeGreaterThanOrEqual(4.5);
+        expect(getContrastRatio(button.defaultActiveColor ?? '', SIDER_PALETTES[mode].bg)).toBeGreaterThanOrEqual(4.5);
     });
 
     it.each(MODES)('keeps a hovered danger entry readable on the forest panel in %s mode', (mode) => {

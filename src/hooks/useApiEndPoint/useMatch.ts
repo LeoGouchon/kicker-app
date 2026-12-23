@@ -8,7 +8,7 @@ import {
 } from '@tanstack/react-query';
 import type { SortOrder } from 'antd/es/table/interface';
 
-import type { Match } from '../../types/Match.type.ts';
+import type { CreateMatchPayload, Match } from '../../types/Match.type.ts';
 import type { Pagination } from '../../types/Pagination.type.ts';
 import type { PlayerFilter } from '../../types/PlayerFilter.type.ts';
 import { api } from '../../utils/api.ts';
@@ -16,26 +16,22 @@ import { constructComplexPlayerFilter } from '../../utils/apiConstruct/construct
 import { playerAchievementKeys } from '../api/usePlayerAchievement.ts';
 import { statsKeys } from './useStats.ts';
 
-type CreateMatchPayload = {
-    scoreA: number;
-    scoreB: number;
-    player1AId: string;
-    player2AId?: string;
-    player1BId: string;
-    player2BId?: string;
-};
+// A frozen network would otherwise keep the entry locked until the browser gives up, minutes later
+const SAVE_TIMEOUT_MS = 30_000;
 
 export const matchKeys = {
     all: ['matches'] as const,
+    duplicateCheck: () => [...matchKeys.all, 'duplicate-check'] as const,
 };
 
-// A new match changes the derived stats and the achievements of the players who played it
-const invalidateAfterMatchCreated = (queryClient: QueryClient, match: CreateMatchPayload): Promise<unknown> => {
+// A new match changes the derived stats and the achievements of the players who played it. Not awaited: the match is saved,
+// and slow lists would delay its confirmation
+const refreshAfterMatchCreated = (queryClient: QueryClient, match: CreateMatchPayload): void => {
     const playerIds = [match.player1AId, match.player2AId, match.player1BId, match.player2BId].filter(
         (playerId): playerId is string => Boolean(playerId)
     );
 
-    return Promise.all([
+    void Promise.all([
         queryClient.invalidateQueries({ queryKey: matchKeys.all }),
         queryClient.invalidateQueries({ queryKey: statsKeys.all }),
         ...playerIds.map((playerId) =>
@@ -44,33 +40,38 @@ const invalidateAfterMatchCreated = (queryClient: QueryClient, match: CreateMatc
     ]);
 };
 
+// Without a response, the match may exist: the history must not show an older list. Not awaited, the failure is shown at once
+const refreshMatchesAfterFailedSave = (queryClient: QueryClient): void => {
+    void queryClient.invalidateQueries({ queryKey: matchKeys.all });
+};
+
 type UseGetMatchesParams = {
     page: number;
     size: number;
     dateOrder?: SortOrder;
-    date?: number;
     playerFilter?: PlayerFilter;
     playerIds?: string[];
+    timeout?: number;
 };
 
 export const useGetMatches = ({
     page,
     size,
     dateOrder = 'descend',
-    date,
     playerIds,
     playerFilter,
+    timeout,
 }: UseGetMatchesParams) => {
     const formattedPlayerIds = playerIds?.map((playerId) => `&playerIds=${playerId}`).join('') ?? '';
     const formattedDateOrder = dateOrder ? '&dateOrder=' + dateOrder : '';
     const formattedPlayerFilter = constructComplexPlayerFilter(playerFilter);
-    const formattedDate = date ? `&date=${date}` : '';
 
     return useQuery<Pagination<Match>>({
-        queryKey: [...matchKeys.all, page, size, dateOrder, date, playerIds, playerFilter],
+        queryKey: [...matchKeys.all, page, size, dateOrder, playerIds, playerFilter],
         queryFn: async () => {
             const res = await api.get(
-                `/kicker/matches?page=${page}&size=${size}${formattedDate}${formattedDateOrder}${formattedPlayerIds}${formattedPlayerFilter}`
+                `/kicker/matches?page=${page}&size=${size}${formattedDateOrder}${formattedPlayerIds}${formattedPlayerFilter}`,
+                { timeout }
             );
             return res.data;
         },
@@ -111,19 +112,40 @@ export const useGetInfiniteMatches = ({
     });
 };
 
+// Always asks the API: someone may have just saved the same match on another device
+export const useFetchLatestMatches = (): (() => Promise<Match[]>) => {
+    const queryClient = useQueryClient();
+
+    return () =>
+        queryClient.query({
+            // Its own key, so it never joins a screen's request that is running or paused
+            queryKey: matchKeys.duplicateCheck(),
+            queryFn: async (): Promise<Match[]> => {
+                const { data } = await api.get('/kicker/matches', {
+                    params: { page: 0, size: 5, dateOrder: 'descend' },
+                    timeout: 5000,
+                });
+                return data.content;
+            },
+            staleTime: 0,
+            gcTime: 0,
+            retry: false,
+            networkMode: 'always',
+        });
+};
+
 export const useCreateMatch = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: async (match: CreateMatchPayload): Promise<Match> => {
-            try {
-                return await api.post('/kicker/matches', match).then((res) => res.data);
-            } catch (error) {
-                console.error('Erreur lors de la création du match', error);
-                throw error;
-            }
+            const { data } = await api.post('/kicker/matches', match, { timeout: SAVE_TIMEOUT_MS });
+            return data;
         },
-        onSuccess: (_, match) => invalidateAfterMatchCreated(queryClient, match),
+        // Offline, fails at once instead of waiting for the network and sending the match unprompted
+        networkMode: 'always',
+        onSuccess: (_, match) => refreshAfterMatchCreated(queryClient, match),
+        onError: () => refreshMatchesAfterFailedSave(queryClient),
     });
 };
 
@@ -132,16 +154,16 @@ export const useCreatePublicMatch = () => {
 
     return useMutation({
         mutationFn: async ({ code, match }: { code: string; match: CreateMatchPayload }): Promise<Match> => {
-            try {
-                return await api
-                    .post('/kicker/matches/public', { code, match }, { skipAuthRefresh: true })
-                    .then((res) => res.data);
-            } catch (error) {
-                console.error('Erreur lors de la création du match public', error);
-                throw error;
-            }
+            const { data } = await api.post(
+                '/kicker/matches/public',
+                { code, match },
+                { skipAuthRefresh: true, timeout: SAVE_TIMEOUT_MS }
+            );
+            return data;
         },
-        onSuccess: (_, { match }) => invalidateAfterMatchCreated(queryClient, match),
+        networkMode: 'always',
+        onSuccess: (_, { match }) => refreshAfterMatchCreated(queryClient, match),
+        onError: () => refreshMatchesAfterFailedSave(queryClient),
     });
 };
 
