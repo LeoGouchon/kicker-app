@@ -48,6 +48,7 @@ export const api = import.meta.env.VITE_MOCK_API === 'true' ? mockApi : realApi;
 - **Enregistrement d'un match** (`useCreateMatch`, `useCreatePublicMatch`, `useFetchLatestMatches`) :
     - `networkMode: 'always'` : hors ligne, la requête échoue tout de suite. Avec la valeur par défaut, TanStack Query la
       mettrait en pause et enverrait le match seul au retour du réseau ;
+    - l'envoi a un `timeout` de 30 s : au-delà, il compte comme une absence de réponse et la saisie est rendue ;
     - `useFetchLatestMatches` redemande toujours les 5 derniers matchs à l'API (`staleTime: 0`), sans nouvel essai et avec un
       `timeout` de 5 s. `useSubmitMatch` enregistre le match même si cette vérification échoue.
 - **Hooks** : `useGet<X>` (lecture), `useCreate<X>` / `useDelete<X>` / `useRevoke<X>` (mutations), plus

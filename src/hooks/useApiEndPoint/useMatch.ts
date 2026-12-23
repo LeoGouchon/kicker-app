@@ -16,6 +16,9 @@ import { constructComplexPlayerFilter } from '../../utils/apiConstruct/construct
 import { playerAchievementKeys } from '../api/usePlayerAchievement.ts';
 import { statsKeys } from './useStats.ts';
 
+// A frozen network would otherwise keep the entry locked until the browser gives up, minutes later
+const SAVE_TIMEOUT_MS = 30_000;
+
 export const matchKeys = {
     all: ['matches'] as const,
     duplicateCheck: () => [...matchKeys.all, 'duplicate-check'] as const,
@@ -127,7 +130,7 @@ export const useCreateMatch = () => {
 
     return useMutation({
         mutationFn: async (match: CreateMatchPayload): Promise<Match> => {
-            const { data } = await api.post('/kicker/matches', match);
+            const { data } = await api.post('/kicker/matches', match, { timeout: SAVE_TIMEOUT_MS });
             return data;
         },
         // Offline, fails at once instead of waiting for the network and sending the match unprompted
@@ -142,7 +145,11 @@ export const useCreatePublicMatch = () => {
 
     return useMutation({
         mutationFn: async ({ code, match }: { code: string; match: CreateMatchPayload }): Promise<Match> => {
-            const { data } = await api.post('/kicker/matches/public', { code, match }, { skipAuthRefresh: true });
+            const { data } = await api.post(
+                '/kicker/matches/public',
+                { code, match },
+                { skipAuthRefresh: true, timeout: SAVE_TIMEOUT_MS }
+            );
             return data;
         },
         networkMode: 'always',

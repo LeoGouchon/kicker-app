@@ -91,7 +91,7 @@ describe('useSubmitMatch', () => {
         await send();
 
         await waitForOutcomes({ type: 'success', match: SAVED_MATCH });
-        expect(post.mock.calls).toEqual([['/kicker/matches', PAYLOAD]]);
+        expect(post.mock.calls).toEqual([['/kicker/matches', PAYLOAD, { timeout: 30_000 }]]);
         expect(get).toHaveBeenCalledExactlyOnceWith('/kicker/matches', {
             params: { page: 0, size: 5, dateOrder: 'descend' },
             timeout: 5000,
@@ -104,7 +104,11 @@ describe('useSubmitMatch', () => {
 
         await waitForOutcomes({ type: 'success', match: SAVED_MATCH });
         expect(post.mock.calls).toEqual([
-            ['/kicker/matches/public', { code: 'SECRET123', match: PAYLOAD }, { skipAuthRefresh: true }],
+            [
+                '/kicker/matches/public',
+                { code: 'SECRET123', match: PAYLOAD },
+                { skipAuthRefresh: true, timeout: 30_000 },
+            ],
         ]);
     });
 

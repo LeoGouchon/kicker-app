@@ -41,6 +41,7 @@ const SAVED_DUEL = {
 };
 const SAVED_TEXT = 'Enregistré - Léa M 10-7 Tom B';
 const CODE = 'SECRET123';
+const SAVE_CONFIG = { timeout: 30_000 };
 
 let changeAuthState: (authState: AuthState) => void;
 let leavePage: () => void;
@@ -114,7 +115,9 @@ describe('NewMatch saving', () => {
 
             await save(user);
 
-            await waitFor(() => expect(post).toHaveBeenCalledExactlyOnceWith('/kicker/matches', DUEL_PAYLOAD));
+            await waitFor(() =>
+                expect(post).toHaveBeenCalledExactlyOnceWith('/kicker/matches', DUEL_PAYLOAD, SAVE_CONFIG)
+            );
         });
 
         it('requires the code from an anonymous visitor', async () => {
@@ -137,7 +140,7 @@ describe('NewMatch saving', () => {
                 expect(post).toHaveBeenCalledExactlyOnceWith(
                     '/kicker/matches/public',
                     { code: CODE, match: DUEL_PAYLOAD },
-                    { skipAuthRefresh: true }
+                    { skipAuthRefresh: true, ...SAVE_CONFIG }
                 )
             );
         });
@@ -151,7 +154,9 @@ describe('NewMatch saving', () => {
             expect(screen.queryByLabelText("Code d'accès")).not.toBeInTheDocument();
             await save(user);
 
-            await waitFor(() => expect(post).toHaveBeenCalledExactlyOnceWith('/kicker/matches', DUEL_PAYLOAD));
+            await waitFor(() =>
+                expect(post).toHaveBeenCalledExactlyOnceWith('/kicker/matches', DUEL_PAYLOAD, SAVE_CONFIG)
+            );
         });
 
         it('sends the players and the scores of a 2 vs 2, without a code', async () => {
@@ -162,14 +167,18 @@ describe('NewMatch saving', () => {
             await save(user);
 
             await waitFor(() =>
-                expect(post).toHaveBeenCalledExactlyOnceWith('/kicker/matches', {
-                    scoreA: 7,
-                    scoreB: 10,
-                    player1AId: 'lea',
-                    player2AId: 'max',
-                    player1BId: 'tom',
-                    player2BId: 'ana',
-                })
+                expect(post).toHaveBeenCalledExactlyOnceWith(
+                    '/kicker/matches',
+                    {
+                        scoreA: 7,
+                        scoreB: 10,
+                        player1AId: 'lea',
+                        player2AId: 'max',
+                        player1BId: 'tom',
+                        player2BId: 'ana',
+                    },
+                    SAVE_CONFIG
+                )
             );
         });
     });

@@ -170,11 +170,15 @@ describe('NewMatch entry', () => {
             if (firstTeam === 'A') await user.click(getScore('B', 0));
             await save(user);
             await waitFor(() =>
-                expect(post).toHaveBeenCalledExactlyOnceWith('/kicker/matches', {
-                    ...DUEL_PAYLOAD,
-                    scoreA: 10,
-                    scoreB: 0,
-                })
+                expect(post).toHaveBeenCalledExactlyOnceWith(
+                    '/kicker/matches',
+                    {
+                        ...DUEL_PAYLOAD,
+                        scoreA: 10,
+                        scoreB: 0,
+                    },
+                    { timeout: 30_000 }
+                )
             );
         });
     });

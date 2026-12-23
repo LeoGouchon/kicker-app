@@ -65,6 +65,8 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 16** : faite. Commit `fix(new-match): match the score scrollbar to the theme`. Vérification : lint, build, tests ok
   (701 tests). Mesuré dans Edge à 360 et 800 px, dans les deux thèmes : la barre prend la couleur des bordures sur fond
   transparent, 0 reste atteignable à la molette horizontale et aux flèches du clavier.
+- **Tâche 17** : faite. Commit `fix(new-match): stop waiting for a frozen save`. Vérification : tests vus en échec avant la
+  correction, lint, build, tests ok (701 tests).
 
 ## Décisions
 
