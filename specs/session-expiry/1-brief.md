@@ -120,6 +120,8 @@ Aucun endpoint créé ni modifié. Contrats existants, lus dans le code des dép
 - **Rien d'affiché pendant une coupure en cours d'utilisation** : un bandeau serait une feature à part.
 - **Notification lors d'un refus** : sans elle, le changement passe inaperçu sur une page publique.
 - **Réponse perdue** : limite acceptée, le cas est rare.
+- **Notification avec plusieurs onglets** (ajouté à la planification) : chaque onglet où l'utilisateur était connecté
+  l'affiche une fois. Une déconnexion volontaire dans un autre onglet ne l'affiche pas.
 - **ADR** : [0010](../../docs/decisions/0010-echec-du-renouvellement-de-session.md), qui remplace en partie l'ADR 0002.
 
 ## Glossaire
