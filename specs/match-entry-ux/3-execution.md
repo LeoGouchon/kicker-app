@@ -1,6 +1,6 @@
 # Journal d'exécution : ergonomie de l'enregistrement d'un match
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -125,4 +125,16 @@ Hors de ce dépôt, à faire par l'utilisateur :
 
 ## Bilan
 
-À remplir quand toutes les tâches sont faites.
+- La saisie d'un match tient sur un seul écran, `/new-match`, ouvert à tous : cases de joueurs, panneau qui avance de case en
+  case, scores en gros boutons, code d'accès demandé seulement à un visiteur non connecté.
+- L'enregistrement prévient d'un doublon probable, confirme par un bandeau et garde la saisie en cas d'échec, avec un texte
+  selon la cause.
+- L'ancien formulaire et la page publique sont supprimés, `/public-new-match` redirige, la documentation est à jour.
+
+La vérification doit regarder d'abord :
+
+- un vrai téléphone (Safari iOS surtout), clavier ouvert : barre « Enregistrer » collée, panneau, champ du code ;
+- la couleur gris-vert du bandeau de succès en thème clair, et la hauteur du bandeau « Pas de réponse » (170 px à 360 px) ;
+- un réseau lent ou coupé : bandeau de succès tardif, squelette sans message si la page s'ouvre hors ligne ;
+- les homonymes, coupés à environ 11 caractères dans les cases à 360 px ;
+- « Enregistrer » sous le pli à 1440 × 900 en anonyme.
