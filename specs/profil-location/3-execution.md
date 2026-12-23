@@ -55,6 +55,8 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   confirmation puis actionnait « Annuler » ; couvert par un test.
 - **Après la tâche 5** : menu vertical déplié par défaut ; demande de l'utilisateur ; un choix déjà mémorisé dans le
   navigateur (`isNavLeftBarOpen`) est conservé.
+- **Après la tâche 5** : écart de 8 px partout autour du menu, de l'en-tête et du contenu sur grand écran (24 px entre
+  le menu et le contenu avant, 16 px à droite) ; demande de l'utilisateur ; toutes les pages sont concernées.
 
 ## Raccourcis
 
