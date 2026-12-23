@@ -166,6 +166,36 @@ describe('NewMatch saving', () => {
         });
     });
 
+    it('locks the entry while saving, then gives it back after a failure', async () => {
+        let failSave: (error: AxiosError) => void = () => undefined;
+        post.mockReturnValue(new Promise((_, reject) => (failSave = reject)));
+        const { user } = renderPage('anonymous');
+        await fillDuel();
+        await pasteCode(user, CODE);
+        const getEntryFields = () => [
+            getSlot('A', 1, 'Léa M'),
+            getSlot('B', 1, 'Tom B'),
+            screen.getByLabelText('Retirer Léa M'),
+            screen.getByLabelText('Retirer Tom B'),
+            ...screen.getAllByLabelText(/^\d+$/),
+            screen.getByLabelText('1 contre 1'),
+            screen.getByLabelText('2 contre 2'),
+            screen.getByLabelText("Code d'accès"),
+        ];
+
+        await save(user);
+        await waitFor(() => expect(post).toHaveBeenCalledOnce());
+        getEntryFields().forEach((field) => expect(field).toBeDisabled());
+        // Kept enabled, or it would lose the focus
+        expect(screen.getByText('Enregistrer').closest('button')).toBeEnabled();
+
+        await act(async () => failSave(buildHttpError(500)));
+        expect(await screen.findByText(SAVE_FAILURE_MESSAGES.unknown)).toBeInTheDocument();
+        getEntryFields().forEach((field) => expect(field).toBeEnabled());
+        expectDuelKept();
+        expect(screen.getByLabelText("Code d'accès")).toHaveValue(CODE);
+    });
+
     describe('feedback', () => {
         it.each<[string, AxiosError, string]>([
             ['400', buildHttpError(400), SAVE_FAILURE_MESSAGES.rejected],

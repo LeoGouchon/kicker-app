@@ -44,6 +44,11 @@ export const NewMatchTeamSizeSegmented = styled(Segmented)`
         min-height: ${TOUCH_TARGET_SIZE}px;
         line-height: ${TOUCH_TARGET_SIZE}px;
     }
+
+    // antd greys it out as on a plain background: unreadable on the yellow in dark mode
+    && .ant-segmented-item-selected.ant-segmented-item-disabled {
+        color: var(--ant-segmented-item-selected-color);
+    }
 `;
 
 export const NewMatchCodeFormItem = styled(Form.Item)`

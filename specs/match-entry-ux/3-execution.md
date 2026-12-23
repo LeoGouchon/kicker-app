@@ -48,6 +48,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   1920 px ; mise en page des autres pages inchangée à 360 et 1440 px.
 - **Tâche 10** : faite. Commit `fix(new-match): refresh the matches after a failed save`. Vérification : test vu en échec avant
   la correction, lint, build, tests ok (691 tests).
+- **Tâche 11** : faite. Commit `fix(new-match): lock the entry while saving`. Vérification : test vu en échec avant la
+  correction, lint, build, tests ok (692 tests). Mesuré dans Edge avec une API simulée, à 360 px, dans les deux thèmes :
+  les 35 éléments du formulaire gardent place et taille, un score touché pendant l'envoi ne change pas, tout redevient
+  modifiable après une erreur 500, saisie gardée.
 
 ## Décisions
 
@@ -132,6 +136,10 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   les mêmes fichiers.
 - **Tâche 10** : les listes sont redemandées après tout échec, pas seulement sans réponse ; une requête de plus au pire, et une
   erreur 500 ne prouve pas non plus que le match n'a pas été créé.
+- **Tâche 11** : `Segmented` reçoit `disabled` directement ; celui d'antd ignore l'état du formulaire.
+- **Tâche 11** : deux couleurs corrigées pendant l'envoi ; en thème sombre, le choix sélectionné devenait illisible sur le
+  jaune, et les croix des cases gardaient l'air actives. Le reste garde le gris des champs désactivés d'antd.
+- **Tâche 11** : « Se connecter » est bloqué aussi pendant l'envoi ; partir se connecter à ce moment ferait perdre le résultat.
 
 ## Raccourcis
 

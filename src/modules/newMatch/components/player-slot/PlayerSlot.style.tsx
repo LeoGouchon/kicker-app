@@ -37,6 +37,9 @@ export const PlayerSlotRemoveButton = styled(Button)`
         right: 0;
         width: ${SLOT_HEIGHT}px;
         height: ${SLOT_HEIGHT}px;
+    }
+
+    &&:not(:disabled) {
         color: var(--ant-color-text-secondary);
     }
 `;

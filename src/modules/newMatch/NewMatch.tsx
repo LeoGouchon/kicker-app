@@ -116,6 +116,8 @@ export const NewMatch = () => {
                 name="newMatch"
                 layout="vertical"
                 initialValues={INITIAL_VALUES}
+                // What is on screen must stay what was sent
+                disabled={isSubmitting}
                 onValuesChange={handleValuesChange}
                 onSubmitCapture={() => dismissOutcome('error')}
                 onFinish={handleFinish}
@@ -126,6 +128,8 @@ export const NewMatch = () => {
                     <Form.Item name="teamSize" noStyle>
                         <NewMatchTeamSizeSegmented
                             aria-label="Nombre de joueurs"
+                            // Segmented ignores the disabled state of the form
+                            disabled={isSubmitting}
                             block={isMobile}
                             size="large"
                             options={[
@@ -165,6 +169,8 @@ export const NewMatch = () => {
                             type="primary"
                             htmlType="submit"
                             block={isMobile}
+                            // Not locked with the form: it would lose the focus
+                            disabled={false}
                             loading={isSubmitting || authState === 'initializing'}
                         >
                             Enregistrer
