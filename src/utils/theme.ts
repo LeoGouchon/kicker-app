@@ -203,6 +203,12 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
                 itemSelectedBg: palette.actionFill,
                 itemSelectedColor: palette.actionOn,
             },
+            Radio: {
+                buttonSolidCheckedBg: palette.actionFill,
+                buttonSolidCheckedHoverBg: palette.actionFill,
+                buttonSolidCheckedActiveBg: palette.actionFill,
+                buttonSolidCheckedColor: palette.actionOn,
+            },
             Statistic: {
                 contentFontSize: 28,
             },

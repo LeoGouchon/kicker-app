@@ -14,6 +14,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   (602 tests). Mesuré dans Edge avec une API simulée, à 360, 800, 1440 et 1920 px, sur Accueil, Classement, Historique, Duo
   et Mathématiques : aucun défilement horizontal, l'en-tête défile, le menu latéral reste collé, un élément `sticky` colle à
   la fenêtre. Non vérifié : Safari iOS, Firefox, affichage connecté.
+- **Tâche 4** : faite. Commit `feat(new-match): add large score picker`. Vérification : lint, build, tests ok (611 tests).
+  Mesuré dans Edge, composant monté seul, dans les deux thèmes : boutons de 48 × 48 px espacés de 8 px, 6 à 10 entiers à
+  l'ouverture à 360 px, 0 atteignable, rangée fixe au choix, retour côté 10 quand le score est vidé, 11 boutons sans défiler
+  à 1440 px. Non vérifié : Safari iOS, Firefox, un vrai lecteur d'écran.
 
 ## Décisions
 
@@ -26,6 +30,14 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   proposé tant qu'il figure dans ces matchs.
 - **Tâche 3** : la page Duo coupe 30 px de contenu à 800 px de large ; c'était déjà le cas avant, laissé tel quel ; la phase
   Vérifier décide de l'ajouter ou non à `docs/tech-debt.md`.
+- **Tâche 4** : le radio natif couvre tout le bouton ; antd le réduit à un point, et toucher un score à moitié caché déplaçait
+  la rangée de 169 px ; un style de plus à tenir si antd change sa structure.
+- **Tâche 4** : au clavier (`:focus-visible`), le score atteint est ramené en entier à l'écran, sans animation ; le navigateur le
+  laissait à moitié caché. `scrollIntoView` manque à jsdom : simulé dans `src/test/setup.ts`, documenté dans `testing.md`.
+- **Tâche 4** : un avertissement de lint de plus (`no-unused-vars` sur le paramètre du type d'`onChange`), comme ailleurs dans
+  le projet ; la règle se trompe sur les types de fonction.
+- **Tâche 4** : si la page s'ouvre en paysage puis passe en portrait, la rangée reste côté 0 (déduit du code, non mesuré) ; le
+  brief ne parle que de l'ouverture ; l'utilisateur devrait alors faire glisser la rangée.
 
 ## Raccourcis
 

@@ -6,8 +6,8 @@ dans l'[ADR 0007](../decisions/0007-tests-automatises.md).
 ## Fichiers clés
 
 - `vite.config.ts` : bloc `test` (jsdom, fichiers inclus, setup, fuseau `UTC`).
-- `src/test/setup.ts` : matchers `jest-dom`, simulation de `window.matchMedia` et de
-  `ResizeObserver`, nettoyage après chaque test.
+- `src/test/setup.ts` : matchers `jest-dom`, simulation de `window.matchMedia`, de
+  `ResizeObserver` et de `scrollIntoView`, nettoyage après chaque test.
 - `src/test/renderWithProviders.tsx` : rendu d'un composant avec ses providers.
 - `src/utils/roles.test.ts` : exemple de test de logique pure.
 - `src/components/matchLine/MatchLine.test.tsx` : exemple de test de composant, avec horloge figée.

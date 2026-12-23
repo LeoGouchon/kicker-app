@@ -73,6 +73,17 @@ describe('getThemeConfig', () => {
         expect(getContrastRatio(token.colorText, token[`color${status}Bg`])).toBeGreaterThanOrEqual(4.5);
     });
 
+    it.each(MODES)('fills the checked radio button with the action colour in %s mode', (mode) => {
+        const { actionFill, actionOn } = PALETTES[mode];
+
+        expect(getThemeConfig(mode).components?.Radio).toEqual({
+            buttonSolidCheckedBg: actionFill,
+            buttonSolidCheckedHoverBg: actionFill,
+            buttonSolidCheckedActiveBg: actionFill,
+            buttonSolidCheckedColor: actionOn,
+        });
+    });
+
     it('defines the same token keys in both modes', () => {
         const darkKeys = Object.keys(getThemeConfig(THEME_MODES.DARK).token ?? {}).sort();
         const lightKeys = Object.keys(getThemeConfig(THEME_MODES.LIGHT).token ?? {}).sort();
