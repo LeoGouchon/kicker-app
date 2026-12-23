@@ -9,6 +9,13 @@ export const StyledLayout = styled(Layout)<LayoutProps>`
     justify-content: center;
 `;
 
+export const AppContentMainLayout = styled(Layout)<LayoutProps>`
+    // Not hidden: it would create a scroll container, and no sticky element could stick to the viewport
+    overflow-x: clip;
+    min-width: 0;
+    max-width: 1440px;
+`;
+
 export const StyledContent = styled(Layout.Content)<{ ismobile: boolean }>`
     // On large screens, the sider's own margin already sets the left gap
     margin: 0 var(--ant-margin-xs) 0 ${({ ismobile }) => (ismobile ? 'var(--ant-margin-xs)' : '0')};

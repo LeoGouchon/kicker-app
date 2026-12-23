@@ -21,10 +21,6 @@ export const StyledHeader = styled(Layout.Header)<{ ismobile: boolean }>`
     ${({ ismobile }) =>
         ismobile &&
         `
-        position: sticky;
-        top: 0;
-        z-index: 1000;
-
         border-top: 1px solid var(--ant-color-border-secondary);
         border-top-left-radius: var(--ant-border-radius-lg);
         border-top-right-radius: var(--ant-border-radius-lg);

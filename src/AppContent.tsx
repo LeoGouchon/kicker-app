@@ -1,10 +1,10 @@
 import { LoadingOutlined } from '@ant-design/icons';
-import { Layout, notification } from 'antd';
+import { notification } from 'antd';
 import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
 import { useContext, useEffect } from 'react';
 import { useLocation, useNavigate, useRoutes } from 'react-router-dom';
 
-import { StyledContent, StyledLayout, StyledMainContent } from './App.style';
+import { AppContentMainLayout, StyledContent, StyledLayout, StyledMainContent } from './App.style.tsx';
 import { handleCallback, handleLogoutCallback } from './auth/client.ts';
 import { getReturnTo } from './auth/returnTo.ts';
 import { AppBreadcrumb } from './components/breadcrumb/AppBreadcrumb.tsx';
@@ -80,7 +80,7 @@ export const AppContent = () => {
         <StyledLayout hasSider={!isMobile}>
             {contextHolder}
             {!isMobile && <Sider />}
-            <Layout style={{ overflowX: 'hidden', maxWidth: '1440px' }}>
+            <AppContentMainLayout>
                 <Header />
                 <StyledContent ismobile={isMobile}>
                     <StyledMainContent ismobile={isMobile}>
@@ -89,7 +89,7 @@ export const AppContent = () => {
                     </StyledMainContent>
                 </StyledContent>
                 <Footer />
-            </Layout>
+            </AppContentMainLayout>
         </StyledLayout>
     );
 };
