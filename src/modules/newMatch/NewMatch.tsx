@@ -52,6 +52,7 @@ export const NewMatch = () => {
     const labels = new Map([...latest, ...others].map(({ id, label }) => [id, label]));
     const { submit, isSubmitting } = useSubmitMatch(labels);
 
+    const submitButtonRef = useRef<HTMLButtonElement>(null);
     const isDisplayed = useRef(false);
     useEffect(() => {
         isDisplayed.current = true;
@@ -103,6 +104,8 @@ export const NewMatch = () => {
     };
 
     const handleFinish = async (submittedValues: MatchFormValues) => {
+        // Sent with Enter, the focused field is about to be locked and would lose the focus
+        submitButtonRef.current?.focus();
         const newOutcome = await submit(submittedValues);
         if (!newOutcome) return;
         // The banner left with the page
@@ -180,6 +183,7 @@ export const NewMatch = () => {
                     )}
                     <NewMatchSubmitBar isMobile={isMobile}>
                         <NewMatchSubmitButton
+                            ref={submitButtonRef}
                             type="primary"
                             htmlType="submit"
                             block={isMobile}

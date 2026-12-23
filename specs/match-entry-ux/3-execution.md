@@ -69,6 +69,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   correction, lint, build, tests ok (701 tests).
 - **Tâche 18** : faite. Commit `fix(new-match): show the players when the matches do not answer`. Vérification : test vu en
   échec avant la correction, lint, build, tests ok (701 tests).
+- **Tâche 19** : faite. Commit `fix(new-match): keep the focus while saving`. Vérification : test vu en échec avant la
+  correction, lint, build, tests ok (702 tests).
+- **Tâches 17 à 19, dans Edge** avec une API simulée, à 360 px : envoi figé, « Pas de réponse » après 30 s et saisie rendue ;
+  matchs muets, joueurs affichés en moins de 8 s ; Entrée dans le code, focus sur « Enregistrer » sans que la page défile.
 
 ## Décisions
 
@@ -168,6 +172,11 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   retour du réseau.
 - **Tâche 16** : barre gardée, fine et aux couleurs du thème, plutôt que cachée ; sans elle, une souris ordinaire
   n'atteindrait plus les petits scores.
+- **Tâche 17** : 30 s, valeur choisie ici ; assez pour un réseau mobile lent, bien moins que l'abandon du navigateur.
+- **Tâche 18** : limite donnée par la seule page de saisie, pas par `useGetMatches` pour tous ; ailleurs, les matchs sont le
+  contenu de l'écran et une lecture lente vaut mieux qu'une erreur.
+- **Tâche 19** : focus sur « Enregistrer » plutôt que rendu au champ du code ; le bouton n'est jamais désactivé, et la même
+  règle vaut pour Entrée sur un score.
 
 ## Raccourcis
 

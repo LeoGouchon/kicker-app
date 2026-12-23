@@ -213,6 +213,22 @@ describe('NewMatch saving', () => {
         expect(screen.getByLabelText("Code d'accès")).toHaveValue(CODE);
     });
 
+    it('keeps the focus on the save button when saving with Enter from the code', async () => {
+        let failSave: (error: AxiosError) => void = () => undefined;
+        post.mockReturnValue(new Promise((_, reject) => (failSave = reject)));
+        const { user } = renderPage('anonymous');
+        await fillDuel();
+        await pasteCode(user, CODE);
+
+        await user.keyboard('{Enter}');
+        await waitFor(() => expect(post).toHaveBeenCalledOnce());
+        expect(screen.getByText('Enregistrer').closest('button')).toHaveFocus();
+
+        await act(async () => failSave(buildHttpError(500)));
+        expect(await screen.findByText(SAVE_FAILURE_MESSAGES.unknown)).toBeInTheDocument();
+        expect(screen.getByText('Enregistrer').closest('button')).toHaveFocus();
+    });
+
     describe('feedback', () => {
         it.each<[string, AxiosError, string]>([
             ['400', buildHttpError(400), SAVE_FAILURE_MESSAGES.rejected],
