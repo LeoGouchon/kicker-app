@@ -16,13 +16,11 @@ const renderTeamCards = () =>
         </Form>
     );
 
-const getScoreRow = (team: TeamSide) =>
-    within(screen.getByRole('group', { name: `Équipe ${team}` })).getByRole('radiogroup', {
-        name: `Score de l'équipe ${team}`,
-    });
+// By label rather than by role: much faster in jsdom, and these tests look the rows up many times
+const getScoreRow = (team: TeamSide) => screen.getByLabelText(`Score de l'équipe ${team}`);
 
 const chooseScore = (user: UserEvent, team: TeamSide, score: number) =>
-    user.click(within(getScoreRow(team)).getByRole('radio', { name: String(score) }));
+    user.click(within(getScoreRow(team)).getByLabelText(String(score)));
 
 const expectScoreError = (team: TeamSide, error: string) =>
     waitFor(() => {
@@ -32,11 +30,22 @@ const expectScoreError = (team: TeamSide, error: string) =>
 
 const expectNoScoreError = (team: TeamSide) => waitFor(() => expect(getScoreRow(team)).toBeValid());
 
+const CHOICE_ORDERS: [string, TeamSide, TeamSide][] = [
+    ['A then B', 'A', 'B'],
+    ['B then A', 'B', 'A'],
+];
+
 describe('TeamCard score rules', () => {
-    it.each<[string, TeamSide, TeamSide]>([
-        ['A then B', 'A', 'B'],
-        ['B then A', 'B', 'A'],
-    ])('shows and clears the error on both rows when the scores are chosen %s', async (_, first, second) => {
+    it('keeps the score of each team in the card of the team', () => {
+        renderTeamCards();
+
+        (['A', 'B'] as const).forEach((team) => {
+            const card = screen.getByRole('group', { name: `Équipe ${team}` });
+            expect(within(card).getByRole('radiogroup', { name: `Score de l'équipe ${team}` })).toBeInTheDocument();
+        });
+    });
+
+    it.each(CHOICE_ORDERS)('asks both rows for a 10 until one has it, chosen %s', async (_, first, second) => {
         const { user } = renderTeamCards();
 
         await chooseScore(user, first, 7);
@@ -47,7 +56,12 @@ describe('TeamCard score rules', () => {
         await chooseScore(user, first, 10);
         await expectNoScoreError(first);
         await expectNoScoreError(second);
+    });
 
+    it.each(CHOICE_ORDERS)('refuses two 10s on both rows until one changes, chosen %s', async (_, first, second) => {
+        const { user } = renderTeamCards();
+
+        await chooseScore(user, first, 10);
         await chooseScore(user, second, 10);
         await expectScoreError(first, 'Une seule équipe peut avoir 10');
         await expectScoreError(second, 'Une seule équipe peut avoir 10');
