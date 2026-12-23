@@ -297,8 +297,8 @@ describe('getPanelThemeConfig', () => {
         );
         expect(button.defaultBorderColor).toBe(SIDER_PALETTES[mode].border);
         expect(getContrastRatio(button.defaultColor ?? '', button.defaultBg ?? '')).toBeGreaterThanOrEqual(4.5);
-        expect(getContrastRatio(button.defaultHoverColor ?? '', SIDER_PALETTE.bg)).toBeGreaterThanOrEqual(4.5);
-        expect(getContrastRatio(button.defaultActiveColor ?? '', SIDER_PALETTE.bg)).toBeGreaterThanOrEqual(4.5);
+        expect(getContrastRatio(button.defaultHoverColor ?? '', SIDER_PALETTES[mode].bg)).toBeGreaterThanOrEqual(4.5);
+        expect(getContrastRatio(button.defaultActiveColor ?? '', SIDER_PALETTES[mode].bg)).toBeGreaterThanOrEqual(4.5);
     });
 
     it.each(MODES)('keeps a hovered danger entry readable on the forest panel in %s mode', (mode) => {
