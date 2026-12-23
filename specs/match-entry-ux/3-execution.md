@@ -52,6 +52,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   correction, lint, build, tests ok (692 tests). Mesuré dans Edge avec une API simulée, à 360 px, dans les deux thèmes :
   les 35 éléments du formulaire gardent place et taille, un score touché pendant l'envoi ne change pas, tout redevient
   modifiable après une erreur 500, saisie gardée.
+- **Tâche 12** : faite. Commit `fix(new-match): report the result after leaving the page`. Vérification : tests vus en échec
+  avant la correction, lint, build, tests ok (697 tests). Dans Edge avec une API simulée, page quittée pour l'historique pendant
+  l'envoi : le message s'affiche, pour une erreur 500 comme pour un succès.
 
 ## Décisions
 
@@ -140,6 +143,9 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 11** : deux couleurs corrigées pendant l'envoi ; en thème sombre, le choix sélectionné devenait illisible sur le
   jaune, et les croix des cases gardaient l'air actives. Le reste garde le gris des champs désactivés d'antd.
 - **Tâche 11** : « Se connecter » est bloqué aussi pendant l'envoi ; partir se connecter à ce moment ferait perdre le résultat.
+- **Tâche 12** : texte du bandeau sorti dans `getSaveOutcomeText`, partagé avec le `message` ; un seul texte à tenir.
+- **Tâche 12** : le `message` n'a pas le lien « Historique » et dure 3 s, la durée d'antd ; le texte « Pas de réponse », plus
+  long, laisse peu de temps pour lire.
 
 ## Raccourcis
 

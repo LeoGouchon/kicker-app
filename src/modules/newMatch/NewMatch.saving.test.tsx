@@ -2,7 +2,7 @@ import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import { ConfigProvider } from 'antd';
 import { AxiosError, type AxiosResponse } from 'axios';
-import { useState } from 'react';
+import { StrictMode, useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthState } from '../../auth/types.ts';
@@ -42,16 +42,17 @@ const SAVED_TEXT = 'Enregistré - Léa M 10-7 Tom B';
 const CODE = 'SECRET123';
 
 let changeAuthState: (authState: AuthState) => void;
+let leavePage: () => void;
 
 const Page = ({ initialAuthState }: { initialAuthState: AuthState }) => {
     const [authState, setAuthState] = useState(initialAuthState);
+    const [isOnPage, setIsOnPage] = useState(true);
     changeAuthState = setAuthState;
+    leavePage = () => setIsOnPage(false);
 
     return (
         <UserContext.Provider value={{ authState, setUser: () => undefined, clearSession: () => undefined }}>
-            <ConfigProvider theme={NO_MOTION}>
-                <NewMatch />
-            </ConfigProvider>
+            <ConfigProvider theme={NO_MOTION}>{isOnPage && <NewMatch />}</ConfigProvider>
         </UserContext.Provider>
     );
 };
@@ -239,6 +240,38 @@ describe('NewMatch saving', () => {
             expect(screen.getByLabelText('1 contre 1')).toBeChecked();
             expect(screen.getByLabelText("Code d'accès")).toHaveValue(CODE);
             expect(JSON.stringify([{ ...localStorage }, { ...sessionStorage }])).not.toContain(CODE);
+        });
+
+        it.each<[string, () => Promise<unknown>, string]>([
+            ['a failure', () => Promise.reject(buildHttpError(500)), SAVE_FAILURE_MESSAGES.unknown],
+            ['a success', () => Promise.resolve({ data: SAVED_DUEL }), SAVED_TEXT],
+        ])('reports %s in a message once the page is left', async (_, answer, text) => {
+            let endSave: (response: Promise<unknown>) => void = () => undefined;
+            post.mockReturnValue(new Promise((resolve) => (endSave = resolve)));
+            const { user } = renderPage();
+            await fillDuel();
+            await save(user);
+            await waitFor(() => expect(post).toHaveBeenCalledOnce());
+
+            act(() => leavePage());
+            await act(async () => endSave(answer()));
+
+            expect(await screen.findByText(text)).toBeInTheDocument();
+        });
+
+        it('shows the banner alone, without a message, while the page is displayed', async () => {
+            post.mockRejectedValue(buildHttpError(500));
+            // Its double mounting must not pass for a page left
+            const { user } = renderWithProviders(
+                <StrictMode>
+                    <Page initialAuthState="authenticated" />
+                </StrictMode>
+            );
+            await fillDuel();
+            await save(user);
+
+            expect(await screen.findByRole('alert')).toHaveTextContent(SAVE_FAILURE_MESSAGES.unknown);
+            expect(screen.getAllByText(SAVE_FAILURE_MESSAGES.unknown)).toHaveLength(1);
         });
 
         it('sends nothing more and keeps the success banner when saving again', async () => {

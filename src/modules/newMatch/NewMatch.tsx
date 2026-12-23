@@ -1,5 +1,5 @@
-import { Form, type FormProps, Grid } from 'antd';
-import { useState } from 'react';
+import { App, Form, type FormProps, Grid } from 'antd';
+import { useEffect, useRef, useState } from 'react';
 
 import { FlexFullWidth } from '../../App.style.tsx';
 import { login } from '../../auth/client.ts';
@@ -11,7 +11,7 @@ import { useGetAllPlayers } from '../../hooks/useApiEndPoint/usePlayer.ts';
 import { PlayerPanel } from './components/player-panel/PlayerPanel.tsx';
 import { buildPlayerChoices } from './components/player-panel/PlayerPanel.utils.tsx';
 import { SaveFeedback } from './components/save-feedback/SaveFeedback.tsx';
-import type { SaveOutcome } from './components/save-feedback/SaveFeedback.utils.tsx';
+import { getSaveOutcomeText, type SaveOutcome } from './components/save-feedback/SaveFeedback.utils.tsx';
 import { TeamCard } from './components/team-card/TeamCard.tsx';
 import { useSubmitMatch } from './hooks/useSubmitMatch.tsx';
 import {
@@ -36,6 +36,7 @@ const FIELDS_IN_SCREEN_ORDER = ['playerA1', 'playerA2', 'scoreA', 'playerB1', 'p
 
 export const NewMatch = () => {
     const isMobile = !useBreakpoint().md;
+    const { message } = App.useApp();
     const { authState } = useUser();
     const [form] = Form.useForm<MatchFormValues>();
     const values: MatchFormValues = Form.useWatch([], form) ?? INITIAL_VALUES;
@@ -50,6 +51,14 @@ export const NewMatch = () => {
     const { latest, others } = buildPlayerChoices(players, latestMatches?.content ?? []);
     const labels = new Map([...latest, ...others].map(({ id, label }) => [id, label]));
     const { submit, isSubmitting } = useSubmitMatch(labels);
+
+    const isDisplayed = useRef(false);
+    useEffect(() => {
+        isDisplayed.current = true;
+        return () => {
+            isDisplayed.current = false;
+        };
+    }, []);
 
     const dismissOutcome = (type: SaveOutcome['type']) =>
         setOutcome((current) => (current?.type === type ? undefined : current));
@@ -96,6 +105,11 @@ export const NewMatch = () => {
     const handleFinish = async (submittedValues: MatchFormValues) => {
         const newOutcome = await submit(submittedValues);
         if (!newOutcome) return;
+        // The banner left with the page
+        if (!isDisplayed.current) {
+            message[newOutcome.type](getSaveOutcomeText(newOutcome, labels));
+            return;
+        }
 
         setOutcome(newOutcome);
         if (newOutcome.type === 'success') form.resetFields([...getPlayerSlots(2), 'scoreA', 'scoreB']);

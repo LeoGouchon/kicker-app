@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 import type { Match } from '../../../../types/Match.type.ts';
+import { formatMatchSummary } from '../../NewMatch.utils.tsx';
 
 export type SaveFailureCause = 'code-refused' | 'rate-limited' | 'rejected' | 'no-response' | 'unknown';
 
@@ -14,6 +15,11 @@ export const SAVE_FAILURE_MESSAGES: Record<SaveFailureCause, string> = {
         "Pas de réponse du serveur. Le match a peut-être été enregistré : vérifiez l'historique avant de réessayer.",
     unknown: "Impossible d'enregistrer le match. Réessayez.",
 };
+
+export const getSaveOutcomeText = (outcome: SaveOutcome, labels: Map<string, string>): string =>
+    outcome.type === 'success'
+        ? `Enregistré - ${formatMatchSummary(outcome.match, labels)}`
+        : SAVE_FAILURE_MESSAGES[outcome.cause];
 
 export const getSaveFailureCause = (error: unknown, isAnonymous: boolean): SaveFailureCause => {
     if (!axios.isAxiosError(error)) return 'unknown';

@@ -3,7 +3,6 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Grid } from 'antd';
 
 import { ROUTES } from '../../../../routes/constant.ts';
-import { formatMatchSummary } from '../../NewMatch.utils.tsx';
 import {
     SaveFeedbackAlert,
     SaveFeedbackHistoryLink,
@@ -11,7 +10,7 @@ import {
     SaveFeedbackMarqueeText,
     SaveFeedbackMarqueeTrack,
 } from './SaveFeedback.style.tsx';
-import { SAVE_FAILURE_MESSAGES, type SaveOutcome } from './SaveFeedback.utils.tsx';
+import { getSaveOutcomeText, type SaveOutcome } from './SaveFeedback.utils.tsx';
 
 const { useBreakpoint } = Grid;
 
@@ -24,9 +23,7 @@ type SaveFeedbackProps = {
 export const SaveFeedback = ({ outcome, labels, onClose }: SaveFeedbackProps) => {
     const isMobile = !useBreakpoint().md;
     const isSuccess = outcome.type === 'success';
-    const text = isSuccess
-        ? `Enregistré - ${formatMatchSummary(outcome.match, labels)}`
-        : SAVE_FAILURE_MESSAGES[outcome.cause];
+    const text = getSaveOutcomeText(outcome, labels);
     const hasHistoryLink = isSuccess || outcome.cause === 'no-response';
 
     return (

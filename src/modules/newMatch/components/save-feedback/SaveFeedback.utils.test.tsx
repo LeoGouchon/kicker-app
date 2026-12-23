@@ -1,7 +1,13 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it } from 'vitest';
 
-import { getSaveFailureCause, type SaveFailureCause } from './SaveFeedback.utils.tsx';
+import type { Match } from '../../../../types/Match.type.ts';
+import {
+    getSaveFailureCause,
+    getSaveOutcomeText,
+    SAVE_FAILURE_MESSAGES,
+    type SaveFailureCause,
+} from './SaveFeedback.utils.tsx';
 
 const buildHttpError = (status: number): AxiosError => {
     const config = { headers: new AxiosHeaders() };
@@ -13,6 +19,26 @@ const buildHttpError = (status: number): AxiosError => {
         config,
     });
 };
+
+describe('getSaveOutcomeText', () => {
+    it('sums up the saved match', () => {
+        const match = {
+            id: 'match-1',
+            scoreA: 10,
+            scoreB: 7,
+            player1A: { id: 'lea', firstname: 'Léa', lastname: 'Martin' },
+            player1B: { id: 'tom', firstname: 'Tom', lastname: 'Bernard' },
+        } as Match;
+
+        expect(getSaveOutcomeText({ type: 'success', match }, new Map())).toBe('Enregistré - Léa M 10-7 Tom B');
+    });
+
+    it('explains the cause of a failure', () => {
+        expect(getSaveOutcomeText({ type: 'error', cause: 'rate-limited' }, new Map())).toBe(
+            SAVE_FAILURE_MESSAGES['rate-limited']
+        );
+    });
+});
 
 describe('getSaveFailureCause', () => {
     it.each<[string, unknown, boolean, SaveFailureCause]>([
