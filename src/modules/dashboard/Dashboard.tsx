@@ -20,7 +20,7 @@ export const Dashboard = () => {
     const { user } = useContext(UserContext);
 
     const handleCardClick = (route: Route) => {
-        navigate(route === ROUTES.NEW_MATCH && !user ? ROUTES.PUBLIC_NEW_MATCH : route);
+        navigate(route);
     };
 
     return (

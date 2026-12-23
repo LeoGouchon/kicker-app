@@ -52,7 +52,7 @@ export const useGetMenuItemElements: () => MenuItem[] = () => {
             'Nouveau match',
             ROUTES.NEW_MATCH,
             <FontAwesomeIcon icon={faSquarePlus} />,
-            () => navigate(user ? ROUTES.NEW_MATCH : ROUTES.PUBLIC_NEW_MATCH),
+            () => navigate(ROUTES.NEW_MATCH),
             false
         ),
         getItem(

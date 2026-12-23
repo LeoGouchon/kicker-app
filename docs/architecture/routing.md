@@ -39,6 +39,8 @@ export const ROUTES = { HISTORY: '/history', KICKER_MATCH_CODES: '/admin/kicker-
 - Paramètres : `${ROUTES.PLAYER}/:uuid` (la page exige un UUID entier avec `isPlayerId`,
   `modules/player/Player.utils.tsx`, avant tout appel à l'API) et `${ROUTES.RANKING}/*` (sous-chemins
   année/trimestre analysés à la main dans `MainStats`).
+- Redirection : `PUBLIC_NEW_MATCH` (`/public-new-match`), ancienne adresse de la saisie avec un code d'accès, renvoie vers
+  `NEW_MATCH` par `<Navigate replace />`. Elle n'a pas de `breadcrumb`.
 - `ROUTES.NOT_FOUND` (`*`) attrape toutes les URL inconnues.
 
 ## Protection
@@ -54,6 +56,9 @@ export const ROUTES = { HISTORY: '/history', KICKER_MATCH_CODES: '/admin/kicker-
 
 `isAdminRestricted` vérifie **`isModeratorOrAdmin`** : les modérateurs y ont accès (voir l'incohérence avec le menu
 dans [../tech-debt.md](../tech-debt.md)).
+
+`NEW_MATCH` n'est pas enveloppée : la page est ouverte à tous et demande elle-même un code d'accès à un visiteur
+`anonymous`.
 
 Rôles disponibles : `UserRole` dans `src/types/User.type.ts` (`ADMIN`, `MODERATOR`, `USER`). Les permissions du
 frontend sont **indicatives** : l'API vérifie les droits réels.
@@ -75,8 +80,7 @@ utilise `matchPath` pour trouver la route courante. Il commence toujours par « 
 
 Sélection de l'item actif :
 
-- `Sider.tsx` fait une correspondance par préfixe de chemin, avec un cas particulier `PUBLIC_NEW_MATCH` →
-  `NEW_MATCH` ;
+- `Sider.tsx` fait une correspondance par préfixe de chemin ;
 - le Drawer mobile du `Header` compare le chemin exact.
 
 Les libellés sont dupliqués entre le menu et le breadcrumb : en changer un oblige à changer l'autre.

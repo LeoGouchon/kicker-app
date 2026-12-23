@@ -15,8 +15,9 @@ fichier décrit le flux, la session côté front et les rôles.
 
 ## Flux de connexion
 
-1. `login(returnTo)` est appelé depuis le bouton « Se connecter » du `Header`, du `Sider` ou de `WithProtectionRoute`. Il assainit
-   l'URL de retour (même origine uniquement), génère un **nonce** et redirige avec `prompt: 'login'`.
+1. `login(returnTo)` est appelé depuis le bouton « Se connecter » du `Header`, du `Sider`, de `WithProtectionRoute` ou
+   de la page « Nouveau match ». Il assainit l'URL de retour (même origine uniquement), génère un **nonce** et redirige avec
+   `prompt: 'login'`.
 2. Le `state` et le PKCE S256 sont générés par `oidc-client-ts`. Le provider exige un `nonce` que le flux code de la
    librairie n'ajoute pas : l'adaptateur le génère avec Web Crypto et le fournit.
 3. Au retour sur `/?code=…`, `AppContent` détecte le paramètre `code`, appelle `handleCallback()`, affiche une

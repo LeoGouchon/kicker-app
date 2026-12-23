@@ -36,6 +36,11 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   à 1440 px : 2 contre 2 complet en 8 touchers et 1 défilement connecté (9 et le code en anonyme), « Enregistrer » toujours
   visible à 360 px, champ fautif jamais caché, code absent de la console, des stockages et de l'URL. Non vérifié : Safari
   iOS, Firefox, un vrai téléphone clavier ouvert, un vrai lecteur d'écran, la vraie API.
+- **Tâche 9** : faite. Commit `feat(new-match): serve match entry from a single public page`. Vérification : lint, build, tests
+  ok (681 tests). Mesuré dans Edge avec une API simulée, en anonyme et connecté : `/public-new-match` arrive sur `/new-match`,
+  retour arrière sans boucle, menu et accueil vers `/new-match`, les trois autres routes protégées le restent ; les 93
+  contrôles de la page passent sur la vraie route. Non vérifié : la vraie API, une vraie connexion OIDC, les rôles
+  `MODERATOR` et `ADMIN`, Safari iOS, Firefox.
 
 ## Décisions
 
@@ -97,10 +102,26 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   `testing.md` ; ils dépassaient 5 s quand toutes les preuves tournaient ensemble.
 - **Tâche 8** : à 1440 × 900 en anonyme, il faut défiler un peu pour voir « Enregistrer », collé seulement sous `md` comme prévu
   par le plan ; à regarder en phase Vérifier.
+- **Tâche 9** : paramètre `date` de `useGetMatches` retiré ; seule l'ancienne page publique (matchs du jour) l'utilisait.
+- **Tâche 9** : le test des routes couvre aussi les trois routes protégées, pour figer les droits au moment où `/new-match` devient
+  publique.
+- **Tâche 9** : `docs/architecture/auth.md` mis à jour, hors liste du plan ; la page « Nouveau match » appelle aussi `login`.
+- **Tâche 9** : l'exemple « SUMMER123 » du champ du code n'est pas repris ; ni le brief ni le plan ne le demandent.
+- **Tâche 9** : un passage des preuves a échoué, deux tests dépassant 5 s (`SeasonStats`, que la branche ne touche pas, et
+  `TeamCard`), et la mesure des routes a dépassé son délai ; le poste était chargé. Relancés sans rien changer, tous passent
+  (2,1 s pour ces deux tests lancés à part) ; des échecs restent possibles sur une machine chargée.
 
 ## Raccourcis
 
-Chaque commentaire `shortcut:` laissé dans le code :
+Chaque commentaire `shortcut:` laissé dans le code : aucun.
+
+## À reporter dans hubscore
+
+Hors de ce dépôt, à faire par l'utilisateur :
+
+- glossaire : terme « Derniers à avoir joué » ;
+- dette : la liste des joueurs n'a pas de tri stable, un joueur peut manquer entre deux pages ;
+- dette : l'API accepte les scores 10 - 10 et 12 - 10.
 
 ## Bilan
 

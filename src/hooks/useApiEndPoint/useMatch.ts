@@ -40,29 +40,20 @@ type UseGetMatchesParams = {
     page: number;
     size: number;
     dateOrder?: SortOrder;
-    date?: number;
     playerFilter?: PlayerFilter;
     playerIds?: string[];
 };
 
-export const useGetMatches = ({
-    page,
-    size,
-    dateOrder = 'descend',
-    date,
-    playerIds,
-    playerFilter,
-}: UseGetMatchesParams) => {
+export const useGetMatches = ({ page, size, dateOrder = 'descend', playerIds, playerFilter }: UseGetMatchesParams) => {
     const formattedPlayerIds = playerIds?.map((playerId) => `&playerIds=${playerId}`).join('') ?? '';
     const formattedDateOrder = dateOrder ? '&dateOrder=' + dateOrder : '';
     const formattedPlayerFilter = constructComplexPlayerFilter(playerFilter);
-    const formattedDate = date ? `&date=${date}` : '';
 
     return useQuery<Pagination<Match>>({
-        queryKey: [...matchKeys.all, page, size, dateOrder, date, playerIds, playerFilter],
+        queryKey: [...matchKeys.all, page, size, dateOrder, playerIds, playerFilter],
         queryFn: async () => {
             const res = await api.get(
-                `/kicker/matches?page=${page}&size=${size}${formattedDate}${formattedDateOrder}${formattedPlayerIds}${formattedPlayerFilter}`
+                `/kicker/matches?page=${page}&size=${size}${formattedDateOrder}${formattedPlayerIds}${formattedPlayerFilter}`
             );
             return res.data;
         },

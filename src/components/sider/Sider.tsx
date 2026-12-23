@@ -31,10 +31,8 @@ export const Sider = () => {
     const selectedKey =
         location.pathname === ROUTES.HOME
             ? ROUTES.HOME
-            : location.pathname.startsWith(ROUTES.PUBLIC_NEW_MATCH)
-              ? ROUTES.NEW_MATCH
-              : menuItems.find((item) => item?.key !== ROUTES.HOME && location.pathname.startsWith(item?.key as string))
-                    ?.key;
+            : menuItems.find((item) => item?.key !== ROUTES.HOME && location.pathname.startsWith(item?.key as string))
+                  ?.key;
 
     const handleToggleNavLeftBar = () => {
         const newIsNavLeftBarOpen = !isNavLeftBarOpen;

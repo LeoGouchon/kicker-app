@@ -42,11 +42,19 @@ export const api = import.meta.env.VITE_MOCK_API === 'true' ? mockApi : realApi;
     - le classement (`useGetGlobalStats`) a aussi `placeholderData: keepPreviousData` : l'ancien reste affiché pendant
       le chargement d'une autre saison ;
     - la matrice de score a `staleTime` 1 h.
+- **Enregistrement d'un match** (`useCreateMatch`, `useCreatePublicMatch`, `useFetchLatestMatches`) :
+    - `networkMode: 'always'` : hors ligne, la requête échoue tout de suite. Avec la valeur par défaut, TanStack Query la
+      mettrait en pause et enverrait le match seul au retour du réseau ;
+    - `useFetchLatestMatches` redemande toujours les 5 derniers matchs à l'API (`staleTime: 0`), sans nouvel essai et avec un
+      `timeout` de 5 s. `useSubmitMatch` enregistre le match même si cette vérification échoue.
 - **Hooks** : `useGet<X>` (lecture), `useCreate<X>` / `useDelete<X>` / `useRevoke<X>` (mutations), plus
   `useGetInfiniteMatches` (`useInfiniteQuery`).
-- **Query keys** : trois fabriques, préfixées par le nom de la ressource en kebab-case :
+- **Query keys** : quatre fabriques, préfixées par le nom de la ressource en kebab-case :
     - `statsKeys` (`useStats.ts`) : `['stats']`, puis `global`, `seasons`, `player` et `duo` ;
-    - `matchKeys` (`useMatch.ts`) : `['matches']`, suivi des paramètres positionnels (`[...matchKeys.all, page, size, …]`) ;
+    - `matchKeys` (`useMatch.ts`) : `['matches']`, suivi des paramètres positionnels (`[...matchKeys.all, page, size, …]`), et
+      `duplicateCheck` pour la recherche d'un match similaire avant un enregistrement ;
+    - `playerKeys` (`usePlayer.ts`) : `['players']`, puis `fullList`, la liste complète réunie page par page
+      (`useGetAllPlayers`) ;
     - `playerAchievementKeys` (`usePlayerAchievement.ts`) : `['player-achievements', playerId]`.
 
     Les autres hooks gardent des tableaux inline ; `useKickerMatchAccessCode.ts` partage une constante
@@ -56,6 +64,7 @@ export const api = import.meta.env.VITE_MOCK_API === 'true' ? mockApi : realApi;
 - **Invalidation** : dans le `onSuccess` du hook de mutation, qui renvoie sa promesse :
     - créer un match (connecté ou par code d'accès) invalide `matchKeys.all`, `statsKeys.all` et les succès des
       joueurs du match ;
+    - créer un joueur invalide `playerKeys.all` ;
     - supprimer un match ou recalculer l'ELO invalide `statsKeys.all` et les succès de tous les joueurs
       (`playerAchievementKeys.all`), plus `matchKeys.all` pour la suppression.
 
@@ -65,7 +74,7 @@ export const api = import.meta.env.VITE_MOCK_API === 'true' ? mockApi : realApi;
 ### Parcours d'un GET (carte « Historique » du dashboard)
 
 1. `HistorySummaryCard` appelle `useGetMatches({ page: 0, size: 3, dateOrder: 'descend' })`.
-2. Clé `['matches', 0, 3, 'descend', undefined, undefined, undefined]`, requête
+2. Clé `['matches', 0, 3, 'descend', undefined, undefined]`, requête
    `GET /kicker/matches?page=0&size=3&dateOrder=descend`.
 3. L'intercepteur ajoute le bearer ; en cas de 401 il rafraîchit le token puis rejoue la requête une fois.
 4. La query résout un `Pagination<Match>`. Le composant affiche `Skeleton` pendant le chargement, `Empty` si la liste
