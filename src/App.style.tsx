@@ -10,7 +10,8 @@ export const StyledLayout = styled(Layout)<LayoutProps>`
 `;
 
 export const StyledContent = styled(Layout.Content)<{ ismobile: boolean }>`
-    margin: ${({ ismobile }) => (ismobile ? '0 8px' : '0 16px')};
+    // On large screens, the sider's own margin already sets the left gap
+    margin: 0 var(--ant-margin-xs) 0 ${({ ismobile }) => (ismobile ? 'var(--ant-margin-xs)' : '0')};
 `;
 
 export const StyledMainContent = styled.div<{ ismobile: boolean }>`

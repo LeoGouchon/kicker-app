@@ -15,7 +15,7 @@ fichier décrit le flux, la session côté front et les rôles.
 
 ## Flux de connexion
 
-1. `login(returnTo)` est appelé depuis le bouton « Se connecter » du `Header` ou de `WithProtectionRoute`. Il assainit
+1. `login(returnTo)` est appelé depuis le bouton « Se connecter » du `Header`, du `Sider` ou de `WithProtectionRoute`. Il assainit
    l'URL de retour (même origine uniquement), génère un **nonce** et redirige avec `prompt: 'login'`.
 2. Le `state` et le PKCE S256 sont générés par `oidc-client-ts`. Le provider exige un `nonce` que le flux code de la
    librairie n'ajoute pas : l'adaptateur le génère avec Web Crypto et le fournit.
@@ -52,9 +52,12 @@ Au retour (`?state=…` sans `code`), `AppContent` appelle `handleLogoutCallback
 
 ## `UserContext`
 
-- **Valeur** : `{ user?: UserType, authState, setUser, clearSession }`, consommée par `useContext(UserContext)`.
+- **Valeur** : `{ user?: UserType, authState, setUser, clearSession }`, consommée par le hook `useUser()`.
 - **Au montage** : `loadCurrentProfile()` récupère l'utilisateur OIDC, le rafraîchit s'il a expiré, puis appelle
   `api.get('/me')`.
+- **Retour de connexion** : sur `/?code=…`, `authState` reste `initializing` jusqu'à la fin de l'échange du code
+  (promesse partagée de `handleCallback()`). « Se connecter » n'apparaît donc pas entre-temps. Si l'échange échoue, le
+  visiteur est `anonymous`.
 - **Appels simultanés** : ils partagent la même promesse (`currentProfilePromise`).
 
 ## Rôles et permissions
@@ -66,7 +69,7 @@ Au retour (`?state=…` sans `code`), `AppContent` appelle `handleLogoutCallback
 - **Où les rôles agissent** :
     - routes : `WithProtectionRoute isAdminRestricted` (modérateur ou admin) ;
     - menu : `useMenuItems.tsx` ;
-    - actions : boutons du popover utilisateur (`Logged.tsx`), suppression de match (`MatchCard.tsx`).
+    - actions : entrées du menu du compte (`AccountMenu.tsx`), suppression de match (`MatchCard.tsx`).
 - **Les permissions affichées par le frontend sont indicatives** : l'autorisation réelle est vérifiée par l'API.
   Un bouton masqué n'est jamais une sécurité.
 

@@ -56,7 +56,7 @@ export const MatchCard = ({ match, fullWidth = false, onDelete }: MatchCardProps
     - clé préfixée `kicker.` (ex. `kicker.duo.enhancedTable.filters`).
     - ⚠️ Les clés existantes ne suivent pas cette règle.
 - **Contextes** : un contexte s'expose par un hook dédié (`useAntdTheme()`), pas par `useContext(XContext)` dans les
-  composants. ⚠️ `UserContext` n'a pas encore de hook.
+  composants. ⚠️ `useUser()` existe, mais les composants existants lisent encore `useContext(UserContext)`.
 
 ## Effets
 

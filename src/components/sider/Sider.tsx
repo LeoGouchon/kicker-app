@@ -1,4 +1,4 @@
-import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -7,11 +7,12 @@ import { useAntdTheme } from '../../context/ThemeProvider.tsx';
 import { type MenuItem, useGetMenuItemElements } from '../../hooks/useMenuItems.tsx';
 import { ROUTES } from '../../routes/constant.ts';
 import { Panel } from '../panel/Panel.tsx';
+import { SiderAccount } from './components/sider-account/SiderAccount.tsx';
 import {
+    SiderAccountArea,
     SiderContent,
     SiderMenu,
     SiderMenuArea,
-    SiderToggleArea,
     SiderToggleButton,
     StyledSider,
 } from './Sider.style.tsx';
@@ -20,7 +21,7 @@ const IS_NAV_LEFT_BAR_OPEN_STORAGE_KEY = 'isNavLeftBarOpen';
 
 export const Sider = () => {
     const [isNavLeftBarOpen, setIsNavLeftBarOpen] = useState(
-        () => localStorage.getItem(IS_NAV_LEFT_BAR_OPEN_STORAGE_KEY) === 'true'
+        () => localStorage.getItem(IS_NAV_LEFT_BAR_OPEN_STORAGE_KEY) !== 'false'
     );
     const menuItems: MenuItem[] = useGetMenuItemElements();
     const { isDarkTheme } = useAntdTheme();
@@ -46,12 +47,19 @@ export const Sider = () => {
         <Panel tone="forest">
             <StyledSider
                 collapsible
-                defaultCollapsed
                 collapsedWidth={60}
                 trigger={null}
                 collapsed={!isNavLeftBarOpen}
                 hasBorder={isDarkTheme}
             >
+                <SiderToggleButton
+                    size="small"
+                    shape="circle"
+                    icon={<FontAwesomeIcon icon={isNavLeftBarOpen ? faChevronLeft : faChevronRight} size="xs" />}
+                    aria-label={isNavLeftBarOpen ? 'Replier le menu' : 'Déplier le menu'}
+                    aria-expanded={isNavLeftBarOpen}
+                    onClick={handleToggleNavLeftBar}
+                />
                 <SiderContent>
                     <SiderMenuArea>
                         <SiderMenu
@@ -60,20 +68,9 @@ export const Sider = () => {
                             items={menuItems}
                         />
                     </SiderMenuArea>
-                    <SiderToggleArea>
-                        <SiderToggleButton
-                            block
-                            type="text"
-                            icon={
-                                isNavLeftBarOpen ? (
-                                    <FontAwesomeIcon icon={faArrowLeft} />
-                                ) : (
-                                    <FontAwesomeIcon icon={faArrowRight} />
-                                )
-                            }
-                            onClick={handleToggleNavLeftBar}
-                        />
-                    </SiderToggleArea>
+                    <SiderAccountArea>
+                        <SiderAccount isCollapsed={!isNavLeftBarOpen} />
+                    </SiderAccountArea>
                 </SiderContent>
             </StyledSider>
         </Panel>

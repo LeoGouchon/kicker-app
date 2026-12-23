@@ -14,8 +14,9 @@ export const StyledHeader = styled(Layout.Header)<{ ismobile: boolean }>`
     gap: 16px;
     margin-bottom: 8px;
     padding: ${({ ismobile }) => (ismobile ? '0 16px' : '0 50px')};
-    margin-left: ${({ ismobile }) => (ismobile ? '8px' : '16px')};
-    margin-right: ${({ ismobile }) => (ismobile ? '8px' : '16px')};
+    // On large screens, the sider's own margin already sets the left gap
+    margin-left: ${({ ismobile }) => (ismobile ? 'var(--ant-margin-xs)' : '0')};
+    margin-right: var(--ant-margin-xs);
 
     ${({ ismobile }) =>
         ismobile &&
