@@ -1,6 +1,6 @@
 # Journal d'exécution : ergonomie de l'enregistrement d'un match
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -184,12 +184,17 @@ Hors de ce dépôt, à faire par l'utilisateur :
 - L'enregistrement prévient d'un doublon probable, confirme par un bandeau et garde la saisie en cas d'échec, avec un texte
   selon la cause.
 - L'ancien formulaire et la page publique sont supprimés, `/public-new-match` redirige, la documentation est à jour.
+- Les sept constats de la vérification sont corrigés (tâches 10 à 16) : historique à jour après un échec, saisie bloquée
+  pendant l'envoi, résultat annoncé même si l'on quitte la page, bandeau de succès sans attente, message hors ligne, barre des
+  scores aux couleurs du thème, et un test qui prouve que le code reste hors de la console.
 
 La vérification doit regarder d'abord :
 
 - un vrai téléphone (Safari iOS surtout), clavier ouvert : barre « Enregistrer » collée, panneau, champ du code ;
 - la hauteur du bandeau « Pas de réponse » (170 px à 360 px) ;
 - le survol des boutons ordinaires sur les autres pages, dont la couleur a changé en thème clair ;
-- un réseau lent ou coupé : bandeau de succès tardif, squelette sans message si la page s'ouvre hors ligne ;
+- un réseau lent ou coupé : saisie grisée pendant tout l'envoi, 8 s de squelette avant le message si la page s'ouvre hors
+  ligne ;
+- le `message` « Pas de réponse » affiché après avoir quitté la page : 3 s et sans lien, assez pour le lire ? ;
 - les homonymes, coupés à environ 11 caractères dans les cases à 360 px ;
 - « Enregistrer » sous le pli quand les équipes restent l'une sous l'autre (1280 × 900 par exemple).
