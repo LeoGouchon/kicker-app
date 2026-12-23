@@ -1,0 +1,240 @@
+import { act, cleanup, screen, waitFor } from '@testing-library/react';
+import type { UserEvent } from '@testing-library/user-event';
+import { ConfigProvider } from 'antd';
+import { AxiosError, type AxiosResponse } from 'axios';
+import { useState } from 'react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { AuthState } from '../../auth/types.ts';
+import { UserContext } from '../../context/UserContext.tsx';
+import { renderWithProviders } from '../../test/renderWithProviders.tsx';
+import { SAVE_FAILURE_MESSAGES } from './components/save-feedback/SaveFeedback.utils.tsx';
+import {
+    answerGet,
+    choosePlayers,
+    chooseScores,
+    DUEL_PAYLOAD,
+    fillDuel,
+    getScore,
+    getSlot,
+    LEA,
+    NO_MOTION,
+    save,
+    TOM,
+} from './NewMatch.testHelpers.ts';
+import { NewMatch } from './NewMatch.tsx';
+
+const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
+
+vi.mock('../../utils/api.ts', () => ({ api: { get, post } }));
+vi.mock('../../auth/client.ts', () => ({ login: vi.fn(), logout: vi.fn() }));
+
+const SAVED_DUEL = {
+    id: 'match-1',
+    scoreA: 10,
+    scoreB: 7,
+    player1A: LEA,
+    player2A: null,
+    player1B: TOM,
+    player2B: null,
+};
+const SAVED_TEXT = 'Enregistré - Léa M 10-7 Tom B';
+const CODE = 'SECRET123';
+
+let changeAuthState: (authState: AuthState) => void;
+
+const Page = ({ initialAuthState }: { initialAuthState: AuthState }) => {
+    const [authState, setAuthState] = useState(initialAuthState);
+    changeAuthState = setAuthState;
+
+    return (
+        <UserContext.Provider value={{ authState, setUser: () => undefined, clearSession: () => undefined }}>
+            <ConfigProvider theme={NO_MOTION}>
+                <NewMatch />
+            </ConfigProvider>
+        </UserContext.Provider>
+    );
+};
+
+const renderPage = (authState: AuthState = 'authenticated') =>
+    renderWithProviders(<Page initialAuthState={authState} />);
+
+const pasteCode = async (user: UserEvent, code: string) => {
+    await user.click(screen.getByLabelText("Code d'accès"));
+    await user.paste(code);
+};
+
+const expectDuelKept = () => {
+    expect(getSlot('A', 1, 'Léa M')).toBeInTheDocument();
+    expect(getSlot('B', 1, 'Tom B')).toBeInTheDocument();
+    expect(getScore('A', 10)).toBeChecked();
+    expect(getScore('B', 7)).toBeChecked();
+};
+
+const buildHttpError = (status: number) =>
+    new AxiosError(`Status ${status}`, undefined, undefined, undefined, { status } as AxiosResponse);
+
+describe('NewMatch saving', () => {
+    // The first entry of a file builds the styles of antd, slow enough to weigh on the first tests
+    beforeAll(async () => {
+        get.mockImplementation(answerGet);
+        renderPage();
+        await fillDuel();
+        cleanup();
+    });
+
+    beforeEach(() => {
+        vi.resetAllMocks();
+        get.mockImplementation(answerGet);
+        post.mockResolvedValue({ data: SAVED_DUEL });
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    describe('saving', () => {
+        it('hides the code while the session is initializing', () => {
+            renderPage('initializing');
+
+            expect(screen.queryByLabelText("Code d'accès")).not.toBeInTheDocument();
+        });
+
+        it('sends only two players in 1 vs 1', async () => {
+            const { user } = renderPage();
+            await fillDuel();
+
+            await save(user);
+
+            await waitFor(() => expect(post).toHaveBeenCalledExactlyOnceWith('/kicker/matches', DUEL_PAYLOAD));
+        });
+
+        it('requires the code from an anonymous visitor', async () => {
+            const { user } = renderPage('anonymous');
+            await fillDuel();
+
+            await save(user);
+            expect(await screen.findByText("Veuillez entrer un code d'accès")).toBeInTheDocument();
+            expect(post).not.toHaveBeenCalled();
+        });
+
+        it('sends the code of an anonymous visitor in upper case', async () => {
+            const { user } = renderPage('anonymous');
+            await fillDuel();
+            await pasteCode(user, 'secret123');
+
+            await save(user);
+
+            await waitFor(() =>
+                expect(post).toHaveBeenCalledExactlyOnceWith(
+                    '/kicker/matches/public',
+                    { code: CODE, match: DUEL_PAYLOAD },
+                    { skipAuthRefresh: true }
+                )
+            );
+        });
+
+        it('drops the code typed before signing in', async () => {
+            const { user } = renderPage('anonymous');
+            await fillDuel();
+            await pasteCode(user, CODE);
+
+            act(() => changeAuthState('authenticated'));
+            expect(screen.queryByLabelText("Code d'accès")).not.toBeInTheDocument();
+            await save(user);
+
+            await waitFor(() => expect(post).toHaveBeenCalledExactlyOnceWith('/kicker/matches', DUEL_PAYLOAD));
+        });
+
+        it('sends the players and the scores of a 2 vs 2, without a code', async () => {
+            const { user } = renderPage();
+            await choosePlayers(['Léa M', 'Max D', 'Tom B', 'Ana R']);
+            chooseScores(7, 10);
+
+            await save(user);
+
+            await waitFor(() =>
+                expect(post).toHaveBeenCalledExactlyOnceWith('/kicker/matches', {
+                    scoreA: 7,
+                    scoreB: 10,
+                    player1AId: 'lea',
+                    player2AId: 'max',
+                    player1BId: 'tom',
+                    player2BId: 'ana',
+                })
+            );
+        });
+    });
+
+    describe('feedback', () => {
+        it.each<[string, AxiosError, string]>([
+            ['400', buildHttpError(400), SAVE_FAILURE_MESSAGES.rejected],
+            ['401', buildHttpError(401), SAVE_FAILURE_MESSAGES['code-refused']],
+            ['429', buildHttpError(429), SAVE_FAILURE_MESSAGES['rate-limited']],
+            ['500', buildHttpError(500), SAVE_FAILURE_MESSAGES.unknown],
+            ['no', new AxiosError('Network Error', AxiosError.ERR_NETWORK), SAVE_FAILURE_MESSAGES['no-response']],
+        ])(
+            'explains a failure with %s response and keeps the entry, code out of the console',
+            async (_, error, text) => {
+                const consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
+                    vi.spyOn(console, method)
+                );
+                post.mockRejectedValue(error);
+                const { user } = renderPage('anonymous');
+                await fillDuel();
+                await pasteCode(user, CODE);
+
+                await save(user);
+
+                expect(await screen.findByText(text)).toBeInTheDocument();
+                expect(screen.queryAllByText("Code d'accès non accepté")).toHaveLength(error.status === 401 ? 1 : 0);
+                expectDuelKept();
+                expect(screen.getByLabelText("Code d'accès")).toHaveValue(CODE);
+                expect(post).toHaveBeenCalledOnce();
+                expect(JSON.stringify(consoleSpies.map(({ mock }) => mock.calls.map(String)))).not.toContain(CODE);
+            }
+        );
+
+        it('shows the saved match, empties the form and keeps the code', async () => {
+            const { user } = renderPage('anonymous');
+            await fillDuel();
+            await pasteCode(user, CODE);
+
+            await save(user);
+
+            expect((await screen.findAllByText(SAVED_TEXT))[0]).toBeInTheDocument();
+            expect(getSlot('A', 1)).toBeInTheDocument();
+            expect(getSlot('B', 1)).toBeInTheDocument();
+            screen.getAllByLabelText(/^\d+$/).forEach((score) => expect(score).not.toBeChecked());
+            expect(screen.getByLabelText('1 contre 1')).toBeChecked();
+            expect(screen.getByLabelText("Code d'accès")).toHaveValue(CODE);
+            expect(JSON.stringify([{ ...localStorage }, { ...sessionStorage }])).not.toContain(CODE);
+        });
+
+        it('sends nothing more and keeps the success banner when saving again', async () => {
+            const { user } = renderPage();
+            await fillDuel();
+            await save(user);
+            await screen.findAllByText(SAVED_TEXT);
+
+            await save(user);
+
+            await waitFor(() => expect(screen.getAllByText('Veuillez choisir un joueur')).toHaveLength(2));
+            expect(screen.getAllByText(SAVED_TEXT)[0]).toBeInTheDocument();
+            expect(post).toHaveBeenCalledOnce();
+        });
+
+        it('removes the success banner once a player is chosen', async () => {
+            const { user } = renderPage();
+            await fillDuel();
+            await save(user);
+            await screen.findAllByText(SAVED_TEXT);
+
+            await user.click(getSlot('A', 1));
+            expect(screen.getAllByText(SAVED_TEXT)[0]).toBeInTheDocument();
+            await user.click(await screen.findByText('Léa M'));
+
+            expect(screen.queryByText(SAVED_TEXT)).not.toBeInTheDocument();
+        });
+    });
+});

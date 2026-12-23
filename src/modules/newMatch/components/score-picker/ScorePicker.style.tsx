@@ -48,7 +48,7 @@ export const ScorePickerRadioGroup = styled(Radio.Group)`
         width: 100%;
         height: 100%;
         margin: 0;
-        scroll-margin: 4px;
+        scroll-margin-inline: 4px;
         cursor: inherit;
         pointer-events: auto;
     }

@@ -31,6 +31,11 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   haut, texte défilant sans saut, « Historique » et la croix fixes, arrêt si les animations sont réduites, fenêtre de doublon
   sans erreur de routeur, vérification abandonnée après 5 s, un seul envoi hors ligne. Non vérifié : pause doigt appuyé,
   Safari iOS, Firefox, un vrai lecteur d'écran.
+- **Tâche 8** : faite. Commit `feat(new-match): rebuild match entry on a single screen`. Vérification : lint, build, tests ok
+  (676 tests). Mesuré dans Edge avec une API simulée (93 contrôles), à 360 px dans les deux thèmes, connecté et anonyme, puis
+  à 1440 px : 2 contre 2 complet en 8 touchers et 1 défilement connecté (9 et le code en anonyme), « Enregistrer » toujours
+  visible à 360 px, champ fautif jamais caché, code absent de la console, des stockages et de l'URL. Non vérifié : Safari
+  iOS, Firefox, un vrai téléphone clavier ouvert, un vrai lecteur d'écran, la vraie API.
 
 ## Décisions
 
@@ -78,6 +83,20 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 7** : après l'envoi, le succès attend le rechargement des listes affichées (promesse renvoyée par `onSuccess`,
   convention du projet) ; sur un réseau lent, le bandeau peut tarder alors que le match est créé ; à regarder en phase
   Vérifier.
+- **Tâche 8** : `onFinishFailed` et `scrollToField` au lieu de `scrollToFirstError` ; antd suit l'ordre d'apparition des champs
+  et visait l'équipe B avant le joueur A2 après un aller-retour par 1 contre 1 ; l'ordre des champs est écrit dans la page.
+- **Tâche 8** : le bandeau de succès reste après un envoi incomplet, seul celui d'erreur part à l'appui ; le brief le retire par
+  la croix ou une nouvelle saisie, et un second appui aurait effacé la confirmation.
+- **Tâche 8** : libellés calculés par `buildPlayerChoices` plutôt que `getPlayerLabels` seul ; mêmes noms que dans le panneau,
+  joueurs des derniers matchs compris, sans doublon.
+- **Tâche 8** : `ScorePicker` (tâche 4) corrigé ; il passait la `ref` de `Form.Item` au groupe, et le focus demandé par le
+  formulaire n'arrivait jamais sur un score.
+- **Tâche 8** : la page lit le formulaire, pas `useWatch`, au choix d'un joueur ; un double toucher rapide plaçait deux fois le
+  même joueur.
+- **Tâche 8** : tests en deux fichiers, saisie préparée avec `fireEvent` et animations d'antd coupées, par écart à
+  `testing.md` ; ils dépassaient 5 s quand toutes les preuves tournaient ensemble.
+- **Tâche 8** : à 1440 × 900 en anonyme, il faut défiler un peu pour voir « Enregistrer », collé seulement sous `md` comme prévu
+  par le plan ; à regarder en phase Vérifier.
 
 ## Raccourcis
 

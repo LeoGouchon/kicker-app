@@ -15,7 +15,15 @@ type ScorePickerProps = {
     'aria-invalid'?: 'true';
 };
 
-export const ScorePicker = ({ team, id, value, onChange, ...ariaProps }: ScorePickerProps) => {
+export const ScorePicker = ({
+    team,
+    id,
+    value,
+    onChange,
+    // Named one by one: a rest would pass on the ref of Form.Item, and the form would focus the group, not the radio
+    'aria-describedby': ariaDescribedBy,
+    'aria-invalid': ariaInvalid,
+}: ScorePickerProps) => {
     const wrapperRef = useRef<HTMLDivElement>(null);
     const [hasHiddenScores, setHasHiddenScores] = useState(false);
 
@@ -43,8 +51,9 @@ export const ScorePicker = ({ team, id, value, onChange, ...ariaProps }: ScorePi
             onScroll={(event) => setHasHiddenScores(event.currentTarget.scrollLeft > 0)}
         >
             <ScorePickerRadioGroup
-                {...ariaProps}
                 aria-label={`Score de l'équipe ${team}`}
+                aria-describedby={ariaDescribedBy}
+                aria-invalid={ariaInvalid}
                 buttonStyle="solid"
                 value={value}
                 onChange={(event) => onChange?.(event.target.value)}
