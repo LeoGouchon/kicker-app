@@ -36,6 +36,11 @@ const invalidateAfterMatchCreated = (queryClient: QueryClient, match: CreateMatc
     ]);
 };
 
+// Without a response, the match may exist: the history must not show an older list. Not awaited, the failure is shown at once
+const refreshMatchesAfterFailedSave = (queryClient: QueryClient): void => {
+    void queryClient.invalidateQueries({ queryKey: matchKeys.all });
+};
+
 type UseGetMatchesParams = {
     page: number;
     size: number;
@@ -127,6 +132,7 @@ export const useCreateMatch = () => {
         // Offline, fails at once instead of waiting for the network and sending the match unprompted
         networkMode: 'always',
         onSuccess: (_, match) => invalidateAfterMatchCreated(queryClient, match),
+        onError: () => refreshMatchesAfterFailedSave(queryClient),
     });
 };
 
@@ -140,6 +146,7 @@ export const useCreatePublicMatch = () => {
         },
         networkMode: 'always',
         onSuccess: (_, { match }) => invalidateAfterMatchCreated(queryClient, match),
+        onError: () => refreshMatchesAfterFailedSave(queryClient),
     });
 };
 

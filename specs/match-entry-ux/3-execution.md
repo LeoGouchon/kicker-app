@@ -46,6 +46,8 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Retours de l'utilisateur, 2e série** : faits. Commit `feat(new-match): move alerts above the page and pair the teams`.
   Vérification : lint, build, tests ok (685 tests), page remesurée dans Edge avec une API simulée, à 360, 1280, 1440 et
   1920 px ; mise en page des autres pages inchangée à 360 et 1440 px.
+- **Tâche 10** : faite. Commit `fix(new-match): refresh the matches after a failed save`. Vérification : test vu en échec avant
+  la correction, lint, build, tests ok (691 tests).
 
 ## Décisions
 
@@ -126,6 +128,10 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   emplacement de la mise en page les reçoit (`PageAlert`), réutilisable par les autres pages.
 - **Retours de l'utilisateur** : équipes côte à côte dès que le contenu fait 1112 px, menu compris dans le calcul (1440 px avec
   le menu ouvert, pas 1280) ; les boutons de score s'y resserrent, de 48 à 44 px au minimum.
+- **Corrections (tâches 10 à 16)** : faites dans la conversation, pas un sous-agent par tâche ; elles sont petites et touchent
+  les mêmes fichiers.
+- **Tâche 10** : les listes sont redemandées après tout échec, pas seulement sans réponse ; une requête de plus au pire, et une
+  erreur 500 ne prouve pas non plus que le match n'a pas été créé.
 
 ## Raccourcis
 

@@ -1,10 +1,11 @@
-import { onlineManager } from '@tanstack/react-query';
+import { onlineManager, type QueryClient, useQueryClient } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { AxiosError } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthState } from '../../../auth/types.ts';
 import { UserContext } from '../../../context/UserContext.tsx';
+import { matchKeys } from '../../../hooks/useApiEndPoint/useMatch.ts';
 import { renderWithProviders } from '../../../test/renderWithProviders.tsx';
 import type { SaveOutcome } from '../components/save-feedback/SaveFeedback.utils.tsx';
 import type { MatchFormValues } from '../NewMatch.type.ts';
@@ -39,10 +40,12 @@ const SAVED_MATCH = { ...SIMILAR_MATCH, id: 'match-2' };
 
 let outcomes: (SaveOutcome | undefined)[];
 let submit: ReturnType<typeof useSubmitMatch>['submit'];
+let queryClient: QueryClient;
 
 const Trial = () => {
     const result = useSubmitMatch(new Map());
     submit = result.submit;
+    queryClient = useQueryClient();
     return <p>{result.isSubmitting ? 'submitting' : 'idle'}</p>;
 };
 
@@ -169,6 +172,20 @@ describe('useSubmitMatch', () => {
         expect(get).toHaveBeenCalledOnce();
         expect(post).toHaveBeenCalledOnce();
     });
+
+    it.each<AuthState>(['authenticated', 'anonymous'])(
+        'marks the cached matches as stale after a save without response, when %s',
+        async (authState) => {
+            const historyKey = [...matchKeys.all, 0, 10];
+            post.mockRejectedValue(new AxiosError('Network Error', AxiosError.ERR_NETWORK));
+            renderTrial(authState);
+            queryClient.setQueryData(historyKey, { content: [] });
+            await send();
+
+            await waitForOutcomes({ type: 'error', cause: 'no-response' });
+            expect(queryClient.getQueryState(historyKey)?.isInvalidated).toBe(true);
+        }
+    );
 
     it('saves once when called twice in a row', async () => {
         renderTrial();
