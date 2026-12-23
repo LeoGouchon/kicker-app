@@ -112,6 +112,11 @@ _À éviter_ : classement global, classement « tous les matchs ».
 Un joueur qui a joué au moins un match dans les 90 derniers jours. L'interface reste vague sur la durée (« récemment »).
 _À éviter_ : joueur récent.
 
+**Derniers à avoir joué** :
+Les joueurs des 5 derniers matchs enregistrés, quelle que soit la personne qui les a saisis, du plus récent au plus
+ancien. La liste est la même pour tout le monde et ne dit rien de l'activité d'un joueur.
+_À éviter_ : joueurs récents, joueurs actifs (c'est un autre concept).
+
 **Non classé** :
 Un joueur qui figure dans un classement sans y avoir de position : moins de 10 matchs sur la période, ou, pour le
 classement général, joueur qui n'est pas actif.
