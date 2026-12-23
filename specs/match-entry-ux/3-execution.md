@@ -18,6 +18,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   Mesuré dans Edge, composant monté seul, dans les deux thèmes : boutons de 48 × 48 px espacés de 8 px, 6 à 10 entiers à
   l'ouverture à 360 px, 0 atteignable, rangée fixe au choix, retour côté 10 quand le score est vidé, 11 boutons sans défiler
   à 1440 px. Non vérifié : Safari iOS, Firefox, un vrai lecteur d'écran.
+- **Tâche 5** : faite. Commit `feat(new-match): add team card with player slots`. Vérification : lint, build, tests ok
+  (617 tests). Mesuré dans Edge, cartes montées seules dans un `Form`, à 360 et 1440 px, dans les deux thèmes : pas de
+  débordement, cases et croix de 44 px, 6 à 10 entiers à l'ouverture à 360 px, erreurs de score sans décalage. Non vérifié :
+  Safari iOS, Firefox, un vrai lecteur d'écran.
 
 ## Décisions
 
@@ -38,6 +42,14 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   le projet ; la règle se trompe sur les types de fonction.
 - **Tâche 4** : si la page s'ouvre en paysage puis passe en portrait, la rangée reste côté 0 (déduit du code, non mesuré) ; le
   brief ne parle que de l'ouverture ; l'utilisateur devrait alors faire glisser la rangée.
+- **Tâche 5** : un joueur manquant n'est signalé qu'à l'envoi (`validateTrigger={[]}`) ; sinon la croix affichait aussitôt une
+  erreur, alors que le brief la montre à l'appui sur « Enregistrer ».
+- **Tâche 5** : erreurs des cartes en 12 px ; à 360 px, l'erreur de score tient ainsi sur la ligne déjà réservée et ne décale
+  pas la carte B ; texte plus petit que le reste de l'écran.
+- **Tâche 5** : un joueur placé sans libellé connu s'affiche « Joueur 1 » ; la page (tâche 8) calcule donc ses libellés sur les
+  joueurs **et** ceux des derniers matchs, sinon un joueur choisi dans le panneau perdrait son nom.
+- **Tâche 5** : à 360 px, une case montre environ 11 caractères ; deux homonymes au long prénom peuvent se ressembler une fois
+  coupés ; à regarder en phase Vérifier.
 
 ## Raccourcis
 
