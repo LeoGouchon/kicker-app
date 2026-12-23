@@ -1,0 +1,189 @@
+import { Empty, Flex, Grid, Result, Skeleton, Tag } from 'antd';
+import { useEffect, useRef, useState } from 'react';
+
+import { useGetMatches } from '../../../../hooks/useApiEndPoint/useMatch.ts';
+import { useGetAllPlayers } from '../../../../hooks/useApiEndPoint/usePlayer.ts';
+import type { PlacedPlayers, PlayerSlotName } from '../../NewMatch.type.ts';
+import { getPlayerSlots, getSlotTeam, LATEST_MATCHES_COUNT } from '../../NewMatch.utils.tsx';
+import {
+    PlayerPanelContentWrapper,
+    PlayerPanelDrawer,
+    PlayerPanelGrid,
+    PlayerPanelList,
+    PlayerPanelPlayerButton,
+    PlayerPanelRetryButton,
+    PlayerPanelSearchInput,
+    PlayerPanelSectionTitle,
+    PlayerPanelSkeletonButton,
+} from './PlayerPanel.style.tsx';
+import { buildPlayerChoices, filterPlayerChoices, type PlayerChoice } from './PlayerPanel.utils.tsx';
+
+const { useBreakpoint } = Grid;
+
+const SKELETON_BUTTONS_COUNT = 20;
+
+type PlayerPanelSectionProps = {
+    title: string;
+    choices: PlayerChoice[];
+    placedPlayers: PlacedPlayers;
+    onSelect: (playerId: string) => void;
+};
+
+const PlayerPanelSection = ({ title, choices, placedPlayers, onSelect }: PlayerPanelSectionProps) => {
+    if (choices.length === 0) return null;
+
+    return (
+        <Flex vertical gap="small" role="group" aria-label={title}>
+            <PlayerPanelSectionTitle level={5}>{title}</PlayerPanelSectionTitle>
+            <PlayerPanelGrid>
+                {choices.map(({ id, label }) => {
+                    const placedSlot = getPlayerSlots(2).find((slot) => placedPlayers[slot] === id);
+
+                    return (
+                        <PlayerPanelPlayerButton key={id} disabled={!!placedSlot} onClick={() => onSelect(id)}>
+                            {placedSlot ? (
+                                <>
+                                    <del>{label}</del> <Tag variant="outlined">Équipe {getSlotTeam(placedSlot)}</Tag>
+                                </>
+                            ) : (
+                                label
+                            )}
+                        </PlayerPanelPlayerButton>
+                    );
+                })}
+            </PlayerPanelGrid>
+        </Flex>
+    );
+};
+
+type PlayerPanelContentProps = {
+    title: string;
+    players: ReturnType<typeof useGetAllPlayers>;
+    matches: ReturnType<typeof useGetMatches>;
+    placedPlayers: PlacedPlayers;
+    onSelect: (playerId: string) => void;
+};
+
+const PlayerPanelContent = ({ title, players, matches, placedPlayers, onSelect }: PlayerPanelContentProps) => {
+    const wrapperRef = useRef<HTMLDivElement>(null);
+    const [search, setSearch] = useState('');
+
+    // Never on the search field: it would open the phone keyboard
+    useEffect(() => wrapperRef.current?.focus({ preventScroll: true }), []);
+
+    const handleRetry = () => {
+        players.refetch();
+        // The button disappears during the loading and would take the focus with it
+        wrapperRef.current?.focus();
+    };
+
+    const renderPlayers = () => {
+        if (players.isError && !players.data) {
+            return (
+                <Result
+                    status="error"
+                    title="Impossible de charger les joueurs."
+                    extra={
+                        <PlayerPanelRetryButton type="primary" onClick={handleRetry}>
+                            Réessayer
+                        </PlayerPanelRetryButton>
+                    }
+                />
+            );
+        }
+
+        // The list does not wait for the retries of the matches, which it can do without
+        if (players.isPending || (!matches.isFetched && matches.failureCount === 0)) {
+            return (
+                <Flex vertical gap="small">
+                    <Skeleton.Input active size="small" />
+                    <PlayerPanelGrid>
+                        {Array.from({ length: SKELETON_BUTTONS_COUNT }, (_, index) => (
+                            <PlayerPanelSkeletonButton key={index} active block />
+                        ))}
+                    </PlayerPanelGrid>
+                </Flex>
+            );
+        }
+
+        const { latest, others } = buildPlayerChoices(players.data, matches.data?.content ?? []);
+        if (latest.length + others.length === 0) return <Empty description="Aucun joueur enregistré" />;
+
+        const latestFound = filterPlayerChoices(latest, search);
+        const othersFound = filterPlayerChoices(others, search);
+        if (latestFound.length + othersFound.length === 0) return <Empty description="Aucun joueur trouvé" />;
+
+        const sectionProps = { placedPlayers, onSelect };
+        return (
+            <>
+                <PlayerPanelSection title="Derniers à avoir joué" choices={latestFound} {...sectionProps} />
+                <PlayerPanelSection title="Tous les joueurs" choices={othersFound} {...sectionProps} />
+            </>
+        );
+    };
+
+    return (
+        <PlayerPanelContentWrapper ref={wrapperRef} vertical gap="small" tabIndex={-1} role="group" aria-label={title}>
+            <PlayerPanelSearchInput
+                size="large"
+                allowClear={{ label: 'Effacer la recherche' }}
+                aria-label="Rechercher un joueur"
+                placeholder="Rechercher un joueur"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+            />
+            <PlayerPanelList vertical gap="middle">
+                {renderPlayers()}
+            </PlayerPanelList>
+        </PlayerPanelContentWrapper>
+    );
+};
+
+type PlayerPanelProps = {
+    isOpen: boolean;
+    slot: PlayerSlotName;
+    placedPlayers: PlacedPlayers;
+    onSelect: (playerId: string) => void;
+    onClose: () => void;
+    onClosed: () => void;
+};
+
+export const PlayerPanel = ({ isOpen, slot, placedPlayers, onSelect, onClose, onClosed }: PlayerPanelProps) => {
+    const isMobile = !useBreakpoint().md;
+    const [closingsCount, setClosingsCount] = useState(0);
+    // Read here rather than in the content, so they load before the panel is first opened
+    const players = useGetAllPlayers();
+    const matches = useGetMatches({ page: 0, size: LATEST_MATCHES_COUNT });
+    const title = `Équipe ${getSlotTeam(slot)}, joueur ${slot.endsWith('1') ? 1 : 2}`;
+
+    return (
+        <PlayerPanelDrawer
+            // Reset after each closing; destroyOnHidden would skip afterOpenChange when closed during the opening
+            key={closingsCount}
+            open={isOpen}
+            title={title}
+            placement={isMobile ? 'bottom' : 'right'}
+            size={isMobile ? '85%' : 'default'}
+            closable={{ 'aria-label': 'Fermer' }}
+            // The content takes the focus on opening, the page on closing
+            autoFocus={false}
+            focusable={{ focusTriggerAfterClose: false }}
+            onClose={onClose}
+            afterOpenChange={(isVisible) => {
+                if (isVisible) return;
+                setClosingsCount((count) => count + 1);
+                onClosed();
+            }}
+        >
+            {/* The key clears the search and brings the list back to the top for each slot */}
+            <PlayerPanelContent
+                key={slot}
+                title={title}
+                players={players}
+                matches={matches}
+                placedPlayers={placedPlayers}
+                onSelect={onSelect}
+            />
+        </PlayerPanelDrawer>
+    );
+};

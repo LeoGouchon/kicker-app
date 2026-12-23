@@ -22,6 +22,10 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   (617 tests). Mesuré dans Edge, cartes montées seules dans un `Form`, à 360 et 1440 px, dans les deux thèmes : pas de
   débordement, cases et croix de 44 px, 6 à 10 entiers à l'ouverture à 360 px, erreurs de score sans décalage. Non vérifié :
   Safari iOS, Firefox, un vrai lecteur d'écran.
+- **Tâche 6** : faite. Commit `feat(new-match): add player panel`. Vérification : lint, build, tests ok (630 tests). Mesuré
+  dans Edge, panneau monté seul, avec 60 joueurs simulés sur deux pages, à 360 et 1440 px, dans les deux thèmes : 85 % de la
+  hauteur en bas ou colonne à droite, cibles de 44 px, pas de débordement, focus jamais sur la recherche. Non vérifié :
+  Safari iOS, Firefox, un vrai clavier de téléphone, un vrai lecteur d'écran.
 
 ## Décisions
 
@@ -50,6 +54,14 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   joueurs **et** ceux des derniers matchs, sinon un joueur choisi dans le panneau perdrait son nom.
 - **Tâche 5** : à 360 px, une case montre environ 11 caractères ; deux homonymes au long prénom peuvent se ressembler une fois
   coupés ; à regarder en phase Vérifier.
+- **Tâche 6** : le test de score de la tâche 5 dépassait 5 s quand toutes les preuves tournaient ensemble ; découpé et allégé
+  dans son propre commit (`test(new-match): split the slow team card score test`), mêmes vérifications.
+- **Tâche 6** : le tiroir est recréé après chaque fermeture (`key`) ; `destroyOnHidden` d'antd oublie d'annoncer une fermeture
+  faite pendant l'ouverture, et `onClosed` serait perdu.
+- **Tâche 6** : joueurs sur deux colonnes, noms sur plusieurs lignes, au lieu des trois colonnes du croquis ; les noms
+  complets des homonymes doivent rester lisibles ; un peu plus de défilement.
+- **Tâche 6** : hors ligne dès l'ouverture, le squelette devrait rester affiché jusqu'au retour du réseau, sans message
+  (déduit, non testé) ; à regarder en phase Vérifier.
 
 ## Raccourcis
 
