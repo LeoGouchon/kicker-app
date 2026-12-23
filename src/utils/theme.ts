@@ -246,11 +246,11 @@ export const getPanelThemeConfig = (tone: PanelTone, mode: ThemeMode): ThemeConf
                   },
                   // antd's default track is the layout background, invisible on the panel.
                   Segmented: { trackBg: panel.border },
+                  // Text of a hovered danger entry, on the dark mode's error colour: antd's white is too faint.
+                  Dropdown: { colorTextLightSolid: PALETTES.dark.negativeOn },
                   // The global Button tokens use `algorithm`, which derives default buttons from antd's own neutrals
                   // instead of the panel's: a white button under light text in light mode.
                   Button: {
-                      // Read by the danger buttons
-                      colorBgContainer: panel.bg,
                       defaultBg: panel.bg,
                       defaultHoverBg: panel.bg,
                       defaultActiveBg: panel.bg,
