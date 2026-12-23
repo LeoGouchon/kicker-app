@@ -15,5 +15,7 @@ export default defineConfig({
         setupFiles: ['./src/test/setup.ts'],
         // Fixed time zone so date-based tests do not depend on the machine
         env: { TZ: 'UTC' },
+        // Rendering a whole page takes up to 3 s, and several times that when the suite keeps the machine busy
+        testTimeout: 15_000,
     },
 });

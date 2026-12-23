@@ -24,7 +24,7 @@ export const NO_MOTION: ThemeConfig = { token: { motion: false } };
 // The warm-up of a file exceeds the default 10 s when the whole suite keeps the machine busy
 export const WARM_UP_TIMEOUT = 30_000;
 
-// Same cause: 1 s by default is too short for one step on a busy machine. Below the 5 s of a test, to keep a clear error
+// Same cause: 1 s by default is too short for one step. Below testTimeout, to keep a clear error
 configure({ asyncUtilTimeout: 4_000 });
 
 // By label or text rather than by role: much faster in jsdom, and these gestures are repeated
