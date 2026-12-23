@@ -24,6 +24,8 @@ graphiques et dates.
   surcharge les tokens globaux (couleurs « forêt et lime » avec action jaune (aplat seulement en clair) et accent framboise, police JetBrains Mono 14 px, rayon 7 px, trait 1 px,
   aucune ombre) et des tokens de composant (`Layout`, `Menu`, `Button`…). `cssVar` est actif : les tokens sont lus
   en variables CSS (`--ant-color-bg-container`, `--ant-border-radius-lg`…).
+- **Surface forêt** (menu, en-tête mobile, pages plein écran…) : elle a sa propre palette, `SIDER_PALETTES`, sombre dans
+  les deux thèmes et un peu plus claire en thème clair, où la page claire autour la fait paraître plus sombre.
 - **Styles sémantiques** : `SEMANTIC_COMPONENT_CONFIG` est étalé sur le même `ConfigProvider`. Il met les titres
   (`h1`-`h5`, modale, tiroir, `Result`) en Unbounded, les titres de carte, de `Statistic` et les en-têtes de tableau en
   étiquette (petites capitales espacées), et les valeurs de `Statistic` en chiffres Unbounded `tabular-nums`.
