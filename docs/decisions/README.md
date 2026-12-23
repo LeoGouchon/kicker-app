@@ -31,7 +31,7 @@ Pas d'ADR pour un choix local à une feature ni pour un détail de style : ceux-
 | N°                                                       | Décision                                                                                                                                       | Statut                      |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | [0001](0001-structure-documentation.md)                  | Documentation dans `docs/`, sommaires progressifs, 200 lignes visées (découpage proposé), `CLAUDE.md` comme point d'entrée IA                  | Accepté                     |
-| [0002](0002-authentification-oidc.md)                    | Authentification OIDC via `oidc-client-ts` (Authorization Code + PKCE), session en `localStorage`                                              | Accepté                     |
+| [0002](0002-authentification-oidc.md)                    | Authentification OIDC via `oidc-client-ts` (Authorization Code + PKCE), session en `localStorage`                                              | Remplacé en partie par 0010 |
 | [0003](0003-react-query-etat-serveur.md)                 | TanStack Query comme unique source d'état serveur, pas de store global                                                                         | Accepté                     |
 | [0004](0004-antd-emotion-style.md)                       | antd pour les composants et les tokens, emotion pour le style, FontAwesome pour les icônes                                                     | Accepté                     |
 | [0005](0005-organisation-des-pages.md)                   | Pages dans `src/pages/<kebab>/`, dossiers en kebab-case, satellites `.style` / `.utils` / `.reducer`                                           | Accepté (migration à faire) |
@@ -39,6 +39,7 @@ Pas d'ADR pour un choix local à une feature ni pour un détail de style : ceux-
 | [0007](0007-tests-automatises.md)                        | Tests avec Vitest, Testing Library et jsdom, obligatoires pour la logique pure, vérifiés en CI sur chaque PR                                   | Proposé                     |
 | [0008](0008-plugin-workflow.md)                          | Workflow feature partagé par le plugin `gouchon` (dépôt privé `claude-workflow`), profil `.claude/workflow.md` par projet                      | Proposé                     |
 | [0009](0009-identite-visuelle-par-configuration-antd.md) | Identité visuelle par la configuration d'antd (ordre des leviers, palette unique, `--kicker-*` sur `:root`), polices et symboles auto-hébergés | Accepté                     |
+| [0010](0010-echec-du-renouvellement-de-session.md)       | Seul un refus du serveur met fin à la session, sur place ; une panne garde la session et réessaie                                              | Proposé                     |
 
 _À lire si_ :
 
@@ -50,4 +51,5 @@ _À lire si_ :
 - **0006** : tu modifies le déroulé du workflow feature ou le dossier `specs/` ;
 - **0007** : tu écris des tests, tu touches à la CI ou tu remets en cause l'exigence de tests ;
 - **0008** : tu modifies les skills du workflow, le profil `.claude/workflow.md` ou l'installation du plugin ;
-- **0009** : tu changes le thème, la palette, les polices ou la façon de surcharger antd.
+- **0009** : tu changes le thème, la palette, les polices ou la façon de surcharger antd ;
+- **0010** : tu touches au renouvellement de la session ou au traitement d'un 401.
