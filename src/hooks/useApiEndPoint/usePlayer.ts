@@ -3,6 +3,33 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Pagination } from '../../types/Pagination.type.ts';
 import type { Player } from '../../types/Player.type.ts';
 import { api } from '../../utils/api.ts';
+import { mergePlayerPages } from '../../utils/mergePlayerPages.ts';
+
+// Largest page the API accepts
+const MAX_PAGE_SIZE = 50;
+
+export const playerKeys = {
+    all: ['players'] as const,
+    fullList: () => [...playerKeys.all, 'full-list'] as const,
+};
+
+const fetchPlayerPage = async (page: number): Promise<Pagination<Player>> => {
+    const { data } = await api.get('/players', { params: { page, size: MAX_PAGE_SIZE, sport: 'kicker' } });
+    return data;
+};
+
+export const useGetAllPlayers = () =>
+    useQuery({
+        queryKey: playerKeys.fullList(),
+        queryFn: async (): Promise<Player[]> => {
+            const firstPage = await fetchPlayerPage(0);
+            const otherPages = await Promise.all(
+                Array.from({ length: firstPage.totalPages - 1 }, (_, index) => fetchPlayerPage(index + 1))
+            );
+
+            return mergePlayerPages([firstPage, ...otherPages]);
+        },
+    });
 
 export const useGetPlayers = ({ page, size }: { page: number; size: number }) => {
     return useQuery({
