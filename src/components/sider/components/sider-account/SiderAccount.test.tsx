@@ -29,9 +29,10 @@ describe('SiderAccount', () => {
         login.mockReset();
     });
 
-    it('shows neither the account nor the sign-in button while initializing', () => {
-        renderAccount('initializing', {});
+    it('shows a skeleton, without account nor sign-in button, while initializing', () => {
+        const { container } = renderAccount('initializing', {});
 
+        expect(container.querySelector('.ant-skeleton')).toBeInTheDocument();
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 

@@ -52,6 +52,12 @@ describe('Header', () => {
         });
     });
 
+    it('shows a skeleton on mobile while initializing', () => {
+        const { container } = renderHeader('initializing');
+
+        expect(container.querySelector('.ant-skeleton')).toBeInTheDocument();
+    });
+
     it('shows the account on mobile', () => {
         renderHeader('authenticated', account);
 
