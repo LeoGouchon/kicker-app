@@ -75,6 +75,16 @@ export const MatchCardScoreTag = styled(Tag)`…`; // habille un composant antd 
   (interligne réduit, pas d'écart) ; un écart plus grand les sépare du groupe suivant. En pratique : un `Flex vertical`
   par groupe, et le `gap` du parent entre les groupes. Exemple : `AchievementCard.tsx`.
 
+## Largeur des formulaires
+
+- **640 px au plus** pour une colonne de champs, alignée à gauche avec le titre de la page. Un champ étiré sur tout
+  l'écran se lit mal et ne dit rien de la longueur attendue. ⚠️ `CreatePlayer` prend encore toute la largeur.
+- **Sur mobile**, les champs prennent toute la largeur disponible : écrire `max-width`, pas `width`.
+- **Écran large** : deux groupes de champs peuvent passer côte à côte, chacun limité à 640 px. Le seuil dépend de la place
+  du contenu, pas de la fenêtre, car le `Sider` s'ouvre et se replie : utiliser `@container`. Exemple : `NewMatchTeams`
+  dans `NewMatch.style.tsx`.
+- Les alertes, tableaux et listes ne sont pas concernés.
+
 ## Surcharger antd
 
 Par ordre de préférence ([ADR 0009](../decisions/0009-identite-visuelle-par-configuration-antd.md)) :

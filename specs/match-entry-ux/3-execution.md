@@ -120,8 +120,8 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   lieu du tiroir à droite du plan ; sous `md`, il reste un tiroir en bas.
 - **Retours de l'utilisateur** : le texte jaune des cases survolées, illisible en thème clair, venait du thème ; corrigé dans
   `theme.ts`, donc pour tous les boutons ordinaires de l'app, menu et en-tête compris.
-- **Retours de l'utilisateur** : une carte d'équipe fait au plus 640 px, juste assez pour les 11 scores sur une ligne. Le projet
-  n'a pas de convention de largeur des champs.
+- **Retours de l'utilisateur** : une carte d'équipe fait au plus 640 px, juste assez pour les 11 scores sur une ligne. Règle
+  ajoutée à `docs/conventions/styling.md` à la demande de l'utilisateur ; `CreatePlayer`, plus large, est noté en dette.
 - **Retours de l'utilisateur** : les alertes de la page sont entre l'en-tête et le contenu, arrondies, sur toute la largeur ; un
   emplacement de la mise en page les reçoit (`PageAlert`), réutilisable par les autres pages.
 - **Retours de l'utilisateur** : équipes côte à côte dès que le contenu fait 1112 px, menu compris dans le calcul (1440 px avec
