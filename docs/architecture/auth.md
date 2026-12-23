@@ -69,7 +69,7 @@ Au retour (`?state=…` sans `code`), `AppContent` appelle `handleLogoutCallback
 - **Où les rôles agissent** :
     - routes : `WithProtectionRoute isAdminRestricted` (modérateur ou admin) ;
     - menu : `useMenuItems.tsx` ;
-    - actions : boutons du popover utilisateur (`AccountMenu.tsx`), suppression de match (`MatchCard.tsx`).
+    - actions : entrées du menu du compte (`AccountMenu.tsx`), suppression de match (`MatchCard.tsx`).
 - **Les permissions affichées par le frontend sont indicatives** : l'autorisation réelle est vérifiée par l'API.
   Un bouton masqué n'est jamais une sécurité.
 

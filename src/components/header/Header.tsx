@@ -1,6 +1,6 @@
 import { faBars } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Button, Drawer, Tag } from 'antd';
+import { Button, Drawer, Tag, theme } from 'antd';
 import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
 import { useState } from 'react';
 
@@ -22,6 +22,7 @@ export const Header = () => {
     const menuItems: MenuItem[] = useGetMenuItemElements();
 
     const { user, authState } = useUser();
+    const { token } = theme.useToken();
 
     const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -31,7 +32,9 @@ export const Header = () => {
             <FlexFullWidth gap={'middle'} align="center" justify={'space-between'}>
                 <ThemeSwitcher />
                 {isMobile && authState === 'initializing' && <AccountMenuSkeleton isCompact />}
-                {isMobile && user && <AccountMenu user={user} isCompact placement="bottom" />}
+                {isMobile && user && (
+                    <AccountMenu user={user} isCompact placement="bottom" offset={[0, token.margin]} />
+                )}
                 {!user && authState !== 'initializing' && (
                     <Button type="link" size={'small'} onClick={() => void login()}>
                         Se connecter

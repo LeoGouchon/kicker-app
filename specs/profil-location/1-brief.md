@@ -119,6 +119,8 @@ Aucun droit existant ne change.
 - **Q7** (ajouté à la planification) : « Recalculer les ELOs » demande une confirmation avant de lancer le recalcul, comme
   le veut `ui-feedback.md`. Les messages de succès et d'erreur ne changent pas. Seule exception au hors périmètre
   « Refonte des actions du popover ».
+- **Q8** (ajouté à l'implémentation) : le contenu du clic est un menu classique, aligné sur le bas du menu vertical et
+  sans le recouvrir. Les actions et les droits ne changent pas.
 
 ## Glossaire
 

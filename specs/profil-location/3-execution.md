@@ -46,6 +46,13 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Après la tâche 5** : flèche plier/déplier en haut, à cheval sur le bord droit du menu ; demande de l'utilisateur, qui
   révise Q4 et l'ordre prévu en tâche 4 ; l'`overflow: hidden` passe du menu à son contenu pour ne pas la couper, et
   elle reçoit un nom accessible (« Replier le menu », « Déplier le menu »).
+- **Après la tâche 5** : le contenu du compte est un vrai menu (`Dropdown` d'antd, avec icônes et e-mail en titre) au
+  lieu de boutons empilés dans un `Popover` ; demande de l'utilisateur ; mêmes actions et mêmes droits, navigation aux
+  flèches en plus.
+- **Après la tâche 5** : menu ouvert décalé pour ne plus recouvrir le menu latéral (bas aligné sur le sien) ni l'en-tête
+  mobile ; demande de l'utilisateur ; chaque barre passe sa distance par la prop `offset` d'`AccountMenu`.
+- **Après la tâche 5** : `preventDefault` sur « Recalculer les ELOs » ; au clavier, la même frappe sur Entrée ouvrait la
+  confirmation puis actionnait « Annuler » ; couvert par un test.
 
 ## Raccourcis
 

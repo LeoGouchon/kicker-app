@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { App, ConfigProvider } from 'antd';
 import { useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,7 +40,7 @@ const renderMenu = (user: UserType, isCompact = false) =>
     renderWithProviders(
         <ConfigProvider theme={WITHOUT_MOTION}>
             <App>
-                <AccountMenu user={user} isCompact={isCompact} placement="bottom" />
+                <AccountMenu user={user} isCompact={isCompact} placement="bottom" offset={[0, 0]} />
                 <PathProbe />
             </App>
         </ConfigProvider>,
@@ -74,7 +74,7 @@ describe('AccountMenu', () => {
 
         await user.click(getTrigger());
         expect(getTrigger()).toHaveAttribute('aria-expanded', 'true');
-        await user.click(await screen.findByRole('button', { name: 'Voir ma fiche' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Voir ma fiche' }));
 
         expect(screen.getByTestId('path')).toHaveTextContent('/player/player-1');
         expect(getTrigger()).toHaveAttribute('aria-expanded', 'false');
@@ -86,7 +86,7 @@ describe('AccountMenu', () => {
         await user.click(getTrigger());
 
         expect(await screen.findByText('user@example.com')).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Voir ma fiche' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('menuitem', { name: 'Voir ma fiche' })).not.toBeInTheDocument();
     });
 
     it.each<[UserRole, number]>([
@@ -98,9 +98,9 @@ describe('AccountMenu', () => {
 
         await user.click(getTrigger());
 
-        expect(await screen.findByRole('button', { name: 'Se déconnecter' })).toBeInTheDocument();
-        expect(screen.queryAllByRole('button', { name: 'Recalculer les ELOs' })).toHaveLength(count);
-        expect(screen.queryAllByRole('button', { name: 'Inviter' })).toHaveLength(count);
+        expect(await screen.findByRole('menuitem', { name: 'Se déconnecter' })).toBeInTheDocument();
+        expect(screen.queryAllByRole('menuitem', { name: 'Recalculer les ELOs' })).toHaveLength(count);
+        expect(screen.queryAllByRole('menuitem', { name: 'Inviter' })).toHaveLength(count);
     });
 
     it('recalculates the ELOs only once confirmed', async () => {
@@ -108,7 +108,7 @@ describe('AccountMenu', () => {
         const { user } = renderMenu(buildUser({ role: UserRole.Admin }));
         const openConfirmation = async () => {
             await user.click(getTrigger());
-            await user.click(await screen.findByRole('button', { name: 'Recalculer les ELOs' }));
+            await user.click(await screen.findByRole('menuitem', { name: 'Recalculer les ELOs' }));
             return within(await screen.findByRole('dialog'));
         };
 
@@ -125,12 +125,25 @@ describe('AccountMenu', () => {
         expect(apiPost).toHaveBeenCalledExactlyOnceWith('/kicker/matches/recalculate-elo');
     });
 
+    it('keeps the confirmation open when reached with the keyboard', async () => {
+        const { user } = renderMenu(buildUser({ role: UserRole.Admin }));
+
+        await user.click(getTrigger());
+        const item = await screen.findByRole('menuitem', { name: 'Recalculer les ELOs' });
+        // fireEvent returns false when the default action, a click on the newly focused button, is prevented
+        const isDefaultAllowed = fireEvent.keyDown(item, { key: 'Enter', keyCode: 13, which: 13 });
+
+        expect(isDefaultAllowed).toBe(false);
+        expect(await screen.findByRole('dialog')).toBeInTheDocument();
+        expect(apiPost).not.toHaveBeenCalled();
+    });
+
     it('reports a failed recalculation', async () => {
         apiPost.mockRejectedValue(new Error('unavailable'));
         const { user } = renderMenu(buildUser({ role: UserRole.Admin }));
 
         await user.click(getTrigger());
-        await user.click(await screen.findByRole('button', { name: 'Recalculer les ELOs' }));
+        await user.click(await screen.findByRole('menuitem', { name: 'Recalculer les ELOs' }));
         await user.click(await screen.findByRole('button', { name: 'Recalculer' }));
 
         expect(await screen.findByText("Impossible de recalculer l'ELO")).toBeInTheDocument();

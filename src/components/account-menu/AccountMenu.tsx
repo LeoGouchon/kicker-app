@@ -1,6 +1,6 @@
-import { faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { faChevronRight, faEnvelope, faRightFromBracket, faRotate, faUser } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { App, Button, Flex, Popover, type PopoverProps } from 'antd';
+import { App, Dropdown, type DropdownProps, type MenuProps } from 'antd';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -13,6 +13,7 @@ import {
     AccountMenuAvatar,
     AccountMenuCardButton,
     AccountMenuCompactButton,
+    AccountMenuEmail,
     AccountMenuIdentity,
     AccountMenuName,
     AccountMenuRole,
@@ -22,10 +23,12 @@ import { getAccountInitial, getAccountName, getRoleLabel } from './AccountMenu.u
 type AccountMenuProps = {
     user: UserType;
     isCompact?: boolean;
-    placement: PopoverProps['placement'];
+    placement: DropdownProps['placement'];
+    /** Distance [x, y] in pixels between the button and the menu, to clear the bar that holds the button */
+    offset: [number, number];
 };
 
-export const AccountMenu = ({ user, isCompact = false, placement }: AccountMenuProps) => {
+export const AccountMenu = ({ user, isCompact = false, placement, offset }: AccountMenuProps) => {
     const [isOpen, setIsOpen] = useState(false);
     const navigate = useNavigate();
     const { message, modal } = App.useApp();
@@ -44,11 +47,6 @@ export const AccountMenu = ({ user, isCompact = false, placement }: AccountMenuP
         });
     };
 
-    const handleOpenPlayer = (playerId: string) => {
-        setIsOpen(false);
-        void navigate(`${ROUTES.PLAYER}/${playerId}`);
-    };
-
     const resetElo = async () => {
         try {
             await resetEloMutation.mutateAsync();
@@ -59,8 +57,9 @@ export const AccountMenu = ({ user, isCompact = false, placement }: AccountMenuP
         }
     };
 
-    const handleResetElo = () => {
-        setIsOpen(false);
+    const handleResetElo: NonNullable<MenuProps['onClick']> = ({ domEvent }) => {
+        // Otherwise the same Enter press also clicks the button that the dialog focuses, and closes it
+        domEvent.preventDefault();
         modal.confirm({
             title: 'Recalculer les ELOs ?',
             content: 'Les ELOs et les succès de tous les joueurs seront réévalués.',
@@ -71,31 +70,61 @@ export const AccountMenu = ({ user, isCompact = false, placement }: AccountMenuP
         });
     };
 
-    const popoverContent = (
-        <Flex vertical gap="small">
-            {user.email}
-            {player && <Button onClick={() => handleOpenPlayer(player.id)}>Voir ma fiche</Button>}
-            {isAdmin(user) && (
-                <>
-                    <Button onClick={handleResetElo}>Recalculer les ELOs</Button>
-                    <Button onClick={() => navigate(ROUTES.INVITE)}>Inviter</Button>
-                </>
-            )}
-            <Button onClick={handleLogout} danger>
-                Se déconnecter
-            </Button>
-        </Flex>
-    );
+    const menuItems: NonNullable<MenuProps['items']> = [
+        { key: 'email', type: 'group', label: <AccountMenuEmail>{user.email}</AccountMenuEmail> },
+        ...(player
+            ? [
+                  {
+                      key: 'player',
+                      icon: <FontAwesomeIcon icon={faUser} />,
+                      label: 'Voir ma fiche',
+                      onClick: () => navigate(`${ROUTES.PLAYER}/${player.id}`),
+                  },
+              ]
+            : []),
+        ...(isAdmin(user)
+            ? [
+                  {
+                      key: 'reset-elo',
+                      icon: <FontAwesomeIcon icon={faRotate} />,
+                      label: 'Recalculer les ELOs',
+                      onClick: handleResetElo,
+                  },
+                  {
+                      key: 'invite',
+                      icon: <FontAwesomeIcon icon={faEnvelope} />,
+                      label: 'Inviter',
+                      onClick: () => navigate(ROUTES.INVITE),
+                  },
+              ]
+            : []),
+        { type: 'divider' },
+        {
+            key: 'logout',
+            icon: <FontAwesomeIcon icon={faRightFromBracket} />,
+            label: 'Se déconnecter',
+            danger: true,
+            onClick: handleLogout,
+        },
+    ];
 
     const triggerProps = {
         'aria-label': `Compte de ${name}, ${roleLabel}`,
-        'aria-haspopup': 'dialog',
+        'aria-haspopup': 'menu',
         'aria-expanded': isOpen,
     } as const;
     const avatar = <AccountMenuAvatar shape="square">{getAccountInitial(name)}</AccountMenuAvatar>;
 
     return (
-        <Popover content={popoverContent} placement={placement} trigger="click" open={isOpen} onOpenChange={setIsOpen}>
+        <Dropdown
+            menu={{ items: menuItems }}
+            placement={placement}
+            align={{ offset }}
+            trigger={['click']}
+            autoFocus
+            open={isOpen}
+            onOpenChange={setIsOpen}
+        >
             {isCompact ? (
                 <AccountMenuCompactButton {...triggerProps}>{avatar}</AccountMenuCompactButton>
             ) : (
@@ -108,6 +137,6 @@ export const AccountMenu = ({ user, isCompact = false, placement }: AccountMenuP
                     <FontAwesomeIcon icon={faChevronRight} />
                 </AccountMenuCardButton>
             )}
-        </Popover>
+        </Dropdown>
     );
 };

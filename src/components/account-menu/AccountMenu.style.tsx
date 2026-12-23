@@ -56,6 +56,13 @@ export const AccountMenuRole = styled(Typography.Text)`
     }
 `;
 
+// antd's group title colour is too faint on the forest panel in light mode
+export const AccountMenuEmail = styled(Typography.Text)`
+    && {
+        color: var(--ant-color-text-secondary);
+    }
+`;
+
 export const AccountMenuSkeletonCard = styled(Card, {
     shouldForwardProp: (prop) => prop !== 'isCompact',
 })<{ isCompact: boolean }>`
