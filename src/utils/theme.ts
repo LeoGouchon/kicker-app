@@ -81,17 +81,33 @@ export const PALETTES: Record<ThemeMode, Palette> = {
     },
 };
 
-// The side menu and the mobile drawer keep the darkest tint of the family in both modes.
 // Gold of an achievement top, the same in both modes: always a gradient from yellow to amber, never a flat fill, so
 // that it never reads as a yellow action button. Its icon is cut out in near-black
 export const RARITY_GOLD = { from: '#ffd83d', to: '#f2a93b', on: '#0d0e0e' } as const;
 
-export const SIDER_PALETTE = {
-    bg: '#0c1a12',
-    ink: '#e6f2e4',
-    inkSecondary: '#9fb8a6',
-    border: '#24392b',
-} as const;
+type SiderPalette = {
+    bg: string;
+    ink: string;
+    inkSecondary: string;
+    border: string;
+};
+
+// The side menu and the mobile drawer keep the darkest tint of the family in both modes. It is slightly lighter in
+// light mode, because the light page around it makes it look darker.
+export const SIDER_PALETTES: Record<ThemeMode, SiderPalette> = {
+    dark: {
+        bg: '#0c1a12',
+        ink: '#e6f2e4',
+        inkSecondary: '#9fb8a6',
+        border: '#24392b',
+    },
+    light: {
+        bg: '#13261c',
+        ink: '#e6f2e4',
+        inkSecondary: '#9fb8a6',
+        border: '#274231',
+    },
+};
 
 /** Reads a stored theme: only `'light'` gives the light mode, anything else falls back to dark. */
 export const parseThemeMode = (value: unknown): ThemeMode =>
@@ -159,7 +175,7 @@ export const getThemeConfig = (mode: ThemeMode): ThemeConfig => {
         },
         components: {
             Layout: {
-                siderBg: SIDER_PALETTE.bg,
+                siderBg: SIDER_PALETTES[mode].bg,
                 headerBg: palette.container,
                 bodyBg: palette.page,
             },
@@ -210,7 +226,7 @@ const INVERSE_MODE: Record<ThemeMode, ThemeMode> = { dark: THEME_MODES.LIGHT, li
 const getPanelPalette = (tone: PanelTone, mode: ThemeMode) => {
     if (tone === PANEL_TONES.FOREST) {
         // The forest surface is dark in both modes: it takes the dark mode's action colour.
-        return { ...SIDER_PALETTE, action: PALETTES.dark.action };
+        return { ...SIDER_PALETTES[mode], action: PALETTES.dark.action };
     }
     const palette = PALETTES[mode];
     // Flat ink surface: container-coloured text, border blended into the surface, and the action colour of the

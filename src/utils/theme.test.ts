@@ -13,7 +13,7 @@ import {
     parseThemeMode,
     RARITY_GOLD,
     SELECTED_ITEM_TINT,
-    SIDER_PALETTE,
+    SIDER_PALETTES,
     THEME_MODES,
     type ThemeMode,
 } from './theme.ts';
@@ -81,6 +81,21 @@ describe('getThemeConfig', () => {
     });
 });
 
+describe('forest surface', () => {
+    it.each([
+        [THEME_MODES.DARK, '#0c1a12', '#24392b', '#333819'],
+        [THEME_MODES.LIGHT, '#13261c', '#274231', '#394221'],
+    ])('uses the expected forest colours in %s mode', (mode, bg, border, selectedBg) => {
+        const { components, token } = getPanelThemeConfig(PANEL_TONES.FOREST, mode);
+
+        expect(SIDER_PALETTES[mode]).toMatchObject({ bg, border });
+        expect(getThemeConfig(mode).components?.Layout?.siderBg).toBe(bg);
+        expect(token?.colorBgContainer).toBe(bg);
+        expect(token?.colorBorder).toBe(border);
+        expect(components?.Menu?.itemSelectedBg).toBe(selectedBg);
+    });
+});
+
 describe('getKickerCssVariables', () => {
     it('defines the same variables in both modes, without any tag variable', () => {
         const darkKeys = Object.keys(getKickerCssVariables(THEME_MODES.DARK)).sort();
@@ -116,8 +131,9 @@ describe('isHeadingComponent', () => {
 type ContrastCase = [string, ThemeMode, string, string];
 
 type ModePalette = (typeof PALETTES)[ThemeMode];
+type ForestPalette = (typeof SIDER_PALETTES)[ThemeMode];
 
-const getTextPairs = (p: ModePalette): [string, string, string][] => [
+const getTextPairs = (p: ModePalette, sider: ForestPalette): [string, string, string][] => [
     ['ink on page', p.ink, p.page],
     ['ink on container', p.ink, p.container],
     ['secondary text on page', p.inkSecondary, p.page],
@@ -130,9 +146,10 @@ const getTextPairs = (p: ModePalette): [string, string, string][] => [
     ['positive on container', p.positive, p.container],
     ['negative on container', p.negative, p.container],
     ['negativeOn on negative', p.negativeOn, p.negative],
-    ['sider ink on sider', SIDER_PALETTE.ink, SIDER_PALETTE.bg],
-    ['sider secondary text on sider', SIDER_PALETTE.inkSecondary, SIDER_PALETTE.bg],
-    ['action on forest (active menu item, main dashboard card)', PALETTES.dark.action, SIDER_PALETTE.bg],
+    ['sider ink on sider', sider.ink, sider.bg],
+    ['sider secondary text on sider', sider.inkSecondary, sider.bg],
+    ['sider ink on sider border (account avatar)', sider.ink, sider.border],
+    ['action on forest (active menu item, main dashboard card)', PALETTES.dark.action, sider.bg],
     ['"Non obtenu" on container', p.inkSecondary, p.container],
     // Strongest tints of an achievement: both ends of its top card gradient (18 %) and of its top level badge (35 %)
     ['secondary text on a top achievement card (amber end)', p.inkSecondary, mixHex(p.container, p.rarityTop, 0.18)],
@@ -165,7 +182,9 @@ const getGraphicPairs = (p: ModePalette): [string, string, string][] => [
 ];
 
 const buildCases = (getPairs: typeof getTextPairs): ContrastCase[] =>
-    MODES.flatMap((mode) => getPairs(PALETTES[mode]).map(([name, fg, bg]): ContrastCase => [name, mode, fg, bg]));
+    MODES.flatMap((mode) =>
+        getPairs(PALETTES[mode], SIDER_PALETTES[mode]).map(([name, fg, bg]): ContrastCase => [name, mode, fg, bg])
+    );
 
 describe('contrast (text, >= 4.5)', () => {
     const cases = buildCases(getTextPairs);
@@ -225,7 +244,7 @@ describe('getPanelThemeConfig', () => {
         (mode) => {
             const menu = getPanelThemeConfig(PANEL_TONES.FOREST, mode).components?.Menu ?? {};
 
-            expect(menu.itemSelectedBg).toBe(mixHex(SIDER_PALETTE.bg, PALETTES.dark.action, SELECTED_ITEM_TINT));
+            expect(menu.itemSelectedBg).toBe(mixHex(SIDER_PALETTES[mode].bg, PALETTES.dark.action, SELECTED_ITEM_TINT));
             expect(menu.itemSelectedColor).toBe(PALETTES.dark.action);
             expect(menu.activeBarWidth).toBe(0);
             expect(getContrastRatio(menu.itemSelectedColor ?? '', menu.itemSelectedBg ?? '')).toBeGreaterThanOrEqual(
@@ -238,18 +257,18 @@ describe('getPanelThemeConfig', () => {
         const { components, token } = getPanelThemeConfig(PANEL_TONES.FOREST, mode);
         const trackBg = components?.Segmented?.trackBg ?? '';
 
-        expect(trackBg).not.toBe(SIDER_PALETTE.bg);
+        expect(trackBg).not.toBe(SIDER_PALETTES[mode].bg);
         expect(getContrastRatio(token?.colorTextSecondary ?? '', trackBg)).toBeGreaterThanOrEqual(4.5);
-        expect(getContrastRatio(token?.colorError ?? '', SIDER_PALETTE.bg)).toBeGreaterThanOrEqual(4.5);
+        expect(getContrastRatio(token?.colorError ?? '', SIDER_PALETTES[mode].bg)).toBeGreaterThanOrEqual(4.5);
     });
 
     it.each(MODES)('keeps default buttons in the panel colours on the forest panel in %s mode', (mode) => {
         const button = getPanelThemeConfig(PANEL_TONES.FOREST, mode).components?.Button ?? {};
 
         expect([button.defaultBg, button.defaultHoverBg, button.defaultActiveBg]).toEqual(
-            Array(3).fill(SIDER_PALETTE.bg)
+            Array(3).fill(SIDER_PALETTES[mode].bg)
         );
-        expect(button.defaultBorderColor).toBe(SIDER_PALETTE.border);
+        expect(button.defaultBorderColor).toBe(SIDER_PALETTES[mode].border);
         expect(getContrastRatio(button.defaultColor ?? '', button.defaultBg ?? '')).toBeGreaterThanOrEqual(4.5);
     });
 
