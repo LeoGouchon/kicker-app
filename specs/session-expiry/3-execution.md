@@ -11,6 +11,8 @@
   `AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times` sur `logout` :
     - `http.test.ts` > `keeps the session when the renewal after a 401 hits a network failure` ;
     - `UserContext.test.tsx` > `stays authenticated when the token expires after a failed renewal`.
+- **Tâche 2** : faite. Commit `feat(auth): add the renewal rules and the retry timer`. Vérification : tests de la tâche
+  42 ok, lint 0 erreur, build exit 0, `npm test` → seuls les 2 échecs attendus de la tâche 1.
 
 ## Décisions
 
