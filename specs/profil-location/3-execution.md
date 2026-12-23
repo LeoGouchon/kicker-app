@@ -53,6 +53,8 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   mobile ; demande de l'utilisateur ; chaque barre passe sa distance par la prop `offset` d'`AccountMenu`.
 - **Après la tâche 5** : `preventDefault` sur « Recalculer les ELOs » ; au clavier, la même frappe sur Entrée ouvrait la
   confirmation puis actionnait « Annuler » ; couvert par un test.
+- **Après la tâche 5** : menu vertical déplié par défaut ; demande de l'utilisateur ; un choix déjà mémorisé dans le
+  navigateur (`isNavLeftBarOpen`) est conservé.
 
 ## Raccourcis
 

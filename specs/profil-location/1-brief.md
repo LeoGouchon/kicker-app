@@ -121,6 +121,8 @@ Aucun droit existant ne change.
   « Refonte des actions du popover ».
 - **Q8** (ajouté à l'implémentation) : le contenu du clic est un menu classique, aligné sur le bas du menu vertical et
   sans le recouvrir. Les actions et les droits ne changent pas.
+- **Q9** (ajouté à l'implémentation) : le menu vertical est déplié par défaut. Le choix de l'utilisateur, une fois fait,
+  reste mémorisé.
 
 ## Glossaire
 

@@ -21,7 +21,7 @@ const IS_NAV_LEFT_BAR_OPEN_STORAGE_KEY = 'isNavLeftBarOpen';
 
 export const Sider = () => {
     const [isNavLeftBarOpen, setIsNavLeftBarOpen] = useState(
-        () => localStorage.getItem(IS_NAV_LEFT_BAR_OPEN_STORAGE_KEY) === 'true'
+        () => localStorage.getItem(IS_NAV_LEFT_BAR_OPEN_STORAGE_KEY) !== 'false'
     );
     const menuItems: MenuItem[] = useGetMenuItemElements();
     const { isDarkTheme } = useAntdTheme();
@@ -47,7 +47,6 @@ export const Sider = () => {
         <Panel tone="forest">
             <StyledSider
                 collapsible
-                defaultCollapsed
                 collapsedWidth={60}
                 trigger={null}
                 collapsed={!isNavLeftBarOpen}
