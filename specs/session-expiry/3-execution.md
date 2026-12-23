@@ -13,10 +13,17 @@
     - `UserContext.test.tsx` > `stays authenticated when the token expires after a failed renewal`.
 - **Tâche 2** : faite. Commit `feat(auth): add the renewal rules and the retry timer`. Vérification : tests de la tâche
   42 ok, lint 0 erreur, build exit 0, `npm test` → seuls les 2 échecs attendus de la tâche 1.
+- **Tâche 3** : faite. Commit `fix(auth): end the session only when the server refuses it`. Vérification :
+  `client.test.ts` 12 ok, lint 0 erreur, build exit 0, `npm test` → seuls les 2 échecs attendus de la tâche 1.
 
 ## Décisions
 
-- Aucune pour l'instant.
+- **Tâche 3** : `signinSilent` reçoit le délai de 10 s en argument, en plus de l'option du `UserManager` ; appelé sans
+  argument, `oidc-client-ts` 3.5.0 remplace l'option par `undefined` et la requête n'a plus de limite ; coût si c'est
+  faux : un argument redondant.
+- **Tâche 3** : si le stockage est vide après un refus, `SessionRefusedError` part sans `endRefusedSession` ; un autre
+  onglet a fermé la session, comme à l'étape 4.2, et une notification serait fausse (point de vigilance 3) ; coût si
+  c'est faux : une notification manquante. Un test ajouté couvre ce cas.
 
 ## Raccourcis
 

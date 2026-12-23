@@ -15,7 +15,8 @@ sa page alors que sa session est encore valable.
 Deux contraintes pèsent sur la solution :
 
 - l'identity server répond à un refus par un 400 générique (`"error": "Bad Request"`), sans `invalid_grant`. Une
-  erreur 500 a la même forme de corps : seul le statut HTTP les distingue ;
+  erreur 500 a la même forme de corps : seul le statut HTTP les distingue. `oidc-client-ts` ne transmet pas ce statut,
+  mais l'identity server met son libellé dans le champ `error` ;
 - le refresh token est à usage unique. Si la réponse se perd après son traitement, l'essai suivant est refusé.
 
 ## Options envisagées
@@ -31,10 +32,13 @@ Deux contraintes pèsent sur la solution :
 Nous utilisons l'option 2 :
 
 - **Refus** : l'identity server rejette explicitement le renouvellement, ou `GET /me` répond encore 401 avec un token
-  neuf. La session locale est effacée et l'utilisateur devient anonyme **sur place**, sans redirection.
+  neuf. La session locale est effacée et l'utilisateur devient anonyme **sur place**, sans redirection. Le rejet est
+  reconnu par le champ `error` du corps : `Bad Request` (libellé du statut 400) ou `invalid_grant` (valeur standard).
 - **Tout autre échec** (réseau, délai dépassé, 5xx, réponse illisible) : la session est gardée et le renouvellement est
   réessayé, sans abandon.
-- **Plusieurs onglets** : avant de conclure à un refus, on vérifie qu'un autre onglet n'a pas déjà renouvelé la session.
+- **Plusieurs onglets** : un verrou (`navigator.locks`) ne laisse qu'un onglet renouveler à la fois, car le refresh token
+  est à usage unique. Avant de conclure à un refus, on vérifie qu'un autre onglet n'a pas déjà renouvelé la session. Un
+  navigateur sans cette API n'a que cette vérification.
 - **Redirection vers le logout de l'identity server** : réservée à la déconnexion volontaire.
 
 ## Conséquences
@@ -44,6 +48,7 @@ Nous utilisons l'option 2 :
     - une réponse perdue après la rotation du refresh token finit en refus (limite acceptée, cas rare) ;
     - après un refus, la session de l'identity server n'est pas fermée. `login` demande de toute façon les identifiants
       (`prompt: 'login'`) ;
-    - la reconnaissance d'un refus dépend du statut HTTP renvoyé par l'identity server.
+    - la reconnaissance d'un refus dépend du libellé que l'identity server met dans `error`. S'il change, un refus sera
+      pris pour une panne : l'utilisateur ne sera pas déconnecté à tort, mais les essais continueront.
 - **Suivi** : mettre à jour `architecture/auth.md` et retirer de `tech-debt.md` les dettes résolues (401 non
   rafraîchissable, `GET /me` sans réponse).
