@@ -8,22 +8,13 @@ import {
 } from '@tanstack/react-query';
 import type { SortOrder } from 'antd/es/table/interface';
 
-import type { Match } from '../../types/Match.type.ts';
+import type { CreateMatchPayload, Match } from '../../types/Match.type.ts';
 import type { Pagination } from '../../types/Pagination.type.ts';
 import type { PlayerFilter } from '../../types/PlayerFilter.type.ts';
 import { api } from '../../utils/api.ts';
 import { constructComplexPlayerFilter } from '../../utils/apiConstruct/constructComplexPlayerFilter.ts';
 import { playerAchievementKeys } from '../api/usePlayerAchievement.ts';
 import { statsKeys } from './useStats.ts';
-
-type CreateMatchPayload = {
-    scoreA: number;
-    scoreB: number;
-    player1AId: string;
-    player2AId?: string;
-    player1BId: string;
-    player2BId?: string;
-};
 
 export const matchKeys = {
     all: ['matches'] as const,
