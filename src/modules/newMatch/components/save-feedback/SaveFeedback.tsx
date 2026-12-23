@@ -32,6 +32,7 @@ export const SaveFeedback = ({ outcome, labels, onClose }: SaveFeedbackProps) =>
     return (
         <SaveFeedbackAlert
             banner
+            isMobile={isMobile}
             type={outcome.type}
             showIcon={!isMobile}
             title={

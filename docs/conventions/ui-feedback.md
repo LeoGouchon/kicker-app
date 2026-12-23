@@ -8,6 +8,7 @@ Comment informer l'utilisateur : messages, confirmations, et états de chargemen
 - `src/modules/player/components/GameHistory.tsx` : exemple complet des états erreur, chargement et vide.
 - `src/modules/kickerMatchCodes/KickerMatchCodes.tsx` : exemple de mutation avec message et spinner par ligne.
 - `src/modules/newMatch/components/save-feedback/SaveFeedback.tsx` : exemple d'`Alert` collée en haut de la page.
+- `src/components/page-alert/PageAlert.tsx` : place cette `Alert` entre l'en-tête et le contenu.
 
 ## Une seule API : `App.useApp()`
 
@@ -26,7 +27,7 @@ const { message, modal, notification } = App.useApp();
     - `notification` : information longue ou persistante (processus en cours) ;
     - `modal.confirm` : confirmation d'une action.
 - **`Alert` ou `message`** : un retour qui propose une action ou un lien, ou qui doit rester visible, s'affiche dans une
-  `Alert` collée en haut de la page. Un retour bref sans action reste un `message`.
+  `Alert` collée en haut de la page, dans un `PageAlert`. Un retour bref sans action reste un `message`.
 
 ## États d'une donnée distante
 

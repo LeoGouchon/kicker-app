@@ -16,6 +16,11 @@ export const AppContentMainLayout = styled(Layout)<LayoutProps>`
     max-width: 1440px;
 `;
 
+export const AppContentAlertSlot = styled.div`
+    // No box of its own: a sticky alert inside sticks along the whole page, and an empty slot leaves no gap
+    display: contents;
+`;
+
 export const StyledContent = styled(Layout.Content)<{ ismobile: boolean }>`
     // On large screens, the sider's own margin already sets the left gap
     margin: 0 var(--ant-margin-xs) 0 ${({ ismobile }) => (ismobile ? 'var(--ant-margin-xs)' : '0')};

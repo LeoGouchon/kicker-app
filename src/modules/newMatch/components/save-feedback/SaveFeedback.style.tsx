@@ -5,14 +5,24 @@ import { Link } from 'react-router-dom';
 
 const TOUCH_TARGET_SIZE = 44;
 
-export const SaveFeedbackAlert = styled(Alert)`
+type SaveFeedbackAlertProps = {
+    isMobile: boolean;
+};
+
+export const SaveFeedbackAlert = styled(Alert, {
+    shouldForwardProp: (prop) => prop !== 'isMobile',
+})<SaveFeedbackAlertProps>`
     && {
         position: sticky;
-        top: 0;
+        top: var(--ant-margin-xs);
         // Above the score buttons, below antd's popups
         z-index: 10;
         min-height: ${TOUCH_TARGET_SIZE}px;
+        // Aligned with the content of the page: on large screens, the sider's own margin already sets the left gap
+        margin: 0 var(--ant-margin-xs) var(--ant-margin-xs)
+            ${({ isMobile }) => (isMobile ? 'var(--ant-margin-xs)' : '0')};
         padding: 0 0 0 var(--ant-padding-sm);
+        border-radius: var(--ant-border-radius-lg);
     }
 
     // antd derives its success background from the text green, a dull grey-green in light mode

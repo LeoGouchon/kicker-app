@@ -6,9 +6,13 @@ type ScorePickerWrapperProps = {
     hasHiddenScores: boolean;
 };
 
+// 11 buttons of 44px, 4px apart
+const WHOLE_ROW_MIN_WIDTH = '524px';
+
 export const ScorePickerWrapper = styled('div', {
     shouldForwardProp: (prop) => prop !== 'hasHiddenScores',
 })<ScorePickerWrapperProps>`
+    container-type: inline-size;
     overflow-x: auto;
     // Room for the focus outline, which the scroll container would cut
     margin: -4px;
@@ -36,6 +40,19 @@ export const ScorePickerRadioGroup = styled(Radio.Group)`
         font-size: 16px;
         font-weight: 700;
         font-variant-numeric: tabular-nums;
+    }
+
+    // Tightens the row where it then fits, rather than hiding the first scores
+    @container (min-width: ${WHOLE_ROW_MIN_WIDTH}) {
+        justify-content: space-between;
+        gap: 4px;
+        width: 100%;
+        max-width: 608px;
+
+        && .ant-radio-button-wrapper {
+            flex: 0 1 48px;
+            min-width: 44px;
+        }
     }
 
     // Over the whole button: through the label, a tap on a half hidden score would focus the radio and move the row

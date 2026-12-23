@@ -43,6 +43,9 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
   `MODERATOR` et `ADMIN`, Safari iOS, Firefox.
 - **Retours de l'utilisateur** : faits. Commit `fix(new-match): apply feedback on banner, player panel and widths`. Vérification :
   lint, build, tests ok (683 tests), panneau et page remesurés dans Edge avec une API simulée, à 360 et 1440 px.
+- **Retours de l'utilisateur, 2e série** : faits. Commit `feat(new-match): move alerts above the page and pair the teams`.
+  Vérification : lint, build, tests ok (685 tests), page remesurée dans Edge avec une API simulée, à 360, 1280, 1440 et
+  1920 px ; mise en page des autres pages inchangée à 360 et 1440 px.
 
 ## Décisions
 
@@ -117,8 +120,12 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
   lieu du tiroir à droite du plan ; sous `md`, il reste un tiroir en bas.
 - **Retours de l'utilisateur** : le texte jaune des cases survolées, illisible en thème clair, venait du thème ; corrigé dans
   `theme.ts`, donc pour tous les boutons ordinaires de l'app, menu et en-tête compris.
-- **Retours de l'utilisateur** : formulaire limité à 640 px, juste assez pour les 11 scores sur une ligne ; le bandeau suit cette
-  largeur, et un texte long y passe sur deux lignes. Le projet n'a pas de convention de largeur des champs.
+- **Retours de l'utilisateur** : une carte d'équipe fait au plus 640 px, juste assez pour les 11 scores sur une ligne. Le projet
+  n'a pas de convention de largeur des champs.
+- **Retours de l'utilisateur** : les alertes de la page sont entre l'en-tête et le contenu, arrondies, sur toute la largeur ; un
+  emplacement de la mise en page les reçoit (`PageAlert`), réutilisable par les autres pages.
+- **Retours de l'utilisateur** : équipes côte à côte dès que le contenu fait 1112 px, menu compris dans le calcul (1440 px avec
+  le menu ouvert, pas 1280) ; les boutons de score s'y resserrent, de 48 à 44 px au minimum.
 
 ## Raccourcis
 
@@ -147,4 +154,4 @@ La vérification doit regarder d'abord :
 - le survol des boutons ordinaires sur les autres pages, dont la couleur a changé en thème clair ;
 - un réseau lent ou coupé : bandeau de succès tardif, squelette sans message si la page s'ouvre hors ligne ;
 - les homonymes, coupés à environ 11 caractères dans les cases à 360 px ;
-- « Enregistrer » sous le pli à 1440 × 900 en anonyme.
+- « Enregistrer » sous le pli quand les équipes restent l'une sous l'autre (1280 × 900 par exemple).

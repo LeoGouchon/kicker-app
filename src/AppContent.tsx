@@ -1,16 +1,23 @@
 import { LoadingOutlined } from '@ant-design/icons';
 import { notification } from 'antd';
 import useBreakpoint from 'antd/es/grid/hooks/useBreakpoint';
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { useLocation, useNavigate, useRoutes } from 'react-router-dom';
 
-import { AppContentMainLayout, StyledContent, StyledLayout, StyledMainContent } from './App.style.tsx';
+import {
+    AppContentAlertSlot,
+    AppContentMainLayout,
+    StyledContent,
+    StyledLayout,
+    StyledMainContent,
+} from './App.style.tsx';
 import { handleCallback, handleLogoutCallback } from './auth/client.ts';
 import { getReturnTo } from './auth/returnTo.ts';
 import { AppBreadcrumb } from './components/breadcrumb/AppBreadcrumb.tsx';
 import { Footer } from './components/footer/Footer.tsx';
 import { Header } from './components/header/Header';
 import { Sider } from './components/sider/Sider';
+import { PageAlertContext } from './context/PageAlertContext.ts';
 import { UserContext } from './context/UserContext.tsx';
 import { routes } from './routes';
 import { ROUTES } from './routes/constant.ts';
@@ -21,6 +28,7 @@ export const AppContent = () => {
     const navigate = useNavigate();
     const { clearSession } = useContext(UserContext);
     const [api, contextHolder] = notification.useNotification();
+    const [alertSlot, setAlertSlot] = useState<HTMLElement | null>(null);
 
     useEffect(() => {
         const params = new URLSearchParams(search);
@@ -82,10 +90,11 @@ export const AppContent = () => {
             {!isMobile && <Sider />}
             <AppContentMainLayout>
                 <Header />
+                <AppContentAlertSlot ref={setAlertSlot} />
                 <StyledContent ismobile={isMobile}>
                     <StyledMainContent ismobile={isMobile}>
                         <AppBreadcrumb />
-                        {routing}
+                        <PageAlertContext.Provider value={alertSlot}>{routing}</PageAlertContext.Provider>
                     </StyledMainContent>
                 </StyledContent>
                 <Footer />

@@ -1,8 +1,9 @@
-import { Flex, Form, type FormProps, Grid } from 'antd';
+import { Form, type FormProps, Grid } from 'antd';
 import { useState } from 'react';
 
 import { FlexFullWidth } from '../../App.style.tsx';
 import { login } from '../../auth/client.ts';
+import { PageAlert } from '../../components/page-alert/PageAlert.tsx';
 import { TitleWithoutMargin } from '../../components/typography/Typography.style.tsx';
 import { useUser } from '../../context/UserContext.tsx';
 import { useGetMatches } from '../../hooks/useApiEndPoint/useMatch.ts';
@@ -16,10 +17,12 @@ import { useSubmitMatch } from './hooks/useSubmitMatch.tsx';
 import {
     NewMatchCodeFormItem,
     NewMatchCodeInput,
+    NewMatchCodeRow,
     NewMatchForm,
     NewMatchLoginButton,
     NewMatchSubmitBar,
     NewMatchSubmitButton,
+    NewMatchTeams,
     NewMatchTeamSizeSegmented,
 } from './NewMatch.style.tsx';
 import type { MatchFormValues, PlayerSlotName } from './NewMatch.type.ts';
@@ -103,6 +106,11 @@ export const NewMatch = () => {
 
     return (
         <>
+            {outcome && (
+                <PageAlert>
+                    <SaveFeedback outcome={outcome} labels={labels} onClose={() => setOutcome(undefined)} />
+                </PageAlert>
+            )}
             <NewMatchForm
                 form={form}
                 name="newMatch"
@@ -114,9 +122,6 @@ export const NewMatch = () => {
                 onFinishFailed={handleFinishFailed}
             >
                 <FlexFullWidth vertical gap="middle">
-                    {outcome && (
-                        <SaveFeedback outcome={outcome} labels={labels} onClose={() => setOutcome(undefined)} />
-                    )}
                     <TitleWithoutMargin>Nouveau match</TitleWithoutMargin>
                     <Form.Item name="teamSize" noStyle>
                         <NewMatchTeamSizeSegmented
@@ -129,11 +134,13 @@ export const NewMatch = () => {
                             ]}
                         />
                     </Form.Item>
-                    <TeamCard team="A" teamSize={teamSize} labels={labels} onOpenSlot={handleOpenSlot} />
-                    <TeamCard team="B" teamSize={teamSize} labels={labels} onOpenSlot={handleOpenSlot} />
+                    <NewMatchTeams>
+                        <TeamCard team="A" teamSize={teamSize} labels={labels} onOpenSlot={handleOpenSlot} />
+                        <TeamCard team="B" teamSize={teamSize} labels={labels} onOpenSlot={handleOpenSlot} />
+                    </NewMatchTeams>
                     {authState === 'anonymous' && (
                         <NewMatchCodeFormItem label="Code d'accès" htmlFor="newMatch_code">
-                            <Flex gap="small">
+                            <NewMatchCodeRow gap="small">
                                 <NewMatchCodeFormItem
                                     name="code"
                                     normalize={(value?: string) => value?.trim().toUpperCase()}
@@ -150,7 +157,7 @@ export const NewMatch = () => {
                                 <NewMatchLoginButton type="link" onClick={() => void login()}>
                                     Se connecter
                                 </NewMatchLoginButton>
-                            </Flex>
+                            </NewMatchCodeRow>
                         </NewMatchCodeFormItem>
                     )}
                     <NewMatchSubmitBar isMobile={isMobile}>
