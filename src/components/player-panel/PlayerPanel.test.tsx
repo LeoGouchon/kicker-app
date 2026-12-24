@@ -29,7 +29,7 @@ const fetchPlayerPage = vi.fn<(page: number) => Promise<Player[]>>();
 const fetchMatches = vi.fn<() => Promise<unknown[]>>();
 let playerPagesCount: number;
 
-const callbacks = { onSelect: vi.fn(), onClose: vi.fn(), onClosed: vi.fn() };
+const callbacks = { onSelect: vi.fn(), onSlotChange: vi.fn(), onRemove: vi.fn(), onClose: vi.fn(), onClosed: vi.fn() };
 
 type RenderPanelOptions = {
     slot?: PlayerSlotName;
@@ -37,7 +37,7 @@ type RenderPanelOptions = {
 };
 
 const renderPanel = ({ slot = 'playerB2', placedPlayers = {} }: RenderPanelOptions = {}) =>
-    renderWithProviders(<PlayerPanel isOpen slot={slot} placedPlayers={placedPlayers} {...callbacks} />);
+    renderWithProviders(<PlayerPanel teamSize={2} isOpen slot={slot} placedPlayers={placedPlayers} {...callbacks} />);
 
 const getSectionNames = (title: string): (string | null)[] =>
     within(screen.getByRole('group', { name: title }))
@@ -63,7 +63,7 @@ describe('PlayerPanel', () => {
         fetchMatches.mockResolvedValue([DUEL, DOUBLES]);
         renderPanel();
 
-        expect(await screen.findByRole('dialog', { name: 'Équipe B, joueur 2' })).toBeInTheDocument();
+        expect(await screen.findByRole('dialog', { name: 'Choix des joueurs' })).toBeInTheDocument();
         await screen.findByRole('button', { name: 'Zoé P' });
         expect(getSectionNames('Derniers à avoir joué')).toEqual(['Tom B', 'Léa M', 'Max D', 'Ana R']);
         expect(getSectionNames('Tous les joueurs')).toEqual(['Zoé P']);
@@ -74,11 +74,64 @@ describe('PlayerPanel', () => {
 
     it('uses the given slot name', async () => {
         renderWithProviders(
-            <PlayerPanel isOpen slot="playerA1" slotName="Attaquant" placedPlayers={{}} {...callbacks} />
+            <PlayerPanel
+                teamSize={2}
+                isOpen
+                slot="playerA1"
+                getSlotName={() => 'Attaquant'}
+                placedPlayers={{}}
+                {...callbacks}
+            />
         );
 
-        expect(await screen.findByRole('dialog', { name: 'Équipe A, attaquant' })).toBeInTheDocument();
-        expect(screen.getByRole('group', { name: 'Équipe A, attaquant' })).toBeInTheDocument();
+        expect(await screen.findByRole('group', { name: 'Équipe A, attaquant' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { current: 'step' })).toHaveTextContent('Équipe A · Attaquant…');
+    });
+
+    it('lists every player of the match and leads to the pressed one', async () => {
+        const { user } = renderPanel({ slot: 'playerA2', placedPlayers: { playerA1: 'lea', playerB1: 'tom' } });
+        await screen.findByRole('button', { name: 'Zoé P' });
+
+        const steps = within(screen.getByRole('list', { name: 'Joueurs du match' })).getAllByRole('button', {
+            name: /^Équipe/,
+        });
+        expect(steps.map((step) => step.textContent)).toEqual([
+            'Équipe A · Joueur 1Léa M',
+            'Équipe A · Joueur 2…',
+            'Équipe B · Joueur 1Tom B',
+            'Équipe B · Joueur 2…',
+        ]);
+        expect(steps.map((step) => step.getAttribute('aria-current'))).toEqual([null, 'step', null, null]);
+
+        await user.click(steps[3]);
+        expect(callbacks.onSlotChange).toHaveBeenCalledExactlyOnceWith('playerB2');
+        expect(callbacks.onSelect).not.toHaveBeenCalled();
+    });
+
+    it('removes a player from its row without leading to it, and keeps the focus in the panel', async () => {
+        const { user } = renderPanel({ slot: 'playerA2', placedPlayers: { playerA1: 'lea', playerB1: 'tom' } });
+
+        await user.click(await screen.findByRole('button', { name: 'Retirer Tom B' }));
+
+        expect(callbacks.onRemove).toHaveBeenCalledExactlyOnceWith('playerB1');
+        expect(callbacks.onSlotChange).not.toHaveBeenCalled();
+        expect(screen.getByRole('group', { name: 'Équipe A, joueur 2' })).toHaveFocus();
+        expect(screen.getAllByRole('button', { name: /^Retirer/ })).toHaveLength(2);
+    });
+
+    it('closes from its button', async () => {
+        const { user } = renderPanel();
+
+        await user.click(await screen.findByRole('button', { name: 'Terminé' }));
+
+        expect(callbacks.onClose).toHaveBeenCalledOnce();
+    });
+
+    it('lists one player per team in 1 vs 1', async () => {
+        renderWithProviders(<PlayerPanel isOpen teamSize={1} slot="playerA1" placedPlayers={{}} {...callbacks} />);
+
+        const steps = within(await screen.findByRole('list', { name: 'Joueurs du match' })).getAllByRole('button');
+        expect(steps.map((step) => step.textContent)).toEqual(['Équipe A · Joueur 1…', 'Équipe B · Joueur 1…']);
     });
 
     it('waits for the latest matches before showing the players', async () => {
@@ -98,7 +151,7 @@ describe('PlayerPanel', () => {
         // Same retries as the app
         renderWithProviders(
             <QueryClientProvider client={new QueryClient()}>
-                <PlayerPanel isOpen slot="playerA1" placedPlayers={{}} {...callbacks} />
+                <PlayerPanel teamSize={2} isOpen slot="playerA1" placedPlayers={{}} {...callbacks} />
             </QueryClientProvider>
         );
 
@@ -169,7 +222,7 @@ describe('PlayerPanel', () => {
         // Same retries as the app
         const { user } = renderWithProviders(
             <QueryClientProvider client={new QueryClient()}>
-                <PlayerPanel isOpen slot="playerA1" placedPlayers={{}} {...callbacks} />
+                <PlayerPanel teamSize={2} isOpen slot="playerA1" placedPlayers={{}} {...callbacks} />
             </QueryClientProvider>
         );
 
@@ -238,6 +291,7 @@ describe('PlayerPanel', () => {
             const [slot, setSlot] = useState<PlayerSlotName>('playerA1');
             return (
                 <PlayerPanel
+                    teamSize={2}
                     isOpen
                     slot={slot}
                     placedPlayers={{}}
@@ -264,6 +318,7 @@ describe('PlayerPanel', () => {
             const [isOpen, setIsOpen] = useState(true);
             return (
                 <PlayerPanel
+                    teamSize={2}
                     isOpen={isOpen}
                     slot="playerA1"
                     placedPlayers={{}}

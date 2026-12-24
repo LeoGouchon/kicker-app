@@ -10,21 +10,15 @@ export const CompositionWrapper = styled(Flex)`
     }
 `;
 
-export const CompositionTitle = styled(Typography.Title)`
-    && {
-        margin: 0;
-    }
-
-    // Only focused by the page, to place the reader: it is not a control
-    &:focus {
-        outline: none;
-    }
-`;
-
 export const CompositionTeam = styled(Flex)`
-    padding: var(--ant-padding-sm);
+    padding: var(--ant-padding);
     border-radius: var(--ant-border-radius-lg);
     background-color: var(--ant-color-bg-layout);
+
+    // Smallest phones: the names need the width more
+    @media (max-width: 359px) {
+        padding: var(--ant-padding-sm);
+    }
 `;
 
 export const CompositionTeamTitle = styled(Typography.Title)`

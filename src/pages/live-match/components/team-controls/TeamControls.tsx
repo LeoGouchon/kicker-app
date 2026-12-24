@@ -1,4 +1,4 @@
-import { faArrowsUpDown } from '@fortawesome/free-solid-svg-icons';
+import { faArrowRightArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Grid, Tooltip } from 'antd';
 import { useId } from 'react';
@@ -79,7 +79,7 @@ export const TeamControls = ({ match, team, isLocked, ownGoalTeam, onAction, onA
                 {defenderPlayer && !isGoalDisabled && (
                     <Tooltip title="Échanger les postes">
                         <TeamControlsSwapButton
-                            icon={<FontAwesomeIcon icon={faArrowsUpDown} />}
+                            icon={<FontAwesomeIcon icon={faArrowRightArrowLeft} rotation={90} />}
                             aria-label={`Échanger les postes, équipe ${team}`}
                             onClick={() => onAction({ type: 'swap', team })}
                         />

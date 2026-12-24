@@ -336,7 +336,7 @@ describe('LiveMatch', () => {
 
             expect(await findBanner('Enregistré - Léa M / Max D 10-0 Tom B / Ana R')).toBeInTheDocument();
             expect(post).toHaveBeenCalledOnce();
-            expect(screen.getByRole('heading', { name: 'Match en direct' })).toHaveFocus();
+            expect(screen.getByRole('heading', { name: 'Nouveau match' })).toHaveFocus();
         });
     });
 });

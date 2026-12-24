@@ -10,7 +10,7 @@ import {
 
 type PlacementForm = {
     getFieldsValue: () => PlacedPlayers;
-    setFieldValue: (slot: PlayerSlotName, playerId: string) => void;
+    setFieldValue: (slot: PlayerSlotName, playerId: string | undefined) => void;
 };
 
 type UsePlayerPlacementResult = {
@@ -18,13 +18,14 @@ type UsePlayerPlacementResult = {
     isPanelOpen: boolean;
     openSlot: (slot: PlayerSlotName) => void;
     selectPlayer: (playerId: string) => void;
+    removePlayer: (slot: PlayerSlotName) => void;
     closePanel: () => void;
 };
 
 export const usePlayerPlacement = (
     form: PlacementForm,
     teamSize: TeamSize,
-    onPlaced?: () => void
+    onChanged?: () => void
 ): UsePlayerPlacementResult => {
     const [activeSlot, setActiveSlot] = useState<PlayerSlotName>('playerA1');
     const [isPanelOpen, setIsPanelOpen] = useState(false);
@@ -43,12 +44,17 @@ export const usePlayerPlacement = (
 
         form.setFieldValue(activeSlot, playerId);
         // setFieldValue does not trigger onValuesChange
-        onPlaced?.();
+        onChanged?.();
 
         const nextSlot = getNextEmptySlot({ ...currentValues, [activeSlot]: playerId }, teamSize, activeSlot);
         if (nextSlot) setActiveSlot(nextSlot);
         else closePanel();
     };
 
-    return { activeSlot, isPanelOpen, openSlot, selectPlayer, closePanel };
+    const removePlayer = (slot: PlayerSlotName) => {
+        form.setFieldValue(slot, undefined);
+        onChanged?.();
+    };
+
+    return { activeSlot, isPanelOpen, openSlot, selectPlayer, removePlayer, closePanel };
 };

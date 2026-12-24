@@ -8,7 +8,7 @@ const TOUCH_TARGET_SIZE = 44;
 const TEAM_MAX_WIDTH = '640px';
 // Below this width of its own, a card beside the other could not show its 11 scores: the viewport width says nothing
 // about the room left by the sider
-const SIDE_BY_SIDE_MIN_WIDTH = '1112px';
+const SIDE_BY_SIDE_MIN_WIDTH = '1136px';
 
 export const NewMatchForm = styled(Form<MatchFormValues>)`
     container-type: inline-size;
@@ -19,17 +19,12 @@ export const NewMatchForm = styled(Form<MatchFormValues>)`
     }
 `;
 
-export const NewMatchLiveButton = styled(Button)`
-    && {
-        height: ${TOUCH_TARGET_SIZE}px;
-    }
-`;
-
 export const NewMatchTeams = styled.div`
     display: grid;
     // Not auto: a long name would widen the card beyond the screen
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--ant-margin);
+    // More than inside a card, so that each team reads as one block
+    gap: var(--ant-margin-lg);
     max-width: ${TEAM_MAX_WIDTH};
 
     @container (min-width: ${SIDE_BY_SIDE_MIN_WIDTH}) {

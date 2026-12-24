@@ -1,7 +1,8 @@
-import { App, Result } from 'antd';
+import { App, Flex, Result } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 
 import { DialogFooter } from '../../components/dialog-footer/DialogFooter.style.tsx';
+import { MatchModeHeader } from '../../components/match-mode-header/MatchModeHeader.tsx';
 import { PageAlert } from '../../components/page-alert/PageAlert.tsx';
 import { SaveFeedback } from '../../components/save-feedback/SaveFeedback.tsx';
 import { getSaveOutcomeText } from '../../components/save-feedback/SaveFeedback.utils.tsx';
@@ -11,7 +12,7 @@ import { keptLiveMatchStore } from '../../hooks/keptLiveMatchStore.ts';
 import { useKeptLiveMatch } from '../../hooks/useKeptLiveMatch.ts';
 import { getWinner } from '../../utils/live-match/liveMatch.ts';
 import type { KeptLiveMatch } from '../../utils/live-match/liveMatch.type.ts';
-import type { TeamSize } from '../../utils/matchEntry.ts';
+import type { MatchDraft, TeamSize } from '../../utils/matchEntry.ts';
 import { Composition } from './components/composition/Composition.tsx';
 import { MatchSummary } from './components/match-summary/MatchSummary.tsx';
 import { PendingScore } from './components/pending-score/PendingScore.tsx';
@@ -38,10 +39,11 @@ export const LiveMatch = () => {
         };
     }, []);
 
-    const compositionTitleRef = useRef<HTMLHeadingElement>(null);
+    const draftRef = useRef<MatchDraft>(null);
+    const titleRef = useRef<HTMLHeadingElement>(null);
     useEffect(() => {
         // The pressed button left with the match and took the focus with it
-        if (saved && document.activeElement === document.body) compositionTitleRef.current?.focus();
+        if (saved && document.activeElement === document.body) titleRef.current?.focus();
     }, [saved]);
 
     // Kept for the next choice of players, once this match has left the device
@@ -106,9 +108,16 @@ export const LiveMatch = () => {
                             />
                         </PageAlert>
                     )}
-                    <WithProtectionRoute>
-                        <Composition initialTeamSize={lastTeamSize} titleRef={compositionTitleRef} />
-                    </WithProtectionRoute>
+                    <Flex vertical gap="large">
+                        <MatchModeHeader
+                            mode="live"
+                            getDraft={() => draftRef.current ?? undefined}
+                            titleRef={titleRef}
+                        />
+                        <WithProtectionRoute>
+                            <Composition initialTeamSize={lastTeamSize} draftRef={draftRef} />
+                        </WithProtectionRoute>
+                    </Flex>
                 </>
             );
         case 'unreadable':

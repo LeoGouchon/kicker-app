@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { type ComponentType, useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -113,7 +113,45 @@ describe('AppContent', () => {
 
         expect(screen.queryByRole('menuitem', { name: 'Match en direct' })).not.toBeInTheDocument();
         expect(screen.getByRole('menuitem', { name: 'Nouveau match' })).toHaveClass('ant-menu-item-selected');
-        expect(screen.getByRole('link', { name: 'Nouveau match' })).toHaveAttribute('href', ROUTES.NEW_MATCH);
+        expect(screen.getByRole('tab', { name: 'En direct', selected: true })).toBeInTheDocument();
+    });
+
+    it('carries the chosen players from one tab to the other, until the kick-off', async () => {
+        get.mockImplementation(async (url: string) => ({
+            data: {
+                content:
+                    url === '/players'
+                        ? [
+                              { id: 'lea', firstname: 'Léa', lastname: 'Martin' },
+                              { id: 'tom', firstname: 'Tom', lastname: 'Bernard' },
+                          ]
+                        : [],
+                totalPages: 1,
+            },
+        }));
+        const { user } = renderApp(ROUTES.NEW_MATCH);
+        await user.click(screen.getByText('1 contre 1'));
+        await user.click(screen.getByLabelText('Équipe A, joueur 1 : à choisir'));
+        await user.click(await screen.findByText('Léa M'));
+        await user.click(await screen.findByText('Tom B'));
+
+        fireEvent.click(screen.getByText('En direct'));
+        expect(await screen.findByText("Coup d'envoi")).toBeInTheDocument();
+        expect(screen.getByLabelText('1 contre 1')).toBeChecked();
+        expect(screen.getByLabelText('Équipe A, joueur 1 : Léa M')).toBeInTheDocument();
+        expect(screen.getByLabelText('Équipe B, joueur 1 : Tom B')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByText('Score final'));
+        expect(await screen.findByText('Enregistrer')).toBeInTheDocument();
+        expect(screen.getByLabelText('Équipe B, joueur 1 : Tom B')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByText('En direct'));
+        fireEvent.click(await screen.findByText("Coup d'envoi"));
+        expect(await screen.findByLabelText('But de Léa M, équipe A')).toBeInTheDocument();
+        // The router empties its state in a transition, just after the match has started
+        await act(async () => undefined);
+        act(() => keptLiveMatchStore.clear());
+        expect(screen.getByLabelText('Équipe A, joueur 1 : à choisir')).toBeInTheDocument();
     });
 
     it('asks from the new match page whether to go on with the match in progress', async () => {
@@ -121,10 +159,10 @@ describe('AppContent', () => {
         keptLiveMatchStore.start(buildLiveMatch());
         const { user } = renderApp(ROUTES.NEW_MATCH);
 
-        await user.click(screen.getByRole('link', { name: 'Noter un match en direct' }));
-        expect(await screen.findByRole('dialog', { name: 'Continuer la partie en cours ?' })).toBeInTheDocument();
+        await user.click(screen.getByRole('tab', { name: 'En direct' }));
+        expect(await screen.findByRole('dialog', { name: 'Reprendre la partie en cours ?' })).toBeInTheDocument();
         expect(Object.values(queryShell())).not.toContain(null);
-        await user.click(screen.getByRole('button', { name: 'Continuer' }));
+        await user.click(screen.getByRole('button', { name: 'Reprendre' }));
 
         await waitFor(() => expect(queryShell()).toStrictEqual(NO_SHELL));
         expect(screen.getByLabelText('But de A1, équipe A, attaquant')).toBeInTheDocument();

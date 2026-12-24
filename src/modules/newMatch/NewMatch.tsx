@@ -1,27 +1,24 @@
-import { faStopwatch } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { App, Flex, Form, type FormProps, Grid } from 'antd';
-import { type MouseEvent, useEffect, useRef, useState } from 'react';
+import { App, Form, type FormProps, Grid } from 'antd';
+import { useEffect, useRef, useState } from 'react';
 
 import { FlexFullWidth } from '../../App.style.tsx';
 import { login } from '../../auth/client.ts';
 import { LiveMatchReminder } from '../../components/live-match-reminder/LiveMatchReminder.tsx';
+import { MatchModeHeader } from '../../components/match-mode-header/MatchModeHeader.tsx';
 import { PageAlert } from '../../components/page-alert/PageAlert.tsx';
 import { PlayerPanel } from '../../components/player-panel/PlayerPanel.tsx';
 import { buildPlayerChoices } from '../../components/player-panel/PlayerPanel.utils.tsx';
 import { SaveFeedback } from '../../components/save-feedback/SaveFeedback.tsx';
 import { getSaveOutcomeText, type SaveOutcome } from '../../components/save-feedback/SaveFeedback.utils.tsx';
 import { TeamSizePicker } from '../../components/team-size-picker/TeamSizePicker.tsx';
-import { TitleWithoutMargin } from '../../components/typography/Typography.style.tsx';
 import { useUser } from '../../context/UserContext.tsx';
 import { keptLiveMatchStore } from '../../hooks/keptLiveMatchStore.ts';
 import { useGetMatches } from '../../hooks/useApiEndPoint/useMatch.ts';
 import { useGetAllPlayers } from '../../hooks/useApiEndPoint/usePlayer.ts';
-import { useOpenLiveMatch } from '../../hooks/useOpenLiveMatch.tsx';
+import { useMatchDraft } from '../../hooks/useMatchDraft.ts';
 import { usePlayerPlacement } from '../../hooks/usePlayerPlacement.ts';
-import { ROUTES } from '../../routes/constant.ts';
 import type { KeptLiveMatch } from '../../utils/live-match/liveMatch.type.ts';
-import { getPlayerSlots, LATEST_MATCHES_PARAMS } from '../../utils/matchEntry.ts';
+import { getPlayerSlots, LATEST_MATCHES_PARAMS, type MatchDraft } from '../../utils/matchEntry.ts';
 import { TeamCard } from './components/team-card/TeamCard.tsx';
 import { useDropMissingPlayers } from './hooks/useDropMissingPlayers.ts';
 import { useSubmitMatch } from './hooks/useSubmitMatch.tsx';
@@ -30,7 +27,6 @@ import {
     NewMatchCodeInput,
     NewMatchCodeRow,
     NewMatchForm,
-    NewMatchLiveButton,
     NewMatchLoginButton,
     NewMatchSubmitBar,
     NewMatchSubmitButton,
@@ -64,11 +60,11 @@ export const NewMatch = () => {
     const isMobile = !useBreakpoint().md;
     const { message } = App.useApp();
     const { authState } = useUser();
-    const openLiveMatch = useOpenLiveMatch();
+    const draft = useMatchDraft();
     const [form] = Form.useForm<MatchFormValues>();
     // Read once: a change made in another tab must not replace what is being entered
     const [scoreOnlyMatch, setScoreOnlyMatch] = useState(readScoreOnlyMatch);
-    const initialValues = scoreOnlyMatch ? getPrefilledValues(scoreOnlyMatch) : INITIAL_VALUES;
+    const initialValues = scoreOnlyMatch ? getPrefilledValues(scoreOnlyMatch) : { ...INITIAL_VALUES, ...draft };
     const values: MatchFormValues = Form.useWatch([], form) ?? initialValues;
     const { teamSize } = values;
     const [outcome, setOutcome] = useState<SaveOutcome>();
@@ -97,8 +93,10 @@ export const NewMatch = () => {
     const dismissOutcome = (type: SaveOutcome['type']) =>
         setOutcome((current) => (current?.type === type ? undefined : current));
 
-    const { activeSlot, isPanelOpen, openSlot, selectPlayer, closePanel } = usePlayerPlacement(form, teamSize, () =>
-        dismissOutcome('success')
+    const { activeSlot, isPanelOpen, openSlot, selectPlayer, removePlayer, closePanel } = usePlayerPlacement(
+        form,
+        teamSize,
+        () => dismissOutcome('success')
     );
 
     const handlePanelClosed = () => {
@@ -135,11 +133,10 @@ export const NewMatch = () => {
         emptyEntry();
     };
 
-    const handleLiveLinkClick = (event: MouseEvent) => {
-        // Left to the browser: a new tab or window
-        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
-        event.preventDefault();
-        openLiveMatch();
+    const getDraft = (): MatchDraft => {
+        const { teamSize: draftTeamSize, playerA1, playerA2, playerB1, playerB2 } = form.getFieldsValue();
+
+        return { teamSize: draftTeamSize, playerA1, playerA2, playerB1, playerB2 };
     };
 
     const handleFinish = async (submittedValues: MatchFormValues) => {
@@ -182,19 +179,8 @@ export const NewMatch = () => {
                 onFinish={handleFinish}
                 onFinishFailed={handleFinishFailed}
             >
-                <FlexFullWidth vertical gap="middle">
-                    <Flex vertical align="flex-start" gap="small">
-                        <TitleWithoutMargin>Nouveau match</TitleWithoutMargin>
-                        <NewMatchLiveButton
-                            href={ROUTES.LIVE_MATCH}
-                            icon={<FontAwesomeIcon icon={faStopwatch} />}
-                            // Leaving stays possible while the match is being saved
-                            disabled={false}
-                            onClick={handleLiveLinkClick}
-                        >
-                            Noter un match en direct
-                        </NewMatchLiveButton>
-                    </Flex>
+                <FlexFullWidth vertical gap="large">
+                    <MatchModeHeader mode="score" getDraft={getDraft} />
                     <Form.Item name="teamSize" noStyle>
                         <TeamSizePicker disabled={isSubmitting} />
                     </Form.Item>
@@ -243,7 +229,10 @@ export const NewMatch = () => {
                 isOpen={isPanelOpen}
                 slot={activeSlot}
                 placedPlayers={values}
+                teamSize={teamSize}
                 onSelect={selectPlayer}
+                onSlotChange={openSlot}
+                onRemove={removePlayer}
                 onClose={closePanel}
                 onClosed={handlePanelClosed}
             />

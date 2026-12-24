@@ -10,7 +10,7 @@ import type { KeptLiveMatch } from '../utils/live-match/liveMatch.type.ts';
 import { keptLiveMatchStore } from './keptLiveMatchStore.ts';
 import { useOpenLiveMatch } from './useOpenLiveMatch.tsx';
 
-const TITLE = 'Continuer la partie en cours ?';
+const TITLE = 'Reprendre la partie en cours ?';
 const MAYBE_SAVED_TEXT = "Le match est peut-être déjà enregistré : vérifiez l'historique.";
 
 // Without a real browser, the closing animation of the dialog would never end
@@ -22,7 +22,7 @@ const Opener = () => {
 
     return (
         <>
-            <button onClick={openLiveMatch}>open</button>
+            <button onClick={() => openLiveMatch()}>open</button>
             <output>{pathname}</output>
         </>
     );
@@ -73,16 +73,16 @@ describe('useOpenLiveMatch', () => {
         expect(screen.queryByText(MAYBE_SAVED_TEXT)).not.toBeInTheDocument();
         expectPath(ROUTES.HISTORY);
 
-        await user.click(screen.getByRole('button', { name: 'Continuer' }));
+        await user.click(screen.getByRole('button', { name: 'Reprendre' }));
 
         expectPath(ROUTES.LIVE_MATCH);
         expect(keptLiveMatchStore.get()).toMatchObject({ status: 'kept', match: { isScoreOnly: false } });
     });
 
-    it('abandons the match and opens the choice of players', async () => {
+    it('deletes the match and opens the choice of players', async () => {
         const user = await open(buildLiveMatch());
 
-        await user.click(await screen.findByRole('button', { name: 'Abandonner' }));
+        await user.click(await screen.findByRole('button', { name: 'Supprimer' }));
 
         expectPath(ROUTES.LIVE_MATCH);
         expect(keptLiveMatchStore.get().status).toBe('none');

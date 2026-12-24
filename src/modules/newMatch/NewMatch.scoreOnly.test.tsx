@@ -185,12 +185,12 @@ describe('NewMatch with the score of a live match', () => {
             expect(getKept()).toEqual({ ...DUEL, isScoreOnly: false });
         });
 
-        it('asks from the live match link before leaving the page', async () => {
+        it('asks from the live match tab before leaving the page', async () => {
             const { user } = open();
 
-            await user.click(screen.getByRole('link', { name: 'Noter un match en direct' }));
+            await user.click(screen.getByRole('tab', { name: 'En direct' }));
 
-            expect(await screen.findByRole('dialog', { name: 'Continuer la partie en cours ?' })).toBeInTheDocument();
+            expect(await screen.findByRole('dialog', { name: 'Reprendre la partie en cours ?' })).toBeInTheDocument();
             expect(screen.getByText(/pathname/)).toHaveTextContent(ROUTES.NEW_MATCH);
             expect(getKept()).toEqual(DUEL);
         });

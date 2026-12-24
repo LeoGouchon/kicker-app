@@ -1,5 +1,6 @@
 import { Flex, Form, type FormProps, Grid } from 'antd';
-import { type Ref, useId, useRef } from 'react';
+import { type Ref, useId, useImperativeHandle, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { PlayerPanel } from '../../../../components/player-panel/PlayerPanel.tsx';
 import { buildPlayerChoices } from '../../../../components/player-panel/PlayerPanel.utils.tsx';
@@ -9,13 +10,15 @@ import { useUser } from '../../../../context/UserContext.tsx';
 import { keptLiveMatchStore } from '../../../../hooks/keptLiveMatchStore.ts';
 import { useGetMatches } from '../../../../hooks/useApiEndPoint/useMatch.ts';
 import { useGetAllPlayers } from '../../../../hooks/useApiEndPoint/usePlayer.ts';
+import { useMatchDraft } from '../../../../hooks/useMatchDraft.ts';
 import { usePlayerPlacement } from '../../../../hooks/usePlayerPlacement.ts';
+import { ROUTES } from '../../../../routes/constant.ts';
 import type { KeptLiveMatch } from '../../../../utils/live-match/liveMatch.type.ts';
 import {
     getPlayerSlots,
     getSlotTeam,
     LATEST_MATCHES_PARAMS,
-    type PlacedPlayers,
+    type MatchDraft,
     type PlayerSlotName,
     type TeamSide,
     type TeamSize,
@@ -26,19 +29,16 @@ import {
     CompositionPlayerFormItem,
     CompositionTeam,
     CompositionTeamTitle,
-    CompositionTitle,
     CompositionWrapper,
 } from './Composition.style.tsx';
 
 const { useBreakpoint } = Grid;
 
-type CompositionFormValues = PlacedPlayers & { teamSize: TeamSize };
-
 const getPosition = (slot: PlayerSlotName): 1 | 2 => (slot === 'playerA1' || slot === 'playerB1' ? 1 : 2);
 
-// The first player of a team starts as its attacker; in 1 vs 1 the default names of the slots apply
-const getSlotName = (slot: PlayerSlotName, teamSize: TeamSize): string | undefined => {
-    if (teamSize === 1) return undefined;
+// The first player of a team starts as its attacker; in 1 vs 1 nobody has a position
+const getSlotName = (slot: PlayerSlotName, teamSize: TeamSize): string => {
+    if (teamSize === 1) return 'Joueur 1';
 
     return getPosition(slot) === 1 ? 'Attaquant' : 'Défenseur';
 };
@@ -84,16 +84,19 @@ const CompositionTeamSlots = ({ team, teamSize, labels, onOpenSlot }: Compositio
 
 type CompositionProps = {
     initialTeamSize: TeamSize;
-    titleRef: Ref<HTMLHeadingElement>;
+    // What is entered so far, for the other way of entering a match
+    draftRef: Ref<MatchDraft>;
 };
 
-export const Composition = ({ initialTeamSize, titleRef }: CompositionProps) => {
+export const Composition = ({ initialTeamSize, draftRef }: CompositionProps) => {
     const isMobile = !useBreakpoint().md;
     const { user } = useUser();
-    const [form] = Form.useForm<CompositionFormValues>();
-    const initialValues: CompositionFormValues = { teamSize: initialTeamSize };
-    const values: CompositionFormValues = Form.useWatch([], form) ?? initialValues;
+    const [form] = Form.useForm<MatchDraft>();
+    const navigate = useNavigate();
+    const initialValues: MatchDraft = { teamSize: initialTeamSize, ...useMatchDraft() };
+    const values: MatchDraft = Form.useWatch([], form) ?? initialValues;
     const { teamSize } = values;
+    useImperativeHandle(draftRef, () => values);
     const { data: players = [] } = useGetAllPlayers();
     const { data: latestMatches } = useGetMatches(LATEST_MATCHES_PARAMS);
     const kickOffButtonRef = useRef<HTMLButtonElement>(null);
@@ -102,7 +105,10 @@ export const Composition = ({ initialTeamSize, titleRef }: CompositionProps) => 
     const { latest, others } = buildPlayerChoices(players, latestMatches?.content ?? []);
     const labels = new Map([...latest, ...others].map(({ id, label }) => [id, label]));
 
-    const { activeSlot, isPanelOpen, openSlot, selectPlayer, closePanel } = usePlayerPlacement(form, teamSize);
+    const { activeSlot, isPanelOpen, openSlot, selectPlayer, removePlayer, closePanel } = usePlayerPlacement(
+        form,
+        teamSize
+    );
 
     const handlePanelClosed = () => {
         const currentValues = form.getFieldsValue();
@@ -112,17 +118,17 @@ export const Composition = ({ initialTeamSize, titleRef }: CompositionProps) => 
         else form.focusField(activeSlot);
     };
 
-    const handleValuesChange = (changedValues: Partial<CompositionFormValues>) => {
+    const handleValuesChange = (changedValues: Partial<MatchDraft>) => {
         if (changedValues.teamSize === 1) form.setFieldsValue({ playerA2: undefined, playerB2: undefined });
     };
 
     // Not scrollToFirstError: antd takes the first field to have appeared, wrong once a second player comes back
-    const handleFinishFailed: FormProps<CompositionFormValues>['onFinishFailed'] = ({ errorFields }) => {
+    const handleFinishFailed: FormProps<MatchDraft>['onFinishFailed'] = ({ errorFields }) => {
         const firstSlot = getPlayerSlots(teamSize).find((slot) => errorFields.some(({ name }) => name[0] === slot));
         if (firstSlot) form.scrollToField(firstSlot, { focus: true, block: 'center' });
     };
 
-    const handleFinish = (submittedValues: CompositionFormValues) => {
+    const handleFinish = (submittedValues: MatchDraft) => {
         // The page is only shown to a signed-in user
         if (!user) return;
 
@@ -132,6 +138,8 @@ export const Composition = ({ initialTeamSize, titleRef }: CompositionProps) => 
             if (id) keptPlayers[slot] = { id, label: labels.get(id) ?? `Joueur ${getPosition(slot)}` };
         });
 
+        // The next match starts from empty slots
+        void navigate(ROUTES.LIVE_MATCH, { replace: true, state: null });
         // Refused when another tab already keeps a match: the page then shows that one by itself
         keptLiveMatchStore.start({
             version: 1,
@@ -157,10 +165,7 @@ export const Composition = ({ initialTeamSize, titleRef }: CompositionProps) => 
                 onFinish={handleFinish}
                 onFinishFailed={handleFinishFailed}
             >
-                <CompositionWrapper vertical gap="middle">
-                    <CompositionTitle ref={titleRef} tabIndex={-1} level={2}>
-                        Match en direct
-                    </CompositionTitle>
+                <CompositionWrapper vertical gap="large">
                     <Form.Item name="teamSize" noStyle>
                         <TeamSizePicker />
                     </Form.Item>
@@ -181,9 +186,12 @@ export const Composition = ({ initialTeamSize, titleRef }: CompositionProps) => 
             <PlayerPanel
                 isOpen={isPanelOpen}
                 slot={activeSlot}
-                slotName={getSlotName(activeSlot, teamSize)}
+                getSlotName={(slot) => getSlotName(slot, teamSize)}
                 placedPlayers={values}
+                teamSize={teamSize}
                 onSelect={selectPlayer}
+                onSlotChange={openSlot}
+                onRemove={removePlayer}
                 onClose={closePanel}
                 onClosed={handlePanelClosed}
             />

@@ -11,6 +11,8 @@ export type PlayerSlotName = 'playerA1' | 'playerA2' | 'playerB1' | 'playerB2';
 
 export type PlacedPlayers = Partial<Record<PlayerSlotName, string>>;
 
+export type MatchDraft = PlacedPlayers & { teamSize: TeamSize };
+
 export const WINNING_SCORE = 10;
 export const LATEST_MATCHES_COUNT = 5;
 // The players show without the latest matches past this delay

@@ -9,9 +9,12 @@ import {
     LATEST_MATCHES_PARAMS,
     type PlacedPlayers,
     type PlayerSlotName,
+    type TeamSize,
 } from '../../utils/matchEntry.ts';
+import { PlayerPanelSteps } from './components/player-panel-steps/PlayerPanelSteps.tsx';
 import {
     PlayerPanelContentWrapper,
+    PlayerPanelDoneButton,
     PlayerPanelDrawer,
     PlayerPanelGrid,
     PlayerPanelList,
@@ -27,6 +30,8 @@ import { buildPlayerChoices, filterPlayerChoices, type PlayerChoice } from './Pl
 const { useBreakpoint } = Grid;
 
 const SKELETON_BUTTONS_COUNT = 20;
+// Nearly the whole screen of a small phone, but still in reach of the thumb on a tall one
+const DRAWER_HEIGHT = 'min(100% - 24px, 720px)';
 
 type PlayerPanelSectionProps = {
     title: string;
@@ -63,19 +68,45 @@ const PlayerPanelSection = ({ title, choices, placedPlayers, onSelect }: PlayerP
 };
 
 type PlayerPanelContentProps = {
-    title: string;
+    slot: PlayerSlotName;
+    teamSize: TeamSize;
+    getSlotName: (slot: PlayerSlotName) => string;
     players: ReturnType<typeof useGetAllPlayers>;
     matches: ReturnType<typeof useGetMatches>;
     placedPlayers: PlacedPlayers;
     onSelect: (playerId: string) => void;
+    onSlotChange: (slot: PlayerSlotName) => void;
+    onRemove: (slot: PlayerSlotName) => void;
 };
 
-const PlayerPanelContent = ({ title, players, matches, placedPlayers, onSelect }: PlayerPanelContentProps) => {
+const PlayerPanelContent = ({
+    slot,
+    teamSize,
+    getSlotName,
+    players,
+    matches,
+    placedPlayers,
+    onSelect,
+    onSlotChange,
+    onRemove,
+}: PlayerPanelContentProps) => {
+    const title = `Équipe ${getSlotTeam(slot)}, ${getSlotName(slot).toLowerCase()}`;
+    const { latest: latestChoices, others: otherChoices } = buildPlayerChoices(
+        players.data ?? [],
+        matches.data?.content ?? []
+    );
+    const labels = new Map([...latestChoices, ...otherChoices].map(({ id, label }) => [id, label]));
     const wrapperRef = useRef<HTMLDivElement>(null);
     const [search, setSearch] = useState('');
 
     // Never on the search field: it would open the phone keyboard
     useEffect(() => wrapperRef.current?.focus({ preventScroll: true }), []);
+
+    const handleRemove = (removedSlot: PlayerSlotName) => {
+        onRemove(removedSlot);
+        // The cross disappears with the player and would take the focus with it
+        wrapperRef.current?.focus({ preventScroll: true });
+    };
 
     const handleRetry = () => {
         players.refetch();
@@ -114,11 +145,10 @@ const PlayerPanelContent = ({ title, players, matches, placedPlayers, onSelect }
             );
         }
 
-        const { latest, others } = buildPlayerChoices(players.data, matches.data?.content ?? []);
-        if (latest.length + others.length === 0) return <Empty description="Aucun joueur enregistré" />;
+        if (latestChoices.length + otherChoices.length === 0) return <Empty description="Aucun joueur enregistré" />;
 
-        const latestFound = filterPlayerChoices(latest, search);
-        const othersFound = filterPlayerChoices(others, search);
+        const latestFound = filterPlayerChoices(latestChoices, search);
+        const othersFound = filterPlayerChoices(otherChoices, search);
         if (latestFound.length + othersFound.length === 0) return <Empty description="Aucun joueur trouvé" />;
 
         const sectionProps = { placedPlayers, onSelect };
@@ -132,6 +162,15 @@ const PlayerPanelContent = ({ title, players, matches, placedPlayers, onSelect }
 
     return (
         <PlayerPanelContentWrapper ref={wrapperRef} vertical gap="small" tabIndex={-1} role="group" aria-label={title}>
+            <PlayerPanelSteps
+                onRemove={handleRemove}
+                teamSize={teamSize}
+                onSlotChange={onSlotChange}
+                slot={slot}
+                placedPlayers={placedPlayers}
+                labels={labels}
+                getSlotName={getSlotName}
+            />
             <PlayerPanelSearchInput
                 size="large"
                 allowClear={{ label: 'Effacer la recherche' }}
@@ -147,12 +186,17 @@ const PlayerPanelContent = ({ title, players, matches, placedPlayers, onSelect }
     );
 };
 
+const getDefaultSlotName = (slot: PlayerSlotName): string => `Joueur ${slot.endsWith('1') ? 1 : 2}`;
+
 type PlayerPanelProps = {
     isOpen: boolean;
     slot: PlayerSlotName;
-    slotName?: string;
+    teamSize: TeamSize;
+    getSlotName?: (slot: PlayerSlotName) => string;
     placedPlayers: PlacedPlayers;
     onSelect: (playerId: string) => void;
+    onSlotChange: (slot: PlayerSlotName) => void;
+    onRemove: (slot: PlayerSlotName) => void;
     onClose: () => void;
     onClosed: () => void;
 };
@@ -160,9 +204,12 @@ type PlayerPanelProps = {
 export const PlayerPanel = ({
     isOpen,
     slot,
-    slotName = `Joueur ${slot.endsWith('1') ? 1 : 2}`,
+    teamSize,
+    getSlotName = getDefaultSlotName,
     placedPlayers,
     onSelect,
+    onSlotChange,
+    onRemove,
     onClose,
     onClosed,
 }: PlayerPanelProps) => {
@@ -171,7 +218,6 @@ export const PlayerPanel = ({
     // Read here rather than in the content, so they load before the panel is first opened
     const players = useGetAllPlayers();
     const matches = useGetMatches(LATEST_MATCHES_PARAMS);
-    const title = `Équipe ${getSlotTeam(slot)}, ${slotName.toLowerCase()}`;
 
     const handleOpenChange = (isVisible: boolean) => {
         if (isVisible) return;
@@ -181,36 +227,39 @@ export const PlayerPanel = ({
 
     const sharedProps = {
         open: isOpen,
-        title,
+        title: 'Choix des joueurs',
         closable: { 'aria-label': 'Fermer' },
         // The page takes the focus on closing
         focusable: { focusTriggerAfterClose: false },
         afterOpenChange: handleOpenChange,
+        // The players are placed as they are chosen: there is nothing left to save
+        footer: (
+            <PlayerPanelDoneButton block={isMobile} onClick={onClose}>
+                Terminé
+            </PlayerPanelDoneButton>
+        ),
     };
 
     const content = (
         // The key clears the search and brings the list back to the top for each slot
         <PlayerPanelContent
             key={slot}
-            title={title}
+            slot={slot}
+            teamSize={teamSize}
+            getSlotName={getSlotName}
             players={players}
             matches={matches}
             placedPlayers={placedPlayers}
             onSelect={onSelect}
+            onRemove={onRemove}
+            onSlotChange={onSlotChange}
         />
     );
 
     // The key resets the panel after each closing; destroyOnHidden would skip afterOpenChange when closed during the opening
     if (!isMobile) {
         return (
-            <PlayerPanelModal
-                key={closingsCount}
-                {...sharedProps}
-                centered
-                width={640}
-                footer={null}
-                onCancel={onClose}
-            >
+            <PlayerPanelModal key={closingsCount} {...sharedProps} centered width={640} onCancel={onClose}>
                 {content}
             </PlayerPanelModal>
         );
@@ -221,7 +270,7 @@ export const PlayerPanel = ({
             key={closingsCount}
             {...sharedProps}
             placement="bottom"
-            size="85%"
+            size={DRAWER_HEIGHT}
             // The content takes the focus on opening
             autoFocus={false}
             onClose={onClose}

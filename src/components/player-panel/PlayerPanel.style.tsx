@@ -14,9 +14,24 @@ export const PlayerPanelDrawer = styled(Drawer)`
         padding: var(--ant-padding-xxs) var(--ant-padding-xs);
     }
 
+    && .ant-drawer-footer {
+        padding: var(--ant-padding-xs) var(--ant-padding);
+    }
+
     // No padding below: the list scrolls down to the edge of the panel
     && .ant-drawer-body {
         padding: var(--ant-padding) var(--ant-padding) 0;
+    }
+
+    // Smallest phones: the players need the room more than the margins do
+    @media (max-width: 359px) {
+        && .ant-drawer-body {
+            padding: var(--ant-padding-xs) var(--ant-padding-xs) 0;
+        }
+
+        && .ant-drawer-footer {
+            padding: var(--ant-padding-xs);
+        }
     }
 `;
 
@@ -30,7 +45,7 @@ export const PlayerPanelModal = styled(Modal)`
 
     // Fixed, so the window neither moves nor shrinks while searching
     && .ant-modal-body {
-        height: min(560px, 100dvh - 160px);
+        height: min(560px, 100dvh - 220px);
     }
 `;
 
@@ -98,6 +113,12 @@ export const PlayerPanelPlayerButton = styled(Button)`
     // The name of a placed player must stay readable
     &&:disabled {
         color: var(--ant-color-text-secondary);
+    }
+`;
+
+export const PlayerPanelDoneButton = styled(Button)`
+    && {
+        min-height: ${TOUCH_TARGET_SIZE}px;
     }
 `;
 

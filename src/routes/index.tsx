@@ -46,7 +46,8 @@ export const routes: AppRouteObject[] = [
     {
         path: ROUTES.LIVE_MATCH,
         element: <LiveMatch />,
-        breadcrumb: { label: 'Match en direct', parents: [{ label: 'Nouveau match', path: ROUTES.NEW_MATCH }] },
+        // The other tab of the same page, for the reader
+        breadcrumb: { label: 'Nouveau match' },
     },
     // Former address of the entry with an access code, still found in shared links
     { path: ROUTES.PUBLIC_NEW_MATCH, element: <Navigate to={ROUTES.NEW_MATCH} replace /> },

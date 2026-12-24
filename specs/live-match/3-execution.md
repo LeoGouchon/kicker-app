@@ -64,6 +64,12 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Retour utilisateur** : cases des joueurs plus hautes, 96 px au moins (64 px une fois la limite atteinte, où elles sont inactives). La place libre est partagée entre le score et les équipes au lieu de deux moitiés égales : 115 px à 320 × 568, 133 px à 360 × 640 (83 avant), sans défilement.
 - **Retour utilisateur** : deux lignes du menu servaient à enregistrer un match. « Match en direct » est retiré du menu ; sur « Nouveau match », le lien devient un bouton, et le fil d'Ariane du direct passe par cette page.
 - **Retour utilisateur** : la carte « Jouer en direct » porte le badge « Nouveau » des succès, déplacé dans `src/components/new-badge/`. Il est à retirer à la main (inscrit en dette).
+- **Retour utilisateur** : le bouton « Noter un match en direct » semblait ajouté après coup. « Nouveau match » a maintenant deux onglets, « Score final » et « En direct », et les joueurs choisis suivent de l'un à l'autre.
+- **Retour utilisateur** : le panneau de choix montre toutes les places du match, une ligne chacune (pointillés si elle est vide, lime animé pour celle en cours). Un appui sur une ligne y mène, sa croix retire le joueur, « Terminé » ferme. Lignes de 36 px au lieu de 44, pour laisser de la place à la liste. Les 4 cases de la page restent.
+- **Retour utilisateur** : le panneau prend presque tout l'écran d'un petit téléphone (24 px laissés en haut, 720 px au plus).
+- **Retour utilisateur** : dans la modale de partie en cours, « Abandonner » se lisait comme « annuler ». Les choix sont maintenant « Supprimer » et « Reprendre », et le contenu prend toute la largeur (icône retirée).
+- **Retour utilisateur** : espacements de « Nouveau match » et de la composition revus selon la loi de proximité : 8 px dans un groupe, 16 px entre deux groupes d'une carte, 24 px entre les cartes et les sections. La marge d'antd sous chaque champ laissait plus de vide dans une carte (32 px) qu'entre les deux (16 px). Une erreur agrandit maintenant la carte au lieu de remplir une place réservée.
+- **Retour utilisateur** : le bouton d'échange des postes montre deux flèches opposées au lieu d'une flèche double.
 
 ## Raccourcis
 
@@ -80,8 +86,10 @@ Chaque commentaire `shortcut:` laissé dans le code : aucun.
 À regarder en priorité à la vérification :
 
 1. **Navigateur** : l'écran de jeu, la modale de reprise et l'accueil ont été vus à 360 × 640 px et 1280 × 800 px, avec une fausse partie et sans
-   session. Restent à voir : le bilan avec des noms longs, le défilement du rappel, la composition.
+   session. Restent à voir : le bilan avec des noms longs, le défilement du rappel, la composition connecté depuis la revue des espacements.
 2. **L'envoi avec les services locaux** : coupure après le départ de la requête puis renvoi (`409`), double appui, déroulé en
    base, session perdue en cours de partie, autre compte.
 3. **Le score seul** : API coupée après l'envoi, rechargement, deux onglets.
 4. **Le focus** après un abandon confirmé (dette à confirmer).
+5. **Test intermittent** : la préparation de `NewMatch.test.tsx` et `NewMatch.saving.test.tsx` a échoué dans deux suites complètes, le
+   panneau des joueurs étant encore ouvert après 4 s. Jamais reproduit seul, cause inconnue.

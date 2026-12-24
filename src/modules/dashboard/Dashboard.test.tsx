@@ -23,7 +23,7 @@ describe('Dashboard', () => {
 
         await user.click(screen.getByRole('button', { name: /^Jouer en direct/ }));
 
-        expect(await screen.findByRole('dialog', { name: 'Continuer la partie en cours ?' })).toBeInTheDocument();
+        expect(await screen.findByRole('dialog', { name: 'Reprendre la partie en cours ?' })).toBeInTheDocument();
         expect(keptLiveMatchStore.get().status).toBe('kept');
     });
 
