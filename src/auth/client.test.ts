@@ -125,6 +125,43 @@ describe('refreshSession', () => {
         expect(listener).not.toHaveBeenCalled();
     });
 
+    it('keeps the session when the body of the answer never ends', async () => {
+        vi.useFakeTimers();
+        answerToken.mockResolvedValue(
+            new Response(new ReadableStream(), { status: 200, headers: { 'Content-Type': 'application/json' } })
+        );
+        const onSettled = vi.fn();
+
+        const failure = refreshSession().catch((error: unknown) => error);
+        void failure.then(onSettled);
+        await vi.advanceTimersByTimeAsync(30_000);
+
+        expect(onSettled).toHaveBeenCalledOnce();
+        expect(await failure).not.toBeInstanceOf(SessionRefusedError);
+        expect(getStoredUser()).toMatchObject({ refresh_token: 'old-refresh' });
+        expect(listener).not.toHaveBeenCalled();
+
+        // The next attempt starts afresh
+        answerToken.mockResolvedValue(jsonResponse(200, renewedTokens));
+        await expect(refreshSession()).resolves.toMatchObject({ access_token: 'new-access' });
+    });
+
+    it('ends the session without calling the server when there is no refresh token', async () => {
+        const user = buildUser('old', 30);
+        user.refresh_token = undefined;
+        storeUser(user);
+
+        await expect(refreshSession()).rejects.toBeInstanceOf(SessionRefusedError);
+
+        expect(answerToken).not.toHaveBeenCalled();
+        expect(getStoredUser()).toBeNull();
+        expect(listener).toHaveBeenCalledOnce();
+    });
+
+    it('leaves the renewals to the app, which takes the lock', () => {
+        expect(oauthClient.settings.automaticSilentRenew).toBe(false);
+    });
+
     it('ends the session on a 400', async () => {
         const { href } = globalThis.location;
         answerToken.mockResolvedValue(jsonResponse(400, { error: 'Bad Request' }));
@@ -133,6 +170,8 @@ describe('refreshSession', () => {
 
         expect(getStoredUser()).toBeNull();
         expect(listener).toHaveBeenCalledOnce();
+        // The signal for the other tabs
+        expect(localStorage.getItem('kicker.session-refused')).not.toBeNull();
         expect(globalThis.location.href).toBe(href);
     });
 

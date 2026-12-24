@@ -4,6 +4,7 @@ import { identityConfig } from './config.ts';
 import { isRenewalDue, isRenewalRefusal, RENEWAL_LEAD_SECONDS } from './renewal.ts';
 
 const REQUEST_TIMEOUT_SECONDS = 10;
+const RENEWAL_TIMEOUT_MS = 30_000;
 const RENEWAL_LOCK = 'kicker.session-renewal';
 const SESSION_REFUSED_KEY = 'kicker.session-refused';
 
@@ -108,6 +109,16 @@ export const onSessionRefused = (listener: () => void): (() => void) => {
     };
 };
 
+// The library stops its own timeout at the headers: a body that never ends would hold the lock of every tab
+const withRenewalTimeout = async <T>(renewal: Promise<T>): Promise<T> => {
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error('The renewal timed out')), RENEWAL_TIMEOUT_MS);
+    });
+
+    return Promise.race([renewal, timeout]).finally(() => clearTimeout(timeoutId));
+};
+
 const renewSession = async (refreshTokenBefore: string | undefined): Promise<User> => {
     const current = await getCurrentUser();
     // Closed by another tab, which has already dealt with it
@@ -121,7 +132,9 @@ const renewSession = async (refreshTokenBefore: string | undefined): Promise<Use
 
     try {
         // Without the argument, the library overrides its own timeout setting with `undefined`
-        const renewed = await oauthClient.signinSilent({ silentRequestTimeoutInSeconds: REQUEST_TIMEOUT_SECONDS });
+        const renewed = await withRenewalTimeout(
+            oauthClient.signinSilent({ silentRequestTimeoutInSeconds: REQUEST_TIMEOUT_SECONDS })
+        );
         if (!renewed) throw new Error('The renewal returned no session');
         return renewed;
     } catch (error) {

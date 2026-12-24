@@ -41,12 +41,14 @@ composant deux fois en développement.
   (`automaticSilentRenew: false`) ; la librairie échange le jeton. Le refresh token est à usage unique : les appels d'un
   onglet partagent une promesse, et un verrou `navigator.locks` ne laisse qu'un onglet renouveler à la fois. L'onglet
   qui attendait reprend la session déjà renouvelée.
-- **Panne** (réseau, délai de 10 s dépassé, 5xx, réponse illisible) : la session et l'affichage ne changent pas, même si
+- **Panne** (réseau, délai dépassé, 5xx, réponse illisible) : la session et l'affichage ne changent pas, même si
   le jeton expire. `UserContext` réessaie après 5, 10, 20, 40 puis 60 s, sans abandon, et dès le retour du réseau ou de
-  l'onglet.
+  l'onglet. Délais : 10 s par requête, 30 s pour un renouvellement entier, car celui de la librairie s'arrête aux
+  en-têtes de la réponse.
 - **Refus** (400 du renouvellement, ou 401 de `GET /me` avec un jeton neuf) : `endRefusedSession()` efface la session et
   prévient les autres onglets par la clé `localStorage` `kicker.session-refused`. L'utilisateur devient `anonymous` à la
-  même adresse, sans redirection. S'il était connecté, une notification l'en informe une fois.
+  même adresse, sans redirection. S'il était connecté, une notification l'en informe une fois ; elle se ferme
+  quand il est de nouveau connecté.
 
 Pourquoi : [../decisions/0010-echec-du-renouvellement-de-session.md](../decisions/0010-echec-du-renouvellement-de-session.md).
 
