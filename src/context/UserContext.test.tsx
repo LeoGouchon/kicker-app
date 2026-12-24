@@ -343,6 +343,27 @@ describe('UserProvider', () => {
         expect(logout).not.toHaveBeenCalled();
     });
 
+    it('closes the notification once the user is signed in again', async () => {
+        vi.mocked(getCurrentUser).mockResolvedValue(oidcUser);
+        apiGet.mockResolvedValue(profile);
+        renderProvider();
+        await screen.findByText('authenticated');
+        await emitRefusal();
+        await screen.findByText(REFUSAL_TEXT);
+
+        act(() => {
+            globalThis.dispatchEvent(
+                new StorageEvent('storage', { key: 'oidc.user:test', storageArea: globalThis.localStorage })
+            );
+        });
+
+        expect(await screen.findByText('authenticated')).toBeInTheDocument();
+        // jsdom never ends the closing animation, so the notification stays in the document: check that it is closing
+        await waitFor(() =>
+            expect(document.querySelector('.ant-notification-notice')).toHaveClass('ant-notification-fade-leave')
+        );
+    });
+
     it('stays silent when the session is refused at opening', async () => {
         vi.mocked(getCurrentUser).mockResolvedValue({ expired: true, expires_in: 0 } as OidcUser);
         vi.mocked(refreshSession).mockImplementation(async () => {

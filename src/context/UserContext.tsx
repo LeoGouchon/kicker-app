@@ -100,7 +100,7 @@ export const UserProvider = ({ children }: UserProviderProps) => {
                     return;
                 }
 
-                if (oidcUser.expired || isRenewalDue(oidcUser)) await refreshSession();
+                if (isRenewalDue(oidcUser)) await refreshSession();
 
                 const profile = await loadProfile(fetchMe);
                 // The session may have ended meanwhile: refused, or closed by another tab
@@ -112,6 +112,7 @@ export const UserProvider = ({ children }: UserProviderProps) => {
                 setUser(profile);
                 setAuthState('authenticated');
                 canNotifyRefusal.current = true;
+                notification.destroy(SESSION_REFUSED_NOTIFICATION);
                 retryTimer.reset();
             } catch (error) {
                 if (error instanceof SessionRefusedError) {
@@ -126,7 +127,7 @@ export const UserProvider = ({ children }: UserProviderProps) => {
         })();
 
         return syncPromise.current;
-    }, [becomeAnonymous, fetchMe, retryTimer]);
+    }, [becomeAnonymous, fetchMe, notification, retryTimer]);
 
     const retrySession = useCallback(() => void syncSession(), [syncSession]);
 
