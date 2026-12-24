@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { type ComponentType, useEffect } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -105,6 +105,20 @@ describe('AppContent', () => {
             expect(Object.values(queryShell())).not.toContain(null);
             expect(onPageMount).toHaveBeenCalledOnce();
         });
+    });
+
+    it('asks from the menu whether to go on with the match in progress', async () => {
+        window.matchMedia = (query) => ({ ...mobileMatchMedia(query), matches: true });
+        keptLiveMatchStore.start(buildLiveMatch());
+        const { user } = renderApp(ROUTES.HISTORY);
+
+        await user.click(screen.getByRole('menuitem', { name: 'Match en direct' }));
+        expect(await screen.findByRole('dialog', { name: 'Continuer la partie en cours ?' })).toBeInTheDocument();
+        expect(Object.values(queryShell())).not.toContain(null);
+        await user.click(screen.getByRole('button', { name: 'Continuer' }));
+
+        await waitFor(() => expect(queryShell()).toStrictEqual(NO_SHELL));
+        expect(screen.getByLabelText('But de A1, équipe A, attaquant')).toBeInTheDocument();
     });
 
     it('keeps the shell on another page and when the score alone got no response', () => {

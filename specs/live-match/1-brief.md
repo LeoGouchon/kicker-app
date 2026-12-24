@@ -65,10 +65,10 @@ Les libellés sont abrégés dans le croquis ; à l'écran, ils sont entiers. `[
 
 ## Rôles et accès
 
-| Rôle | Voit | Peut faire | Est refusé |
-| ---- | ---- | ---------- | ---------- |
-| Anonyme | les entrées vers la page ; « Connexion requise », ou la partie déjà gardée sur l'appareil | se connecter ; continuer, finir ou abandonner la partie gardée | coup d'envoi ; envoi d'un match en direct, même avec un code d'accès |
-| `USER`, `MODERATOR`, `ADMIN` | tout le parcours | noter et enregistrer un match en direct, même sans y jouer | rien de propre au direct |
+| Rôle                         | Voit                                                                                      | Peut faire                                                     | Est refusé                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Anonyme                      | les entrées vers la page ; « Connexion requise », ou la partie déjà gardée sur l'appareil | se connecter ; continuer, finir ou abandonner la partie gardée | coup d'envoi ; envoi d'un match en direct, même avec un code d'accès |
+| `USER`, `MODERATOR`, `ADMIN` | tout le parcours                                                                          | noter et enregistrer un match en direct, même sans y jouer     | rien de propre au direct                                             |
 
 - La connexion est exigée au coup d'envoi (donc avant de composer) et à l'envoi. Entre les deux, l'écran de jeu reste
   ouvert et utilisable même « non connecté », y compris après un rechargement (Q1 bis).
@@ -136,6 +136,8 @@ En tant qu'anonyme, je veux savoir qu'il faut un compte **avant** de jouer, afin
 - **Une seule partie** par navigateur (Q3) : il faut l'enregistrer ou l'abandonner avant un nouveau coup d'envoi. La saisie
   classique d'un autre match reste possible et ne touche pas à la partie gardée _(défaut)_.
 - Quitter, recharger ou fermer ne demande rien et ne perd rien. Rouvrir `/live-match` ramène au jeu ou au bilan.
+- **Modale de choix** (ajoutée à l'implémentation, demande de l'utilisateur) : revenir par « Match en direct » (menu), « Commencer un match en direct » (accueil) ou « Noter un
+  match en direct » avec une partie gardée demande de la continuer ou de l'abandonner. « Reprendre » et recharger ne demandent rien.
 - **Rappel** (Q13) sur l'accueil et sur « Nouveau match » : « Match en direct non enregistré, 6 - 4 » et « Reprendre », même
   sans connexion, sans nom de joueur ni de compte, sans croix _(défaut)_.
 - **Abandonner** demande une confirmation, qui prévient, après un envoi sans réponse, que le match est peut-être déjà
@@ -166,13 +168,13 @@ En tant qu'anonyme, je veux savoir qu'il faut un compte **avant** de jouer, afin
 
 ## États et erreurs
 
-| Réponse à l'envoi | Partie gardée | Ce que voit l'utilisateur |
-| --- | --- | --- |
-| `201` | effacée | bandeau de succès |
-| `409` | effacée | bandeau neutre : « Ce match est déjà enregistré », lien « Historique » ; jamais de renvoi |
-| `400` au premier envoi | oui | « Le détail de la partie est refusé. » ; score seul, annuler ou abandonner ; pas de renvoi tel quel |
-| `400` après un envoi sans réponse (Q19) | oui | vérifier l'historique, puis abandonner ; pas de score seul |
-| `401` | oui | se reconnecter, revenir au bilan, puis enregistrer soi-même ; ne verrouille pas la partie |
+| Réponse à l'envoi                          | Partie gardée             | Ce que voit l'utilisateur                                                                                     |
+| ------------------------------------------ | ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `201`                                      | effacée                   | bandeau de succès                                                                                             |
+| `409`                                      | effacée                   | bandeau neutre : « Ce match est déjà enregistré », lien « Historique » ; jamais de renvoi                     |
+| `400` au premier envoi                     | oui                       | « Le détail de la partie est refusé. » ; score seul, annuler ou abandonner ; pas de renvoi tel quel           |
+| `400` après un envoi sans réponse (Q19)    | oui                       | vérifier l'historique, puis abandonner ; pas de score seul                                                    |
+| `401`                                      | oui                       | se reconnecter, revenir au bilan, puis enregistrer soi-même ; ne verrouille pas la partie                     |
 | réseau, délai de 30 s, `429`, `5xx`, autre | oui, **verrouillée** (Q8) | « Pas de réponse claire du serveur. La partie est gardée sur cet appareil. » ; « Renvoyer » ou « Abandonner » |
 
 - **Après `201` et `409`** : historique, statistiques, classements et succès sont rafraîchis.

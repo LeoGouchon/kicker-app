@@ -1,5 +1,5 @@
 import { App, Flex, Form, type FormProps, Grid } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import { type MouseEvent, useEffect, useRef, useState } from 'react';
 
 import { FlexFullWidth } from '../../App.style.tsx';
 import { login } from '../../auth/client.ts';
@@ -15,6 +15,7 @@ import { useUser } from '../../context/UserContext.tsx';
 import { keptLiveMatchStore } from '../../hooks/keptLiveMatchStore.ts';
 import { useGetMatches } from '../../hooks/useApiEndPoint/useMatch.ts';
 import { useGetAllPlayers } from '../../hooks/useApiEndPoint/usePlayer.ts';
+import { useOpenLiveMatch } from '../../hooks/useOpenLiveMatch.tsx';
 import { usePlayerPlacement } from '../../hooks/usePlayerPlacement.ts';
 import { ROUTES } from '../../routes/constant.ts';
 import type { KeptLiveMatch } from '../../utils/live-match/liveMatch.type.ts';
@@ -61,6 +62,7 @@ export const NewMatch = () => {
     const isMobile = !useBreakpoint().md;
     const { message } = App.useApp();
     const { authState } = useUser();
+    const openLiveMatch = useOpenLiveMatch();
     const [form] = Form.useForm<MatchFormValues>();
     // Read once: a change made in another tab must not replace what is being entered
     const [scoreOnlyMatch, setScoreOnlyMatch] = useState(readScoreOnlyMatch);
@@ -131,6 +133,13 @@ export const NewMatch = () => {
         emptyEntry();
     };
 
+    const handleLiveLinkClick = (event: MouseEvent) => {
+        // Left to the browser: a new tab or window
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        openLiveMatch();
+    };
+
     const handleFinish = async (submittedValues: MatchFormValues) => {
         // Sent with Enter, the focused field is about to be locked and would lose the focus
         submitButtonRef.current?.focus();
@@ -174,7 +183,9 @@ export const NewMatch = () => {
                 <FlexFullWidth vertical gap="middle">
                     <Flex vertical align="flex-start">
                         <TitleWithoutMargin>Nouveau match</TitleWithoutMargin>
-                        <NewMatchLiveLink to={ROUTES.LIVE_MATCH}>Noter un match en direct</NewMatchLiveLink>
+                        <NewMatchLiveLink to={ROUTES.LIVE_MATCH} onClick={handleLiveLinkClick}>
+                            Noter un match en direct
+                        </NewMatchLiveLink>
                     </Flex>
                     <Form.Item name="teamSize" noStyle>
                         <TeamSizePicker disabled={isSubmitting} />
