@@ -5,10 +5,10 @@ import { DeltaIndicator } from '../../../../components/delta-indicator/DeltaIndi
 import { LinkPlayer } from '../../../../components/linkPlayer/LinkPlayer.tsx';
 import { PodiumRank } from '../../../../components/podium-rank/PodiumRank.tsx';
 import { useGetGlobalStats } from '../../../../hooks/useApiEndPoint/useStats.ts';
+import { useDelayedFlag } from '../../../../hooks/useDelayedFlag.ts';
 import type { GlobalStats } from '../../../../types/GlobalStats.type.ts';
 import type { Player } from '../../../../types/Player.type.ts';
 import { getEloDelta } from '../../../../utils/eloDelta.ts';
-import { useDelayedFlag } from '../../hooks/useDelayedFlag.ts';
 import { useRowCascade } from '../../hooks/useRowCascade.ts';
 import { SeasonStatsSkeleton } from './SeasonStats.skeleton.tsx';
 import {

@@ -7,8 +7,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { FlexFullWidth } from '../../../../App.style.tsx';
 import { useGetSeasonsStats } from '../../../../hooks/useApiEndPoint/useStats.ts';
+import { useDelayedFlag } from '../../../../hooks/useDelayedFlag.ts';
 import { ROUTES } from '../../../../routes/constant.ts';
-import { useDelayedFlag } from '../../hooks/useDelayedFlag.ts';
 import { SeasonCard } from './components/SeasonCard.tsx';
 import { SeasonChoiceSkeleton } from './SeasonChoice.skeleton.tsx';
 import { SeasonChoicePreviousSelect, StyledDivider } from './SeasonChoice.style.tsx';

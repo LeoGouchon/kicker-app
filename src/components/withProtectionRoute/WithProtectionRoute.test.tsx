@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthState } from '../../auth/types.ts';
 import { UserContext } from '../../context/UserContext.tsx';
@@ -58,5 +59,76 @@ describe('WithProtectionRoute', () => {
         renderRoute('authenticated', { ...player, role: UserRole.Admin });
 
         expect(screen.getByText('Admin content')).toBeInTheDocument();
+    });
+});
+
+describe('WithProtectionRoute while the session loads', () => {
+    const UNREACHABLE_TEXT = 'Serveur injoignable, nouvel essai en cours';
+    const retrySession = vi.fn();
+    let loadSession: () => void;
+
+    const LoadingRoute = () => {
+        const [user, setUser] = useState<UserType>();
+        loadSession = () => setUser(player);
+
+        return (
+            <UserContext.Provider
+                value={{
+                    user,
+                    authState: user ? 'authenticated' : 'initializing',
+                    setUser: () => undefined,
+                    clearSession: () => undefined,
+                    retrySession,
+                }}
+            >
+                <WithProtectionRoute>
+                    <p>Private content</p>
+                </WithProtectionRoute>
+            </UserContext.Provider>
+        );
+    };
+
+    beforeEach(() => {
+        retrySession.mockReset();
+        vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('keeps the loader for the first 5 seconds', () => {
+        renderWithProviders(<LoadingRoute />);
+        act(() => vi.advanceTimersByTime(4_999));
+
+        expect(screen.queryByText(UNREACHABLE_TEXT)).not.toBeInTheDocument();
+        expect(screen.queryByText('Private content')).not.toBeInTheDocument();
+    });
+
+    it('tells that the server is unreachable after 5 seconds', () => {
+        renderWithProviders(<LoadingRoute />);
+        act(() => vi.advanceTimersByTime(5_000));
+
+        expect(screen.getByText(UNREACHABLE_TEXT)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Réessayer' })).toBeInTheDocument();
+    });
+
+    it('retries on demand', async () => {
+        const { user } = renderWithProviders(<LoadingRoute />);
+        act(() => vi.advanceTimersByTime(5_000));
+        vi.useRealTimers();
+
+        await user.click(screen.getByRole('button', { name: 'Réessayer' }));
+
+        expect(retrySession).toHaveBeenCalledOnce();
+    });
+
+    it('shows the page once the session is loaded', () => {
+        renderWithProviders(<LoadingRoute />);
+        act(() => vi.advanceTimersByTime(5_000));
+        act(() => loadSession());
+
+        expect(screen.getByText('Private content')).toBeInTheDocument();
+        expect(screen.queryByText(UNREACHABLE_TEXT)).not.toBeInTheDocument();
     });
 });

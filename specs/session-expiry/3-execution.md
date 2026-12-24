@@ -20,6 +20,8 @@
 - **Tâche 5** : faite. Commit `fix(auth): keep the session and retry during an outage`. Vérification : lint 0 erreur,
   build exit 0, `npm test` → `57 passed (57)`, `766 passed | 2 skipped (768)`. Les 2 tests de la tâche 1 passent, avec
   les mêmes assertions (critère 1, après le correctif).
+- **Tâche 6** : faite. Commit `feat(auth): tell when the server is unreachable on protected pages`. Vérification : lint 0
+  erreur, build exit 0, `npm test -- --pool=vmForks` → `57 passed (57)`, `770 passed | 2 skipped (772)`.
 
 ## Décisions
 
@@ -36,6 +38,8 @@
   développement.
 - **Tâche 5** : `api-hooks.md` et `data-fetching.md` mis à jour en plus des fichiers prévus ; ils décrivaient l'appel direct
   à `api` dans `UserContext` et la liste des fabriques de clés ; coût : aucun.
+- **Tâche 6** : suite lancée avec `--pool=vmForks` (99 s au lieu de 165 à 240 s) ; mêmes tests, contexte neuf par fichier,
+  config inchangée ; coût si c'est faux : un écart que la phase Vérifier verra en lançant `npm test` tel quel.
 
 ## Raccourcis
 
