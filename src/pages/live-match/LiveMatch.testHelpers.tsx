@@ -1,5 +1,6 @@
 import { configure, fireEvent, screen, waitFor } from '@testing-library/react';
 import { ConfigProvider, type ThemeConfig } from 'antd';
+import type { ReactElement } from 'react';
 import { expect } from 'vitest';
 
 import type { AuthState } from '../../auth/types.ts';
@@ -36,7 +37,7 @@ export const WARM_UP_TIMEOUT = 30_000;
 // Same cause: 1 s by default is too short for one step. Below testTimeout, to keep a clear error
 configure({ asyncUtilTimeout: 4_000 });
 
-export const renderLiveMatch = (authState: AuthState = 'authenticated') =>
+export const renderWithAccount = (ui: ReactElement, authState: AuthState = 'authenticated') =>
     renderWithProviders(
         <UserContext.Provider
             value={{
@@ -47,11 +48,11 @@ export const renderLiveMatch = (authState: AuthState = 'authenticated') =>
                 retrySession: () => undefined,
             }}
         >
-            <ConfigProvider theme={NO_MOTION}>
-                <LiveMatch />
-            </ConfigProvider>
+            <ConfigProvider theme={NO_MOTION}>{ui}</ConfigProvider>
         </UserContext.Provider>
     );
+
+export const renderLiveMatch = (authState?: AuthState) => renderWithAccount(<LiveMatch />, authState);
 
 // By label or text rather than by role: much faster in jsdom, and these gestures are repeated
 export const getSlot = (team: TeamSide, slotName: string, player = 'à choisir') =>

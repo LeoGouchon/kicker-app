@@ -3,9 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Button, Flex, Grid, Typography } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 
-import { useUser } from '../../../../context/UserContext.tsx';
 import { keptLiveMatchStore } from '../../../../hooks/keptLiveMatchStore.ts';
-import { useKeptLiveMatch } from '../../../../hooks/useKeptLiveMatch.ts';
 import {
     canUndo,
     describeLastAction,
@@ -19,17 +17,13 @@ import type { KeptLiveMatch, LiveMatchAction } from '../../../../utils/live-matc
 import type { TeamSide } from '../../../../utils/matchEntry.ts';
 import { useTimeLimit } from '../../hooks/useTimeLimit.ts';
 import { useWakeLock } from '../../hooks/useWakeLock.ts';
+import { GameAlert } from '../game-alert/GameAlert.tsx';
 import { GameHeader } from '../game-header/GameHeader.tsx';
+import { GameScore } from '../game-score/GameScore.style.tsx';
+import { MatchAlerts } from '../match-alerts/MatchAlerts.tsx';
+import { TeamColumns } from '../team-columns/TeamColumns.style.tsx';
 import { TeamControls } from '../team-controls/TeamControls.tsx';
-import {
-    PlayScreenAlert,
-    PlayScreenAlerts,
-    PlayScreenQuestion,
-    PlayScreenResult,
-    PlayScreenScore,
-    PlayScreenTeams,
-    PlayScreenWrapper,
-} from './PlayScreen.style.tsx';
+import { PlayScreenQuestion, PlayScreenResult, PlayScreenWrapper } from './PlayScreen.style.tsx';
 
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -44,8 +38,6 @@ type PlayScreenProps = {
 
 export const PlayScreen = ({ match }: PlayScreenProps) => {
     const isMobile = !useBreakpoint().md;
-    const { user, authState } = useUser();
-    const kept = useKeptLiveMatch();
     const [askedTeam, setAskedTeam] = useState<TeamSide>();
     const scoreRef = useRef<HTMLDivElement>(null);
     const timeLimit = useTimeLimit(match);
@@ -55,7 +47,6 @@ export const PlayScreen = ({ match }: PlayScreenProps) => {
     const isLocked = timeLimit === 'reached' || actionsLimit === 'reached';
     const ownGoalTeam = isLocked ? undefined : askedTeam;
     const lastActionName = nameLastAction(match);
-    const isOtherAccount = authState === 'authenticated' && !!user && user.id !== match.starterId;
 
     useWakeLock(timeLimit !== 'reached');
 
@@ -94,9 +85,9 @@ export const PlayScreen = ({ match }: PlayScreenProps) => {
                 </GameHeader>
                 <PlayScreenResult vertical>
                     <div aria-live="polite">
-                        <PlayScreenScore ref={scoreRef} tabIndex={-1} isMobile={isMobile}>
+                        <GameScore ref={scoreRef} tabIndex={-1} isMobile={isMobile}>
                             {`${score.A} - ${score.B}`}
-                        </PlayScreenScore>
+                        </GameScore>
                     </div>
                     {ownGoalTeam ? (
                         <PlayScreenQuestion ref={focusOnMount} tabIndex={-1}>
@@ -106,13 +97,11 @@ export const PlayScreen = ({ match }: PlayScreenProps) => {
                         <Text type="secondary">{describeLastAction(match) ?? 'Aucune action'}</Text>
                     )}
                 </PlayScreenResult>
-                <PlayScreenAlerts vertical>
+                <MatchAlerts match={match}>
                     {isLocked && (
-                        <PlayScreenAlert
+                        <GameAlert
                             type="error"
-                            showIcon
                             isSolid
-                            isMobile={isMobile}
                             title={
                                 // First, as undoing does not help past 2 hours
                                 timeLimit === 'reached'
@@ -122,40 +111,20 @@ export const PlayScreen = ({ match }: PlayScreenProps) => {
                         />
                     )}
                     {!isLocked && actionsLimit === 'near' && (
-                        <PlayScreenAlert
+                        <GameAlert
                             type="error"
-                            showIcon
-                            isMobile={isMobile}
                             title="Bientôt 50 actions : au-delà, la partie ne peut plus être notée."
                         />
                     )}
                     {!isLocked && timeLimit === 'near' && (
-                        <PlayScreenAlert
+                        <GameAlert
                             type="error"
-                            showIcon
-                            isMobile={isMobile}
                             title="Bientôt 2 heures : au-delà, la partie ne peut plus être notée."
                         />
                     )}
-                    {kept.status === 'kept' && kept.isVolatile && (
-                        <PlayScreenAlert
-                            type="error"
-                            showIcon
-                            isMobile={isMobile}
-                            title="La partie ne peut pas être gardée sur cet appareil : ne rechargez pas la page."
-                        />
-                    )}
-                    {isOtherAccount && (
-                        <PlayScreenAlert
-                            type="info"
-                            showIcon
-                            isMobile={isMobile}
-                            title="Partie commencée avec un autre compte. Le match sera enregistré au nom du compte connecté."
-                        />
-                    )}
-                </PlayScreenAlerts>
+                </MatchAlerts>
             </Flex>
-            <PlayScreenTeams isMobile={isMobile}>
+            <TeamColumns isMobile={isMobile}>
                 {TEAMS.map((team) => (
                     <TeamControls
                         key={team}
@@ -167,7 +136,7 @@ export const PlayScreen = ({ match }: PlayScreenProps) => {
                         onAskCulprit={setAskedTeam}
                     />
                 ))}
-            </PlayScreenTeams>
+            </TeamColumns>
         </PlayScreenWrapper>
     );
 };

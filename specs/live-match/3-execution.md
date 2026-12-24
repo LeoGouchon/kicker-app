@@ -14,6 +14,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 5** : faite. Commit `feat(live-match): add the call that saves a live match`. Vérification : lint, build, tests (971 passés, 2 ignorés) ok.
 - **Tâche 6** : faite. Commit `feat(live-match): add the page and the choice of players`. Vérification : lint, build, tests (986 passés, 2 ignorés) ok.
 - **Tâche 7** : faite. Commit `feat(live-match): add the full-screen game`. Vérification : lint, build, tests (1033 passés, 2 ignorés) ok.
+- **Tâche 8** : faite. Commit `feat(live-match): add the summary of the match`. Vérification : lint, build, tests (1077 passés, 2 ignorés) ok.
 
 ## Décisions
 
@@ -36,6 +37,9 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 7** : pendant le choix du fautif, « Quitter » et « Autres actions » restent actifs, alors que le plan ne garde que les deux joueurs et « Annuler » ; rien n'est perdu et on peut toujours sortir.
 - **Tâche 7** : les deux limites atteintes à la fois n'affichent que celle des 2 heures, car annuler n'y change rien.
 - **Tâche 7** : `100dvh` est un minimum et non une hauteur fixe, pour qu'un écran très bas défile au lieu de couper le contenu. La tenue à 360 × 640 px est calculée, pas encore vue en navigateur.
+- **Tâche 8** : pendant l'envoi, le bilan garde l'état d'avant la requête ; le store est déjà en `live-unknown`, ce qui afficherait trop tôt « Pas de réponse claire ».
+- **Tâche 8** : l'avertissement « peut-être déjà enregistré au nom du premier compte » vaut aussi pour `live-refused-after-unknown` ; le plan ne cite que `live-unknown`, mais le brief vise tout envoi sans réponse.
+- **Tâche 8** : le bilan est limité à 640 px de large, pour garder le nombre de buts près du nom ; alertes, score et colonnes sont partagés avec l'écran de jeu (`game-alert/`, `match-alerts/`, `game-score/`, `team-columns/`).
 
 ## Raccourcis
 

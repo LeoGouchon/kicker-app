@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { Button, Flex, Typography } from 'antd';
+import { Button, Flex } from 'antd';
 
 const TOUCH_TARGET_SIZE = 44;
 const PLAYER_ZONE_MIN_HEIGHT = 64;
@@ -10,15 +10,6 @@ const SWAP_OFFSET = (TOUCH_TARGET_SIZE - PLAYER_ZONES_GAP) / 2;
 
 export const TeamControlsWrapper = styled(Flex)`
     min-width: 0;
-`;
-
-export const TeamControlsTitle = styled(Typography.Title)`
-    && {
-        margin: 0;
-        font-size: var(--ant-font-size);
-        line-height: 1.4;
-        text-align: center;
-    }
 `;
 
 export const TeamControlsPlayers = styled.div`

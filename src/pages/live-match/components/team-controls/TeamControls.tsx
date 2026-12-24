@@ -6,6 +6,7 @@ import { useId } from 'react';
 import { getPositions } from '../../../../utils/live-match/liveMatch.ts';
 import type { KeptLiveMatch, KeptPlayer, LiveMatchAction } from '../../../../utils/live-match/liveMatch.type.ts';
 import type { TeamSide } from '../../../../utils/matchEntry.ts';
+import { TeamColumnsTitle } from '../team-columns/TeamColumns.style.tsx';
 import {
     TeamControlsGoalButton,
     TeamControlsPlayer,
@@ -13,7 +14,6 @@ import {
     TeamControlsPlayers,
     TeamControlsPosition,
     TeamControlsSwapButton,
-    TeamControlsTitle,
     TeamControlsWrapper,
 } from './TeamControls.style.tsx';
 
@@ -69,9 +69,9 @@ export const TeamControls = ({ match, team, isLocked, ownGoalTeam, onAction, onA
 
     return (
         <TeamControlsWrapper vertical gap="small" role="group" aria-labelledby={titleId}>
-            <TeamControlsTitle id={titleId} level={4}>
+            <TeamColumnsTitle id={titleId} level={4}>
                 Équipe {team}
-            </TeamControlsTitle>
+            </TeamColumnsTitle>
             <TeamControlsPlayers>
                 {attackerPlayer && renderPlayer(attackerPlayer, defenderPlayer && 'Attaquant')}
                 {defenderPlayer && !isGoalDisabled && (

@@ -11,10 +11,11 @@ import { GameHeaderMenuLabel, GameHeaderQuitButton, GameHeaderWrapper } from './
 
 type GameHeaderProps = {
     match: KeptLiveMatch;
+    isMenuDisabled?: boolean;
     children?: ReactNode;
 };
 
-export const GameHeader = ({ match, children }: GameHeaderProps) => {
+export const GameHeader = ({ match, isMenuDisabled = false, children }: GameHeaderProps) => {
     const navigate = useNavigate();
     const abandon = useAbandonLiveMatch();
 
@@ -35,7 +36,13 @@ export const GameHeader = ({ match, children }: GameHeaderProps) => {
         <GameHeaderWrapper align="center" gap="small">
             <GameHeaderQuitButton onClick={() => void navigate(ROUTES.HOME)}>Quitter</GameHeaderQuitButton>
             {children}
-            <Dropdown menu={{ items: menuItems }} trigger={['click']} placement="bottomRight" autoFocus>
+            <Dropdown
+                disabled={isMenuDisabled}
+                menu={{ items: menuItems }}
+                trigger={['click']}
+                placement="bottomRight"
+                autoFocus
+            >
                 <Button icon={<FontAwesomeIcon icon={faEllipsis} />} aria-label="Autres actions" aria-haspopup="menu" />
             </Dropdown>
         </GameHeaderWrapper>
