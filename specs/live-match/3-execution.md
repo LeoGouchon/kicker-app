@@ -1,6 +1,6 @@
 # Journal d'exécution : Match en direct
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -92,14 +92,15 @@ Chaque commentaire `shortcut:` laissé dans le code : aucun.
 - **Envoyer** : un seul match enregistré, avec une conduite pour chaque réponse du serveur ; à défaut, le score seul passe par
   « Nouveau match » prérempli. Un rappel s'affiche sur l'accueil et « Nouveau match ».
 - **Taille** : environ 3 000 lignes ajoutées hors tests, contre 1 500 à 2 000 estimées au plan.
+- **Corrections après la première vérification** (tâches 13 à 16) : les quatre constats de [4-verification.md](4-verification.md) sont
+  corrigés, chacun avec un test qui échouait avant.
 
-À regarder en priorité à la vérification :
+À regarder en priorité à la nouvelle vérification :
 
-1. **Navigateur** : l'écran de jeu, la modale de reprise et l'accueil ont été vus à 360 × 640 px et 1280 × 800 px, avec une fausse partie et sans
-   session. Restent à voir : le bilan avec des noms longs, le défilement du rappel, la composition connecté depuis la revue des espacements.
-2. **L'envoi avec les services locaux** : coupure après le départ de la requête puis renvoi (`409`), double appui, déroulé en
-   base, session perdue en cours de partie, autre compte.
-3. **Le score seul** : API coupée après l'envoi, rechargement, deux onglets.
-4. **Le focus** après un abandon confirmé (dette à confirmer).
-5. **Test intermittent** : la préparation de `NewMatch.test.tsx` et `NewMatch.saving.test.tsx` a échoué dans deux suites complètes, le
-   panneau des joueurs étant encore ouvert après 4 s. Jamais reproduit seul, cause inconnue.
+1. **La fenêtre « Ce match remplace-t-il la partie en direct ? »** : jamais vue en navigateur. Regarder les deux thèmes, 360 px, le clavier
+   (aucun bouton n'a le focus à l'ouverture) et l'enchaînement avec celle du match similaire.
+2. **« Coup d'envoi » en chargement** quand les noms tardent, et « Joueur introuvable » sur la case, avec une API lente puis coupée.
+3. **Les onglets « Score final » et « En direct »** : sans connexion, puis après un enregistrement et un vrai rechargement.
+4. **Le focus** après un abandon confirmé : défaut confirmé, resté en dette.
+5. **Tests sensibles à la charge** : `NewMatch.test.tsx`, `NewMatch.saving.test.tsx`, `NewMatch.scoreOnly.test.tsx` et `TeamCard.test.tsx` ont chacun
+   dépassé un délai sur une machine chargée. Lancer `npm test` seul.
