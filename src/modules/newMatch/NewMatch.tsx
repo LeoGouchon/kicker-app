@@ -8,16 +8,13 @@ import { PlayerPanel } from '../../components/player-panel/PlayerPanel.tsx';
 import { buildPlayerChoices } from '../../components/player-panel/PlayerPanel.utils.tsx';
 import { SaveFeedback } from '../../components/save-feedback/SaveFeedback.tsx';
 import { getSaveOutcomeText, type SaveOutcome } from '../../components/save-feedback/SaveFeedback.utils.tsx';
+import { TeamSizePicker } from '../../components/team-size-picker/TeamSizePicker.tsx';
 import { TitleWithoutMargin } from '../../components/typography/Typography.style.tsx';
 import { useUser } from '../../context/UserContext.tsx';
 import { useGetMatches } from '../../hooks/useApiEndPoint/useMatch.ts';
 import { useGetAllPlayers } from '../../hooks/useApiEndPoint/usePlayer.ts';
-import {
-    getNextEmptySlot,
-    getPlayerSlots,
-    LATEST_MATCHES_PARAMS,
-    type PlayerSlotName,
-} from '../../utils/matchEntry.ts';
+import { usePlayerPlacement } from '../../hooks/usePlayerPlacement.ts';
+import { getPlayerSlots, LATEST_MATCHES_PARAMS } from '../../utils/matchEntry.ts';
 import { TeamCard } from './components/team-card/TeamCard.tsx';
 import { useSubmitMatch } from './hooks/useSubmitMatch.tsx';
 import {
@@ -29,7 +26,6 @@ import {
     NewMatchSubmitBar,
     NewMatchSubmitButton,
     NewMatchTeams,
-    NewMatchTeamSizeSegmented,
 } from './NewMatch.style.tsx';
 import type { MatchFormValues } from './NewMatch.type.ts';
 
@@ -46,8 +42,6 @@ export const NewMatch = () => {
     const [form] = Form.useForm<MatchFormValues>();
     const values: MatchFormValues = Form.useWatch([], form) ?? INITIAL_VALUES;
     const { teamSize } = values;
-    const [activeSlot, setActiveSlot] = useState<PlayerSlotName>('playerA1');
-    const [isPanelOpen, setIsPanelOpen] = useState(false);
     const [outcome, setOutcome] = useState<SaveOutcome>();
     const { data: players = [] } = useGetAllPlayers();
     const { data: latestMatches } = useGetMatches(LATEST_MATCHES_PARAMS);
@@ -69,24 +63,9 @@ export const NewMatch = () => {
     const dismissOutcome = (type: SaveOutcome['type']) =>
         setOutcome((current) => (current?.type === type ? undefined : current));
 
-    const handleOpenSlot = (slot: PlayerSlotName) => {
-        setActiveSlot(slot);
-        setIsPanelOpen(true);
-    };
-
-    const handleSelectPlayer = (playerId: string) => {
-        // Not the watched values, which lag behind the form: a fast second tap would place the same player twice
-        const currentValues = form.getFieldsValue();
-        if (getPlayerSlots(teamSize).some((slot) => currentValues[slot] === playerId)) return;
-
-        form.setFieldValue(activeSlot, playerId);
-        // setFieldValue does not trigger onValuesChange
-        dismissOutcome('success');
-
-        const nextSlot = getNextEmptySlot({ ...currentValues, [activeSlot]: playerId }, teamSize, activeSlot);
-        if (nextSlot) setActiveSlot(nextSlot);
-        else setIsPanelOpen(false);
-    };
+    const { activeSlot, isPanelOpen, openSlot, selectPlayer, closePanel } = usePlayerPlacement(form, teamSize, () =>
+        dismissOutcome('success')
+    );
 
     const handlePanelClosed = () => {
         const currentValues = form.getFieldsValue();
@@ -148,21 +127,11 @@ export const NewMatch = () => {
                 <FlexFullWidth vertical gap="middle">
                     <TitleWithoutMargin>Nouveau match</TitleWithoutMargin>
                     <Form.Item name="teamSize" noStyle>
-                        <NewMatchTeamSizeSegmented
-                            aria-label="Nombre de joueurs"
-                            // Segmented ignores the disabled state of the form
-                            disabled={isSubmitting}
-                            block={isMobile}
-                            size="large"
-                            options={[
-                                { label: '1 contre 1', value: 1 },
-                                { label: '2 contre 2', value: 2 },
-                            ]}
-                        />
+                        <TeamSizePicker disabled={isSubmitting} />
                     </Form.Item>
                     <NewMatchTeams>
-                        <TeamCard team="A" teamSize={teamSize} labels={labels} onOpenSlot={handleOpenSlot} />
-                        <TeamCard team="B" teamSize={teamSize} labels={labels} onOpenSlot={handleOpenSlot} />
+                        <TeamCard team="A" teamSize={teamSize} labels={labels} onOpenSlot={openSlot} />
+                        <TeamCard team="B" teamSize={teamSize} labels={labels} onOpenSlot={openSlot} />
                     </NewMatchTeams>
                     {authState === 'anonymous' && (
                         <NewMatchCodeFormItem label="Code d'accès" htmlFor="newMatch_code">
@@ -205,8 +174,8 @@ export const NewMatch = () => {
                 isOpen={isPanelOpen}
                 slot={activeSlot}
                 placedPlayers={values}
-                onSelect={handleSelectPlayer}
-                onClose={() => setIsPanelOpen(false)}
+                onSelect={selectPlayer}
+                onClose={closePanel}
                 onClosed={handlePanelClosed}
             />
         </>

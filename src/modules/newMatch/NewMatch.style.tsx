@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { Button, Flex, Form, Input, Segmented } from 'antd';
+import { Button, Flex, Form, Input } from 'antd';
 
 import type { MatchFormValues } from './NewMatch.type.ts';
 
@@ -29,25 +29,6 @@ export const NewMatchTeams = styled.div`
     @container (min-width: ${SIDE_BY_SIDE_MIN_WIDTH}) {
         grid-template-columns: repeat(2, minmax(0, ${TEAM_MAX_WIDTH}));
         max-width: none;
-    }
-`;
-
-export const NewMatchTeamSizeSegmented = styled(Segmented)`
-    align-self: flex-start;
-
-    &&.ant-segmented-block {
-        align-self: stretch;
-    }
-
-    // antd's large size stops at 36px, too small for a finger
-    && .ant-segmented-item-label {
-        min-height: ${TOUCH_TARGET_SIZE}px;
-        line-height: ${TOUCH_TARGET_SIZE}px;
-    }
-
-    // antd greys it out as on a plain background: unreadable on the yellow in dark mode
-    && .ant-segmented-item-selected.ant-segmented-item-disabled {
-        color: var(--ant-segmented-item-selected-color);
     }
 `;
 
