@@ -35,33 +35,33 @@ haut de « Nouveau match ». Même parcours sur téléphone et sur PC (Q9).
    donne aussi les postes de départ _(défaut)_. « Coup d'envoi » est toujours actif ; s'il manque un joueur, l'erreur
    s'affiche à côté de la case _(défaut)_.
 2. **Jouer**, en plein écran, sans en-tête, menu, fil d'Ariane ni pied de page (Q12). Chaque joueur est une grande zone :
-   un toucher ajoute son but (Q11). Par équipe, en plus petit : « But sans buteur », « Contre son camp » et, en 2 contre 2,
-   « Échanger les postes ».
-3. **Corriger** : la dernière action est écrite en clair (« But de Léa M, 5 - 4 »), à côté de « Annuler », qui la retire
-   sans confirmation, autant de fois que voulu jusqu'au coup d'envoi.
+   un toucher ajoute son but (Q11). Par équipe, en plus petit : « But sans buteur » et « Contre son camp ». En 2 contre 2,
+   un bouton à double flèche, entre les deux joueurs, échange leurs postes.
+3. **Corriger** : la dernière action est écrite en clair sous le score (« But de Léa M (12’) ») ; « Annuler », en haut, la
+   retire sans confirmation, autant de fois que voulu jusqu'au coup d'envoi.
 4. **Finir** : au dixième but, un **bilan** (Q5) montre le score final, les buts de chaque joueur, les buts contre son camp
    et les buts sans buteur. « Enregistrer » envoie le match ; « Annuler le dernier but » ramène au jeu.
 5. **Après** : retour à la composition vide, avec le bandeau de succès de « Nouveau match » et son lien « Historique ». Le
    choix 1 contre 1 ou 2 contre 2 est conservé _(défaut)_.
 
 ```
- [Quitter]              [ ... ]
-          6   -   4
- But de Léa M      [ Annuler ]
-+-- Équipe A --+-- Équipe B --+
-|    Léa M     |    Tom B     |
-|  attaquant   |  attaquant   |
-+--------------+--------------+
-|    Max D     |    Ana R     |
-|  défenseur   |  défenseur   |
-+--------------+--------------+
-| Sans buteur  | Sans buteur  |
-| C. son camp  | C. son camp  |
-| Échanger     | Échanger     |
+ [Quitter]    [ Annuler ] [ ... ]
+            6   -   4
+       But de Léa M (12’)
+   Équipe A    |    Équipe B
++------------+ | +------------+
+|   Léa M    | | |   Tom B    |
+| attaquant  | | | attaquant  |
++----(↑↓)----+ | +----(↑↓)----+
+|   Max D    | | |   Ana R    |
+| défenseur  | | | défenseur  |
++------------+ | +------------+
+[Sans buteur ] | [Sans buteur ]
+[C. son camp ] | [C. son camp ]
 ```
 
-Les libellés sont abrégés dans le croquis ; à l'écran, ils sont entiers. `[ ... ]` contient les actions rares : « Finir avec
-le score seul » et « Abandonner la partie ». « Quitter » ramène à l'accueil et garde la partie _(défaut)_.
+Les libellés sont abrégés dans le croquis ; à l'écran, ils sont entiers. `[ ... ]` contient les actions rares :
+« Enregistrer uniquement le score final » et « Abandonner la partie ». « Quitter » ramène à l'accueil et garde la partie _(défaut)_.
 
 ## Rôles et accès
 
@@ -89,7 +89,7 @@ En tant qu'utilisateur connecté, je veux :
 4. voir le bilan avant de confirmer, afin de repérer une erreur tant qu'elle se corrige ;
 5. retrouver ma partie après un rechargement, une fermeture ou une déconnexion, afin de ne rien perdre ;
 6. renvoyer le match après une coupure, afin qu'il compte une fois et une seule ;
-7. finir avec le score seul quand on a arrêté de noter, afin que le match compte quand même ;
+7. enregistrer uniquement le score final quand on a arrêté de noter, afin que le match compte quand même ;
 8. qu'une partie non enregistrée me soit rappelée, afin de ne pas l'oublier ni la saisir deux fois.
 
 En tant qu'anonyme, je veux savoir qu'il faut un compte **avant** de jouer, afin de ne pas le découvrir à la fin.
@@ -126,8 +126,8 @@ En tant qu'anonyme, je veux savoir qu'il faut un compte **avant** de jouer, afin
 **Limites : 50 actions ou 2 heures**
 
 - Un avertissement permanent apparaît avant chaque limite, sans bloquer le jeu.
-- Limite atteinte sans vainqueur (Q14, Q18) : buts et échanges se bloquent, avec l'explication. Restent « Annuler », « Finir
-  avec le score seul » et « Abandonner ». Après 2 heures, annuler ne permet pas de noter de nouveau.
+- Limite atteinte sans vainqueur (Q14, Q18) : buts et échanges se bloquent, avec l'explication. Restent « Annuler »,
+  « Enregistrer uniquement le score final » et « Abandonner ». Après 2 heures, annuler ne permet pas de noter de nouveau.
 - Un dixième but qui est aussi la 50e action est valable. Une partie finie à temps reste envoyable plus tard : c'est le
   temps des actions qui compte.
 
@@ -144,7 +144,7 @@ En tant qu'anonyme, je veux savoir qu'il faut un compte **avant** de jouer, afin
 - Partie gardée illisible ou contraire aux règles : la page s'ouvre, le dit et propose de l'abandonner _(défaut)_.
 - Stockage refusé ou plein : on prévient que la partie ne survivra pas à un rechargement, sans bloquer _(défaut)_.
 
-**Finir avec le score seul** (Q4, Q14, Q15)
+**Enregistrer uniquement le score final** (Q4, Q14, Q15)
 
 - Possible à tout moment avant le premier envoi, à une limite et après un refus (`400`). Jamais après un envoi en direct
   sans réponse.
@@ -217,7 +217,7 @@ Aucun match de test en production. Aucun vrai téléphone n'est exigé (Q9).
 - [ ] Le bilan donne les bons totaux : prouvé par test unitaire ; moyens : aucun.
 - [ ] Les temps restent entiers et jamais décroissants, horloge reculée ou page rechargée : prouvé par test unitaire ;
       moyens : aucun.
-- [ ] Avertissement avant chaque limite, puis blocage à 50 actions ou 2 heures avec « Finir avec le score seul » ; un dixième
+- [ ] Avertissement avant chaque limite, puis blocage à 50 actions ou 2 heures avec « Enregistrer uniquement le score final » ; un dixième
       but en 50e action passe : prouvé par tests unitaire et de composant, horloge simulée ; moyens : aucun.
 - [ ] L'écran allumé est demandé pendant le jeu, relâché au bilan, en quittant et à 2 heures, redemandé au retour sur
       l'onglet ; un refus ne gêne pas la partie : prouvé par test de composant ; moyens : aucun.
@@ -247,7 +247,7 @@ Aucun match de test en production. Aucun vrai téléphone n'est exigé (Q9).
       réseau coupé après le départ de la requête ; moyens : services locaux.
 - [ ] Un double appui sur « Enregistrer » ne crée qu'un match : prouvé par test de composant et navigateur ; moyens :
       services locaux.
-- [ ] « Finir avec le score seul » préremplit « Nouveau match » sans rien dans l'adresse, y compris après rechargement ;
+- [ ] « Enregistrer uniquement le score final » préremplit « Nouveau match » sans rien dans l'adresse, y compris après rechargement ;
       revenir retrouve la partie, enregistrer l'efface : prouvé par test de composant et navigateur ; moyens : services
       locaux.
 - [ ] Après un score seul sans réponse, le déroulé ne peut plus partir, même après rechargement : prouvé par test de
@@ -291,6 +291,16 @@ Aucun match de test en production. Aucun vrai téléphone n'est exigé (Q9).
 - **Score seul par « Nouveau match » prérempli** (Q4, Q14) : un seul mécanisme pour l'arrêt volontaire, les limites et le
   refus ; la partie n'est effacée qu'une fois le match enregistré (Q15).
 - **Bilan avant l'envoi** (Q5) : dernière occasion de corriger.
+- **Libellé « Enregistrer uniquement le score final »** (ajouté à la planification) : remplace « score seul » dans l'interface. La
+  confirmation ajoute « Vous pourrez vérifier le score avant de l’enregistrer. »
+- **Rappel en bandeau défilant en haut de page** (ajouté à la planification) : comme le bandeau d'un match enregistré, avec
+  « Reprendre » fixe à droite. Le texte défile sur mobile et reste fixe sur PC ou si les animations sont réduites.
+- **Échange de postes par une icône** (ajouté à la planification) : un bouton arrondi, plus large que haut, à double flèche, entre les deux joueurs de
+  l'équipe, remplace le bouton « Échanger les postes » du croquis. Ce texte reste son nom accessible.
+- **« Annuler » dans la barre du haut** (ajouté à la planification) : la dernière action s'écrit sous le score, avec la minute
+  entamée, comme au foot (« But de Léa M (12’) »), sans répéter le score. Pas de chronomètre pour autant.
+- **Bilan comme un résultat de foot** (ajouté à la planification) : une ligne par buteur avec son nombre de buts, « (csc) »
+  pour un but contre son camp, du côté de l'équipe qui en profite. Un joueur sans but n'apparaît pas.
 - **Renvoi à la main et partie verrouillée** (Q7, Q8) : ce qui est enregistré est toujours ce qui est affiché.
 - **Vues PC et mobile, prouvées sur PC** (Q9) : « d'une main » reste une règle de conception.
 - **Page à part, plein écran, un toucher par but** (Q10 à Q12) ; **rappel sur deux pages** (Q13).
