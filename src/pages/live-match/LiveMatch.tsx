@@ -1,13 +1,16 @@
 import { App, Result, Typography } from 'antd';
 import { useState } from 'react';
 
+import { DialogFooter } from '../../components/dialog-footer/DialogFooter.style.tsx';
 import { WithProtectionRoute } from '../../components/withProtectionRoute/WithProtectionRoute.tsx';
 import { keptLiveMatchStore } from '../../hooks/keptLiveMatchStore.ts';
 import { useKeptLiveMatch } from '../../hooks/useKeptLiveMatch.ts';
-import { getLiveScore } from '../../utils/live-match/liveMatch.ts';
+import { getLiveScore, getWinner } from '../../utils/live-match/liveMatch.ts';
 import type { TeamSize } from '../../utils/matchEntry.ts';
 import { Composition } from './components/composition/Composition.tsx';
-import { LiveMatchAbandonButton, LiveMatchDialogFooter } from './LiveMatch.style.tsx';
+import { GameHeader } from './components/game-header/GameHeader.tsx';
+import { PlayScreen } from './components/play-screen/PlayScreen.tsx';
+import { LiveMatchAbandonButton } from './LiveMatch.style.tsx';
 
 const { Text } = Typography;
 
@@ -27,9 +30,9 @@ export const LiveMatch = () => {
             okButtonProps: { danger: true },
             cancelText: 'Annuler',
             footer: (buttons) => (
-                <LiveMatchDialogFooter wrap gap="small" justify="end">
+                <DialogFooter wrap gap="small" justify="end">
                     {buttons}
-                </LiveMatchDialogFooter>
+                </DialogFooter>
             ),
             onOk: () => {
                 // Another tab may have started a new match meanwhile
@@ -57,12 +60,19 @@ export const LiveMatch = () => {
                 />
             );
         case 'kept': {
-            const score = getLiveScore(kept.match.events);
+            const { match } = kept;
+
+            if (!getWinner(match.events)) return <PlayScreen key={match.id} match={match} />;
+
+            const score = getLiveScore(match.events);
 
             return (
-                <Text>
-                    Partie en cours : {score.A} - {score.B}
-                </Text>
+                <>
+                    <GameHeader match={match} />
+                    <Text>
+                        Partie terminée : {score.A} - {score.B}
+                    </Text>
+                </>
             );
         }
     }

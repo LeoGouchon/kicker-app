@@ -122,22 +122,27 @@ const getPlayerLabel = ({ players }: KeptLiveMatch, playerId: string | null): st
 
 export const getMatchMinute = (elapsedMs: number): number => Math.max(1, Math.ceil(elapsedMs / MINUTE_MS));
 
-export const describeLastAction = (match: KeptLiveMatch): string | undefined => {
+export const nameLastAction = (match: KeptLiveMatch): string | undefined => {
     const event = match.events.at(-1);
 
     if (!event) return undefined;
 
     const label = getPlayerLabel(match, event.playerId);
-    const minute = `(${getMatchMinute(event.elapsedMs)}’)`;
 
     switch (event.type) {
         case 'GOAL':
-            return label ? `But de ${label} ${minute}` : `But sans buteur, équipe ${event.team} ${minute}`;
+            return label ? `But de ${label}` : `But sans buteur, équipe ${event.team}`;
         case 'OWN_GOAL':
-            return `But contre son camp de ${label} ${minute}`;
+            return `But contre son camp de ${label}`;
         case 'POSITION_SWAP':
-            return `Échange de postes, équipe ${event.team} ${minute}`;
+            return `Échange de postes, équipe ${event.team}`;
     }
+};
+
+export const describeLastAction = (match: KeptLiveMatch): string | undefined => {
+    const event = match.events.at(-1);
+
+    return event && `${nameLastAction(match)} (${getMatchMinute(event.elapsedMs)}’)`;
 };
 
 export const getMatchSummary = (match: KeptLiveMatch): Record<TeamSide, SummaryLine[]> => {

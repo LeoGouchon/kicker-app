@@ -13,6 +13,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 4** : faite. Commit `feat(live-match): keep the live match on the device`. Vérification : lint, build, tests (971 passés, 2 ignorés) ok.
 - **Tâche 5** : faite. Commit `feat(live-match): add the call that saves a live match`. Vérification : lint, build, tests (971 passés, 2 ignorés) ok.
 - **Tâche 6** : faite. Commit `feat(live-match): add the page and the choice of players`. Vérification : lint, build, tests (986 passés, 2 ignorés) ok.
+- **Tâche 7** : faite. Commit `feat(live-match): add the full-screen game`. Vérification : lint, build, tests (1033 passés, 2 ignorés) ok.
 
 ## Décisions
 
@@ -29,6 +30,12 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 6** : pour une partie illisible, le bouton de renoncement est « Annuler » (« Continuer la partie » serait faux), et l'effacement n'a lieu que si elle est toujours illisible à la confirmation, sinon une partie commencée dans un autre onglet serait perdue.
 - **Tâche 6** : panneau fermé avec tous les joueurs choisis → le focus va sur « Coup d'envoi » ; le plan ne le précisait pas.
 - **Tâche 6** : `crypto.randomUUID()` n'existe qu'en HTTPS ou sur `localhost` ; le coup d'envoi échoue donc depuis un téléphone sur `http://<ip locale>`. Sans effet en production.
+- **Tâche 7** : `src/AppContent.test.tsx` tourne dans le pool de vitest par défaut, car le pool rapide ne charge pas `@ant-design/icons`.
+- **Tâche 7** : `useAbandonLiveMatch` est en `.tsx` (il contient du JSX), et le pied de dialogue commun passe dans `src/components/dialog-footer/` au lieu d'une troisième copie.
+- **Tâche 7** : `nameLastAction` est ajouté à `liveMatch.ts` pour nommer « Annuler : But de Léa M » sans la minute.
+- **Tâche 7** : pendant le choix du fautif, « Quitter » et « Autres actions » restent actifs, alors que le plan ne garde que les deux joueurs et « Annuler » ; rien n'est perdu et on peut toujours sortir.
+- **Tâche 7** : les deux limites atteintes à la fois n'affichent que celle des 2 heures, car annuler n'y change rien.
+- **Tâche 7** : `100dvh` est un minimum et non une hauteur fixe, pour qu'un écran très bas défile au lieu de couper le contenu. La tenue à 360 × 640 px est calculée, pas encore vue en navigateur.
 
 ## Raccourcis
 

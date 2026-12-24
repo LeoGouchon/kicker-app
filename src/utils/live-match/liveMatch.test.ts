@@ -15,6 +15,7 @@ import {
     getPositions,
     getTimeLimit,
     getWinner,
+    nameLastAction,
     recordAction,
     toLiveMatchPayload,
     undoLastAction,
@@ -276,6 +277,16 @@ describe('limits', () => {
         [7_200_001, 'reached'],
     ])('returns the level for %i ms', (elapsedMs, expected) => {
         expect(getTimeLimit(elapsedMs)).toBe(expected);
+    });
+});
+
+describe('nameLastAction', () => {
+    it('returns the action without its minute', () => {
+        expect(nameLastAction(playAt(buildLiveMatch(), [[GOAL_A1, 673_000]]))).toBe('But de A1');
+    });
+
+    it('returns undefined before the first action', () => {
+        expect(nameLastAction(buildLiveMatch())).toBeUndefined();
     });
 });
 

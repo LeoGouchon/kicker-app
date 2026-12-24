@@ -95,4 +95,9 @@ Les pages sans Sider, Header et Breadcrumb sont listées en dur dans `AppContent
 `AUTH_LOGOUT_CALLBACK`, `INVITE`). Elles utilisent en général `src/components/fullscreenPage/FullscreenPage.tsx`.
 Ajouter une page de ce type demande de compléter cette liste.
 
+`LIVE_MATCH` ne passe en plein écran que **selon la partie gardée sur l'appareil** (`useKeptLiveMatch`) : pendant la partie et
+son bilan, mais ni pendant le choix des joueurs, ni si l'envoi du score seul est resté sans réponse (`score-unknown`).
+`AppContent` retire alors `Sider`, `Header`, `AppBreadcrumb` et `Footer` **dans le même retour JSX** : un autre arbre remonterait
+la page au coup d'envoi et après l'enregistrement, et elle perdrait son état.
+
 Pas-à-pas pour ajouter une page : [../process/add-a-page.md](../process/add-a-page.md).

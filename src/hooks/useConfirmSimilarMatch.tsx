@@ -1,10 +1,10 @@
 import { App, Flex, Typography } from 'antd';
 
+import { DialogFooter } from '../components/dialog-footer/DialogFooter.style.tsx';
 import { formatTimeSince } from '../components/matchLine/MatchLine.utils.tsx';
 import type { CreateMatchPayload, Match } from '../types/Match.type.ts';
 import { findSimilarMatch, formatMatchSummary } from '../utils/matchEntry.ts';
 import { useFetchLatestMatches } from './useApiEndPoint/useMatch.ts';
-import { SimilarMatchDialogFooter } from './useConfirmSimilarMatch.style.tsx';
 
 const { Text } = Typography;
 
@@ -29,9 +29,9 @@ export const useConfirmSimilarMatch = (
             okText: 'Enregistrer quand même',
             cancelText: 'Annuler',
             footer: (buttons) => (
-                <SimilarMatchDialogFooter wrap gap="small" justify="end">
+                <DialogFooter wrap gap="small" justify="end">
                     {buttons}
-                </SimilarMatchDialogFooter>
+                </DialogFooter>
             ),
             // Otherwise pressing Enter twice in the form would also confirm the duplicate
             focusable: { autoFocusButton: 'cancel' },

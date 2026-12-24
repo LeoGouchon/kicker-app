@@ -39,7 +39,7 @@ describe('LiveMatch', () => {
             );
             renderLiveMatch(authState);
 
-            expect(screen.getByText('Partie en cours : 1 - 0')).toBeInTheDocument();
+            expect(screen.getByText('1 - 0')).toBeInTheDocument();
             expect(screen.queryByText("Coup d'envoi")).not.toBeInTheDocument();
             expect(screen.queryByText('Connexion requise')).not.toBeInTheDocument();
         }

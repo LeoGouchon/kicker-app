@@ -105,7 +105,7 @@ describe('Composition', () => {
 
         await user.click(getKickOff());
 
-        expect(await screen.findByText('Partie en cours : 0 - 0')).toBeInTheDocument();
+        expect(await screen.findByText('0 - 0')).toBeInTheDocument();
         expect(getKeptContent().players).toStrictEqual({
             playerA1: { id: 'lea', label: 'Léa M' },
             playerA2: { id: 'max', label: 'Max D' },
@@ -121,7 +121,7 @@ describe('Composition', () => {
 
         await user.click(getKickOff());
 
-        await screen.findByText('Partie en cours : 0 - 0');
+        await screen.findByText('0 - 0');
         expect(getKeptContent()).toStrictEqual({
             version: 1,
             id: MATCH_ID,

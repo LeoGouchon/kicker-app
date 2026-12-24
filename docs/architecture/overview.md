@@ -44,7 +44,8 @@ Stack, assemblage de l'application au démarrage et rôle de chaque dossier de `
   `AppContent.tsx`) ;
 - **avec shell** pour tout le reste : `Sider` (desktop), `Header`, `AppBreadcrumb`, contenu routé et `Footer`, avec
   une largeur max de 1440 px. Un emplacement vide entre `Header` et contenu reçoit les alertes de la page
-  (`components/page-alert/PageAlert.tsx`, par un portail).
+  (`components/page-alert/PageAlert.tsx`, par un portail). Sur `ROUTES.LIVE_MATCH`, ce même layout masque son shell tant
+  qu'une partie est gardée sur l'appareil (voir [routing.md](routing.md#pages-plein-écran)).
 
 ## Rôle des dossiers de `src/`
 
