@@ -9,6 +9,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 
 - **Tâche 1** : faite. Commit `refactor(new-match): share match entry rules and components`. Vérification : lint, build, tests (780 passés, 2 ignorés) ok.
 - **Tâche 2** : faite. Commit `refactor(new-match): share player placement and similar match check`. Vérification : lint, build, tests (821 passés, 2 ignorés) ok.
+- **Tâche 3** : faite. Commit `feat(live-match): add the rules of a live match`. Vérification : lint, build, tests (821 passés, 2 ignorés) ok.
 
 ## Décisions
 

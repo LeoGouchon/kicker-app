@@ -25,3 +25,20 @@ export type CreateMatchPayload = {
     player1BId: string;
     player2BId?: string;
 };
+
+export type LiveMatchEvent = {
+    type: 'GOAL' | 'OWN_GOAL' | 'POSITION_SWAP';
+    // For an own goal, the team that gets the goal
+    team: 'A' | 'B';
+    playerId: string | null;
+    elapsedMs: number;
+};
+
+export type LiveMatch = {
+    id: string;
+    startingAttackerAId: string | null;
+    startingAttackerBId: string | null;
+    events: LiveMatchEvent[];
+};
+
+export type CreateLiveMatchPayload = CreateMatchPayload & { live: LiveMatch };
