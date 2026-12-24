@@ -138,7 +138,7 @@ En tant qu'anonyme, je veux savoir qu'il faut un compte **avant** de jouer, afin
 - Quitter, recharger ou fermer ne demande rien et ne perd rien. Rouvrir `/live-match` ramène au jeu ou au bilan.
 - **Une seule entrée de menu** (décidée à l'implémentation) : « Nouveau match ». Le direct s'ouvre depuis un bouton de cette page ou
   depuis l'accueil ; cela remplace l'entrée « Match en direct » décrite plus haut.
-- **Modale de choix** (ajoutée à l'implémentation, demande de l'utilisateur) : revenir par « Commencer un match en direct » (accueil) ou « Noter un
+- **Modale de choix** (ajoutée à l'implémentation, demande de l'utilisateur) : revenir par « Jouer en direct » (accueil) ou « Noter un
   match en direct » avec une partie gardée demande de la continuer ou de l'abandonner. « Reprendre » et recharger ne demandent rien.
 - **Rappel** (Q13) sur l'accueil et sur « Nouveau match » : « Match en direct non enregistré, 6 - 4 » et « Reprendre », même
   sans connexion, sans nom de joueur ni de compte, sans croix _(défaut)_.

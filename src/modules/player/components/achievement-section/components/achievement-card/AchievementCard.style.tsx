@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Badge, Card, Flex, Typography } from 'antd';
+import { Card, Flex, Typography } from 'antd';
 
 import { RarityBadge } from '../../../../../../components/rarity-badge/RarityBadge.style.tsx';
 import { getRarityTint, getTopSurfaceGradient } from '../../../../../../components/rarity-badge/RarityBadge.utils.tsx';
@@ -85,25 +85,6 @@ export const AchievementCardBadge = styled(RarityBadge)`
     width: var(--ant-control-height);
     height: var(--ant-control-height);
     font-size: var(--ant-font-size-lg);
-`;
-
-// Straddles the top edge of the card, on the left
-export const AchievementCardNewBadge = styled(Badge)`
-    && {
-        position: absolute;
-        z-index: 1;
-        top: 0;
-        left: var(--ant-padding-sm);
-        transform: translateY(-50%);
-    }
-
-    // antd fills the count with colorError (terracotta = negative only) and has no token for it; an achievement must
-    // not use the inverted ink fill of the 1st place either, so the badge is an ink outline on the container.
-    && .ant-badge-count {
-        background: var(--ant-color-bg-container);
-        color: var(--ant-color-text);
-        box-shadow: 0 0 0 var(--ant-line-width) var(--ant-color-text);
-    }
 `;
 
 // Name and label read as one heading: tight lines, kept clear of the badge

@@ -21,7 +21,7 @@ describe('Dashboard', () => {
         keptLiveMatchStore.start(buildLiveMatch());
         const { user } = renderWithProviders(<Dashboard />);
 
-        await user.click(screen.getByRole('button', { name: 'Commencer un match en direct' }));
+        await user.click(screen.getByRole('button', { name: /^Jouer en direct/ }));
 
         expect(await screen.findByRole('dialog', { name: 'Continuer la partie en cours ?' })).toBeInTheDocument();
         expect(keptLiveMatchStore.get().status).toBe('kept');

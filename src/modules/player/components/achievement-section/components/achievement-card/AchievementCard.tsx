@@ -3,6 +3,7 @@ import { Flex, Progress, Typography } from 'antd';
 import type { KeyboardEvent } from 'react';
 
 import { Glyph } from '../../../../../../components/glyph/Glyph.tsx';
+import { NewBadge } from '../../../../../../components/new-badge/NewBadge.style.tsx';
 import {
     RarityBadgeGauge,
     RarityBadgeGlyph,
@@ -19,7 +20,6 @@ import {
     AchievementCardIcon,
     AchievementCardIconClip,
     AchievementCardLine,
-    AchievementCardNewBadge,
     AchievementCardWrapper,
 } from './AchievementCard.style.tsx';
 
@@ -110,9 +110,7 @@ export const AchievementCard = ({ achievement, isCompact, onOpen }: AchievementC
                     isCompact={isCompact}
                 />
             </AchievementCardIconClip>
-            {hasRecentUnlock && (
-                <AchievementCardNewBadge count="Nouveau" size="small" title="Niveau obtenu ces 7 derniers jours" />
-            )}
+            {hasRecentUnlock && <NewBadge count="Nouveau" size="small" title="Niveau obtenu ces 7 derniers jours" />}
             {isCompact ? (
                 <AchievementCardCompactBody vertical>
                     {/* The heading on the left, the level and its score on the right: the heading gives way first */}

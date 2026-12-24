@@ -15,6 +15,7 @@ import {
     DashboardCardTitle,
     DashboardGrid,
     DashboardGridContainer,
+    DashboardNewBadge,
     DashboardPrimaryCardTitle,
 } from './Dashboard.style.tsx';
 
@@ -35,12 +36,11 @@ export const Dashboard = () => {
                 <DashboardGrid>
                     <DashboardActions>
                         <DashboardCard tone="forest" onActivate={openLiveMatch}>
-                            <DashboardPrimaryCardTitle level={4}>
-                                Commencer un match en direct
-                            </DashboardPrimaryCardTitle>
+                            <DashboardPrimaryCardTitle level={4}>Jouer en direct</DashboardPrimaryCardTitle>
+                            <DashboardNewBadge count="Nouveau" size="small" />
                         </DashboardCard>
                         <DashboardCard onActivate={() => handleCardClick(ROUTES.NEW_MATCH)}>
-                            <DashboardCardTitle level={4}>Enregistrer le résultat d'un match</DashboardCardTitle>
+                            <DashboardCardTitle level={4}>Saisir un score</DashboardCardTitle>
                         </DashboardCard>
                         <DashboardCard onActivate={() => handleCardClick(ROUTES.STATS_HELPER)}>
                             <DashboardCardTitle level={4}>Comprendre les points</DashboardCardTitle>

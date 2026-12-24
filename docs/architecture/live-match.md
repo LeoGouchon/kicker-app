@@ -115,7 +115,7 @@ const update = (id: string, change: (match: KeptLiveMatch) => KeptLiveMatch | un
 ## Revenir sur une partie en cours
 
 Le menu n'a pas d'entrée propre au direct : « Nouveau match » reste en surbrillance sur `/live-match` (`getMenuPath`).
-« Noter un match en direct » (« Nouveau match ») et « Commencer un match en direct » (accueil) passent par `useOpenLiveMatch`. Si une partie est
+« Noter un match en direct » (« Nouveau match ») et « Jouer en direct » (accueil) passent par `useOpenLiveMatch`. Si une partie est
 gardée, une modale rappelle les joueurs et le score, et propose de la continuer ou de l'abandonner ; la fermer ne change rien. Elle ne s'ouvre pas pour une partie
 illisible ou en `score-unknown` : la page a déjà ses propres choix. « Reprendre », dans le rappel, l'adresse directe et un
 rechargement ramènent à la partie sans rien demander.

@@ -60,9 +60,10 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 12** : `overview.md` et `testing.md` sont aussi mis à jour (store de la partie, dossier `pages/`, setup des tests), car ils n'étaient plus vrais.
 - **Retour utilisateur** : les cases des joueurs étaient restées neutres alors que la maquette les montre en vert forêt ; le plan ne citait pas cette couleur. Elles lisent maintenant `--kicker-player-zone-*`, avec un contour jaune pendant le choix du fautif.
 - **Retour utilisateur** : revenir par « Nouveau match » ou l'accueil avec une partie gardée ouvre une modale (joueurs, score, « Abandonner » et « Continuer » côte à côte). « Reprendre » et recharger ne demandent rien. Échap et la croix ne perdent rien. Le brief est complété.
-- **Retour utilisateur** : sur l'accueil, la carte vert forêt devient « Commencer un match en direct », sur la même ligne que les deux autres actions, un tiers chacune ; « Enregistrer le résultat d'un match » (ancien « Enregistrer un nouveau match ») passe en fond clair.
+- **Retour utilisateur** : sur l'accueil, la carte vert forêt devient « Jouer en direct », sur la même ligne que les deux autres actions, un tiers chacune ; « Saisir un score » (ancien « Enregistrer un nouveau match ») passe en fond clair.
 - **Retour utilisateur** : cases des joueurs plus hautes, 96 px au moins (64 px une fois la limite atteinte, où elles sont inactives). La place libre est partagée entre le score et les équipes au lieu de deux moitiés égales : 115 px à 320 × 568, 133 px à 360 × 640 (83 avant), sans défilement.
 - **Retour utilisateur** : deux lignes du menu servaient à enregistrer un match. « Match en direct » est retiré du menu ; sur « Nouveau match », le lien devient un bouton, et le fil d'Ariane du direct passe par cette page.
+- **Retour utilisateur** : la carte « Jouer en direct » porte le badge « Nouveau » des succès, déplacé dans `src/components/new-badge/`. Il est à retirer à la main (inscrit en dette).
 
 ## Raccourcis
 
