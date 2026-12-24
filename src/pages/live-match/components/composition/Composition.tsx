@@ -64,7 +64,16 @@ const CompositionTeamSlots = ({ team, teamSize, labels, onOpenSlot }: Compositio
                     <CompositionPlayerFormItem
                         key={slot}
                         name={slot}
-                        rules={[{ required: true, message: 'Veuillez choisir un joueur' }]}
+                        rules={[
+                            { required: true, message: 'Veuillez choisir un joueur' },
+                            {
+                                // The name is kept with the match: without it, the player cannot be shown
+                                validator: (_, playerId?: string) =>
+                                    playerId && !labels.has(playerId)
+                                        ? Promise.reject(new Error('Joueur introuvable, choisissez-le de nouveau'))
+                                        : Promise.resolve(),
+                            },
+                        ]}
                         // Only at kick-off: removing a player is not a mistake yet
                         validateTrigger={[]}
                     >
@@ -97,13 +106,18 @@ export const Composition = ({ initialTeamSize, draftRef }: CompositionProps) => 
     const values: MatchDraft = Form.useWatch([], form) ?? initialValues;
     const { teamSize } = values;
     useImperativeHandle(draftRef, () => values);
-    const { data: players = [] } = useGetAllPlayers();
-    const { data: latestMatches } = useGetMatches(LATEST_MATCHES_PARAMS);
+    const { data: players = [], isFetching: arePlayersFetching } = useGetAllPlayers();
+    const { data: latestMatches, isFetching: areMatchesFetching } = useGetMatches(LATEST_MATCHES_PARAMS);
     const kickOffButtonRef = useRef<HTMLButtonElement>(null);
 
     // Same names as in the panel, players of the latest matches included
     const { latest, others } = buildPlayerChoices(players, latestMatches?.content ?? []);
     const labels = new Map([...latest, ...others].map(({ id, label }) => [id, label]));
+    const isMissingName = getPlayerSlots(teamSize).some((slot) => {
+        const playerId = values[slot];
+
+        return !!playerId && !labels.has(playerId);
+    });
 
     const { activeSlot, isPanelOpen, openSlot, selectPlayer, removePlayer, closePanel } = usePlayerPlacement(
         form,
@@ -133,10 +147,13 @@ export const Composition = ({ initialTeamSize, draftRef }: CompositionProps) => 
         if (!user) return;
 
         const keptPlayers: KeptLiveMatch['players'] = {};
-        getPlayerSlots(submittedValues.teamSize).forEach((slot) => {
+        for (const slot of getPlayerSlots(submittedValues.teamSize)) {
             const id = submittedValues[slot];
-            if (id) keptPlayers[slot] = { id, label: labels.get(id) ?? `Joueur ${getPosition(slot)}` };
-        });
+            const label = id && labels.get(id);
+            // Already refused by the rules of the form
+            if (!id || label === undefined) return;
+            keptPlayers[slot] = { id, label };
+        }
 
         // The next match starts from empty slots
         void navigate(ROUTES.LIVE_MATCH, { replace: true, state: null });
@@ -177,6 +194,7 @@ export const Composition = ({ initialTeamSize, draftRef }: CompositionProps) => 
                             type="primary"
                             htmlType="submit"
                             block={isMobile}
+                            loading={isMissingName && (arePlayersFetching || areMatchesFetching)}
                         >
                             Coup d'envoi
                         </CompositionKickOffButton>
