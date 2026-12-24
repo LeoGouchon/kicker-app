@@ -1,6 +1,6 @@
 # Journal d'exécution : Match en direct
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -61,8 +61,21 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 
 ## Raccourcis
 
-Chaque commentaire `shortcut:` laissé dans le code :
+Chaque commentaire `shortcut:` laissé dans le code : aucun.
 
 ## Bilan
 
-À remplir quand toutes les tâches sont faites.
+- **Jouer et garder** : `/live-match` permet de choisir les joueurs, de noter la partie en plein écran, de corriger et de voir
+  le bilan. La partie survit à un rechargement et se partage entre onglets.
+- **Envoyer** : un seul match enregistré, avec une conduite pour chaque réponse du serveur ; à défaut, le score seul passe par
+  « Nouveau match » prérempli. Un rappel s'affiche sur l'accueil et « Nouveau match ».
+- **Taille** : environ 3 000 lignes ajoutées hors tests, contre 1 500 à 2 000 estimées au plan.
+
+À regarder en priorité à la vérification :
+
+1. **Rien n'a été vu en navigateur** : l'écran de jeu à 360 × 640 px (alerte de limite avec son bouton comprise), le bilan avec des noms
+   longs, le défilement du rappel, les deux thèmes.
+2. **L'envoi avec les services locaux** : coupure après le départ de la requête puis renvoi (`409`), double appui, déroulé en
+   base, session perdue en cours de partie, autre compte.
+3. **Le score seul** : API coupée après l'envoi, rechargement, deux onglets.
+4. **Le focus** après un abandon confirmé (dette à confirmer).
