@@ -506,3 +506,53 @@ refuses` ; écran allumé : demandé, relâché, redemandé, refusé, coupé à 
 
 Restent à la phase Vérifier, avec les services locaux : les critères « navigateur » du brief, la lecture SQL du déroulé, la tenue de
 l'écran à 360 × 640 px et 1280 px dans les deux thèmes, et la veille du PC (checklist de l'utilisateur).
+
+## Corrections après vérification
+
+Problèmes trouvés à la phase Vérifier ([4-verification.md](4-verification.md), section **Revue de code**). Les contraintes globales
+s'appliquent. Chaque tâche commence par le test qui échoue.
+
+### Tâche 13 : ne pas effacer la partie gardée quand un autre match est enregistré
+
+**Fichiers** : modifier `N/hooks/useSubmitMatch.tsx`, `N/NewMatch.tsx`, `N/NewMatch.utils.tsx`, `docs/architecture/live-match.md`.
+
+**Interfaces** :
+
+- `hasSamePlayers(match: KeptLiveMatch, payload: CreateMatchPayload): boolean` dans `NewMatch.utils.tsx` : mêmes joueurs dans chaque
+  équipe, sans tenir compte de l'ordre dans l'équipe.
+- Avec une partie préremplie et des joueurs différents, une fenêtre demande, avant la recherche d'un match similaire : « Ce match
+  remplace-t-il la partie en direct ? ». « Remplacer la partie » → score seul, comme aujourd'hui ; « C'est un autre match » → saisie
+  ordinaire : la partie gardée n'est ni verrouillée ni effacée, quelle que soit la réponse. Échap et la croix n'envoient rien.
+
+- [ ] **Étape 1** : tests : `asks before another match replaces the kept one` ; `leaves the kept match alone when it is another match`
+      (succès et échec réseau) ; `ends the kept match when the match replaces it` ; `sends nothing when the question is closed` ;
+      `asks nothing when the players are the same`, postes échangés compris ; `it.each` de `hasSamePlayers`.
+- [ ] **Étape 2** : fonction, fenêtre et envoi. Une seule fenêtre à la fois sur un double appui (le verrou est pris avant).
+- [ ] **Étape 3** : décrire la question dans `live-match.md`. Vérifier, puis commit
+      `fix(live-match): keep the live match when another match is saved`.
+
+### Tâche 14 : garder les joueurs choisis sans connexion
+
+**Fichiers** : modifier `P/LiveMatch.tsx`, `P/LiveMatch.test.tsx`.
+
+- [ ] **Étape 1** : test : `gives the chosen players back to an anonymous visitor` (« Score final » → « En direct » → « Score final »).
+- [ ] **Étape 2** : quand `Composition` n'est pas affichée, `getDraft` rend le brouillon reçu (`useMatchDraft()`).
+- [ ] **Étape 3** : vérifier, puis commit `fix(live-match): keep the chosen players when signed out`.
+
+### Tâche 15 : pas de coup d'envoi sans le nom des joueurs
+
+**Fichiers** : modifier `P/components/composition/Composition.tsx`, `Composition.test.tsx`.
+
+- [ ] **Étape 1** : tests : `waits for the names before the kick-off` ; `asks to choose again a player whose name could not be loaded`.
+- [ ] **Étape 2** : « Coup d'envoi » est en chargement tant qu'un joueur choisi n'a pas de nom et que les listes se chargent. Listes
+      arrivées ou en échec sans ce nom : erreur sur la case, « Joueur introuvable, choisissez-le de nouveau ». Supprimer le repli
+      `Joueur N`.
+- [ ] **Étape 3** : vérifier, puis commit `fix(live-match): wait for the player names before the kick-off`.
+
+### Tâche 16 : ne pas remettre les joueurs d'un match enregistré
+
+**Fichiers** : modifier `N/NewMatch.tsx`, `N/NewMatch.saving.test.tsx`.
+
+- [ ] **Étape 1** : test : `stays empty after a reload once the match is saved`, page ouverte par l'onglet « Score final ».
+- [ ] **Étape 2** : dans `emptyEntry`, retirer le brouillon de l'état du routeur, comme `Composition` au coup d'envoi.
+- [ ] **Étape 3** : vérifier, puis commit `fix(new-match): forget the chosen players once the match is saved`.

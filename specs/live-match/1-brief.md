@@ -156,6 +156,8 @@ En tant qu'anonyme, je veux savoir qu'il faut un compte **avant** de jouer, afin
   l'est que si une équipe a 10 ; sinon il reste à choisir, le dernier score noté étant rappelé _(défaut)_. Rien ne passe
   par l'adresse de la page. Un joueur qui n'existe plus est à choisir de nouveau _(défaut)_.
 - « Nouveau match » garde ses règles, code d'accès sans connexion compris _(défaut)_.
+- **Joueurs changés** (décidé à la vérification) : si les joueurs du match prérempli ne sont plus ceux de la partie, l'app demande
+  si ce match remplace la partie. Sinon, il part comme une saisie ordinaire et la partie reste gardée.
 - La partie n'est effacée qu'une fois ce match enregistré. Avant tout envoi, recharger garde le préremplissage et
   « Reprendre » ramène à la partie. Un refus certain (`400`, `401`) ne change rien à cela.
 - **Envoi du score seul sans réponse** : le déroulé ne peut plus partir, même après un rechargement. Le rappel propose

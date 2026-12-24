@@ -32,31 +32,35 @@ Le résultat est un match ordinaire : historique, ELO, classements et succès co
 
 ```json
 {
-  "player1AId": "<A1>", "player2AId": "<A2>", "player1BId": "<B1>", "player2BId": "<B2>",
-  "scoreA": 10, "scoreB": 4,
-  "live": {
-    "id": "<UUID créé au coup d'envoi>",
-    "startingAttackerAId": "<A1>",
-    "startingAttackerBId": "<B1>",
-    "events": [
-      { "type": "GOAL", "team": "A", "playerId": "<A1>", "elapsedMs": 1000 },
-      { "type": "POSITION_SWAP", "team": "A", "playerId": null, "elapsedMs": 2000 },
-      { "type": "GOAL", "team": "A", "playerId": "<A1>", "elapsedMs": 3000 },
-      { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 4000 },
-      { "type": "OWN_GOAL", "team": "B", "playerId": "<A1>", "elapsedMs": 5000 },
-      { "type": "GOAL", "team": "B", "playerId": null, "elapsedMs": 6000 },
-      { "type": "POSITION_SWAP", "team": "B", "playerId": null, "elapsedMs": 7000 },
-      { "type": "GOAL", "team": "B", "playerId": "<B1>", "elapsedMs": 8000 },
-      { "type": "GOAL", "team": "B", "playerId": "<B2>", "elapsedMs": 9000 },
-      { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10000 },
-      { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10001 },
-      { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10002 },
-      { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10003 },
-      { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10004 },
-      { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10005 },
-      { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10006 }
-    ]
-  }
+    "player1AId": "<A1>",
+    "player2AId": "<A2>",
+    "player1BId": "<B1>",
+    "player2BId": "<B2>",
+    "scoreA": 10,
+    "scoreB": 4,
+    "live": {
+        "id": "<UUID créé au coup d'envoi>",
+        "startingAttackerAId": "<A1>",
+        "startingAttackerBId": "<B1>",
+        "events": [
+            { "type": "GOAL", "team": "A", "playerId": "<A1>", "elapsedMs": 1000 },
+            { "type": "POSITION_SWAP", "team": "A", "playerId": null, "elapsedMs": 2000 },
+            { "type": "GOAL", "team": "A", "playerId": "<A1>", "elapsedMs": 3000 },
+            { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 4000 },
+            { "type": "OWN_GOAL", "team": "B", "playerId": "<A1>", "elapsedMs": 5000 },
+            { "type": "GOAL", "team": "B", "playerId": null, "elapsedMs": 6000 },
+            { "type": "POSITION_SWAP", "team": "B", "playerId": null, "elapsedMs": 7000 },
+            { "type": "GOAL", "team": "B", "playerId": "<B1>", "elapsedMs": 8000 },
+            { "type": "GOAL", "team": "B", "playerId": "<B2>", "elapsedMs": 9000 },
+            { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10000 },
+            { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10001 },
+            { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10002 },
+            { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10003 },
+            { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10004 },
+            { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10005 },
+            { "type": "GOAL", "team": "A", "playerId": "<A2>", "elapsedMs": 10006 }
+        ]
+    }
 }
 ```
 
@@ -78,11 +82,11 @@ export type LiveMatch = {
 };
 ```
 
-| Événement | `team` | `playerId` |
-| --- | --- | --- |
-| `GOAL` | équipe qui marque | buteur, joueur de `team` ; `null` si inconnu |
-| `OWN_GOAL` | équipe **qui gagne le but** (adverse du fautif) | fautif, obligatoire, joueur de l'**autre** équipe |
-| `POSITION_SWAP` | équipe qui échange ses postes | toujours `null` |
+| Événement       | `team`                                          | `playerId`                                        |
+| --------------- | ----------------------------------------------- | ------------------------------------------------- |
+| `GOAL`          | équipe qui marque                               | buteur, joueur de `team` ; `null` si inconnu      |
+| `OWN_GOAL`      | équipe **qui gagne le but** (adverse du fautif) | fautif, obligatoire, joueur de l'**autre** équipe |
+| `POSITION_SWAP` | équipe qui échange ses postes                   | toujours `null`                                   |
 
 Un but contre son camp dont on ne connaît pas le fautif se note comme un `GOAL` sans buteur pour l'équipe qui en profite.
 
@@ -104,13 +108,13 @@ Une seule règle violée donne `400`, et rien n'est enregistré. L'écran doit d
 
 ## Réponses et conduite à tenir
 
-| Réponse | Sens | Côté front |
-| --- | --- | --- |
-| `201` | enregistré ; corps `Match` habituel, sans le déroulé | effacer la partie locale, rafraîchir les données |
-| `409` | `live.id` déjà enregistré, contenu identique ou non | dire « déjà enregistré », effacer la partie locale, rafraîchir aussi, **ne plus renvoyer** |
-| `400` | règle violée | garder la partie, ne pas renvoyer telle quelle |
-| `401` | non connecté | garder la partie, se reconnecter, renvoyer avec le même `live.id` |
-| réseau, `5xx`, `429` | on ne sait pas si le match est enregistré | garder la partie, renvoyer avec le **même** `live.id` |
+| Réponse              | Sens                                                 | Côté front                                                                                 |
+| -------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `201`                | enregistré ; corps `Match` habituel, sans le déroulé | effacer la partie locale, rafraîchir les données                                           |
+| `409`                | `live.id` déjà enregistré, contenu identique ou non  | dire « déjà enregistré », effacer la partie locale, rafraîchir aussi, **ne plus renvoyer** |
+| `400`                | règle violée                                         | garder la partie, ne pas renvoyer telle quelle                                             |
+| `401`                | non connecté                                         | garder la partie, se reconnecter, renvoyer avec le même `live.id`                          |
+| réseau, `5xx`, `429` | on ne sait pas si le match est enregistré            | garder la partie, renvoyer avec le **même** `live.id`                                      |
 
 - Après une coupure, `409` est la réponse **normale** si le premier envoi avait réussi. Ce n'est pas une erreur à montrer
   en rouge. L'API ne dit pas si le contenu diffère : une correction faite entre-temps n'est pas prise en compte.
