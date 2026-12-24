@@ -5,11 +5,13 @@ import { FlexFullWidth } from '../../App.style.tsx';
 import { LiveMatchReminder } from '../../components/live-match-reminder/LiveMatchReminder.tsx';
 import { TitleWithoutMargin } from '../../components/typography/Typography.style.tsx';
 import { UserContext } from '../../context/UserContext.tsx';
+import { useOpenLiveMatch } from '../../hooks/useOpenLiveMatch.tsx';
 import { type Route, ROUTES } from '../../routes/constant.ts';
 import { DashboardCard } from './components/dashboard-card/DashboardCard.tsx';
 import { HistorySummaryCard } from './components/HistorySummaryCard.tsx';
 import { RankingSummaryCard } from './components/RankingSummaryCard.tsx';
 import {
+    DashboardActions,
     DashboardCardTitle,
     DashboardGrid,
     DashboardGridContainer,
@@ -19,6 +21,7 @@ import {
 export const Dashboard = () => {
     const navigate = useNavigate();
     const { user } = useContext(UserContext);
+    const openLiveMatch = useOpenLiveMatch();
 
     const handleCardClick = (route: Route) => {
         navigate(route);
@@ -30,12 +33,19 @@ export const Dashboard = () => {
             <TitleWithoutMargin>{user ? `Bonjour ${user.player?.firstname}` : 'Tableau de bord'}</TitleWithoutMargin>
             <DashboardGridContainer>
                 <DashboardGrid>
-                    <DashboardCard tone="forest" onActivate={() => handleCardClick(ROUTES.NEW_MATCH)}>
-                        <DashboardPrimaryCardTitle level={4}>Enregistrer un nouveau match</DashboardPrimaryCardTitle>
-                    </DashboardCard>
-                    <DashboardCard onActivate={() => handleCardClick(ROUTES.STATS_HELPER)}>
-                        <DashboardCardTitle level={4}>Comprendre les points</DashboardCardTitle>
-                    </DashboardCard>
+                    <DashboardActions>
+                        <DashboardCard tone="forest" onActivate={openLiveMatch}>
+                            <DashboardPrimaryCardTitle level={4}>
+                                Commencer un match en direct
+                            </DashboardPrimaryCardTitle>
+                        </DashboardCard>
+                        <DashboardCard onActivate={() => handleCardClick(ROUTES.NEW_MATCH)}>
+                            <DashboardCardTitle level={4}>Enregistrer le résultat d'un match</DashboardCardTitle>
+                        </DashboardCard>
+                        <DashboardCard onActivate={() => handleCardClick(ROUTES.STATS_HELPER)}>
+                            <DashboardCardTitle level={4}>Comprendre les points</DashboardCardTitle>
+                        </DashboardCard>
+                    </DashboardActions>
                     <RankingSummaryCard />
                     <HistorySummaryCard />
                 </DashboardGrid>

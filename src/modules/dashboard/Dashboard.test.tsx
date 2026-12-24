@@ -17,6 +17,16 @@ describe('Dashboard', () => {
         expect(screen.getByRole('link', { name: 'Reprendre' })).toHaveAttribute('href', '/live-match');
     });
 
+    it('asks what to do with a match in progress before starting another one', async () => {
+        keptLiveMatchStore.start(buildLiveMatch());
+        const { user } = renderWithProviders(<Dashboard />);
+
+        await user.click(screen.getByRole('button', { name: 'Commencer un match en direct' }));
+
+        expect(await screen.findByRole('dialog', { name: 'Continuer la partie en cours ?' })).toBeInTheDocument();
+        expect(keptLiveMatchStore.get().status).toBe('kept');
+    });
+
     it('shows no reminder without a kept match', () => {
         renderWithProviders(<Dashboard />);
 
