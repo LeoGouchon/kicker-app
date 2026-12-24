@@ -23,11 +23,12 @@ export const TeamControlsPlayers = styled.div`
 
 type TeamControlsPlayerButtonProps = {
     isMobile: boolean;
+    isCulpritAsked: boolean;
     swapSide?: 'top' | 'bottom';
 };
 
 export const TeamControlsPlayerButton = styled(Button, {
-    shouldForwardProp: (prop) => prop !== 'isMobile' && prop !== 'swapSide',
+    shouldForwardProp: (prop) => prop !== 'isMobile' && prop !== 'isCulpritAsked' && prop !== 'swapSide',
 })<TeamControlsPlayerButtonProps>`
     && {
         width: 100%;
@@ -38,6 +39,23 @@ export const TeamControlsPlayerButton = styled(Button, {
         font-size: ${({ isMobile }) => (isMobile ? 'var(--ant-font-size-lg)' : 'var(--ant-font-size-heading-3)')};
         line-height: 1.25;
         white-space: normal;
+    }
+
+    // Same colours in every state: those of a hovered or disabled default button are made for a light surface
+    &&&:is(:enabled, :enabled:hover, :enabled:active, :disabled) {
+        border: 2px solid
+            ${({ isCulpritAsked }) => (isCulpritAsked ? 'var(--kicker-player-zone-selected)' : 'transparent')};
+        background-color: var(--kicker-player-zone-bg);
+        color: var(--kicker-player-zone-on);
+    }
+
+    &&&:enabled:is(:hover, :active) {
+        border-color: ${({ isCulpritAsked }) =>
+            isCulpritAsked ? 'var(--kicker-player-zone-selected)' : 'var(--kicker-player-zone-on-secondary)'};
+    }
+
+    &&&:disabled {
+        opacity: 0.35;
     }
 `;
 
@@ -52,10 +70,7 @@ export const TeamControlsPosition = styled.span`
     font-size: var(--ant-font-size-sm);
     font-weight: normal;
     line-height: 1.4;
-
-    button:not(:disabled) & {
-        color: var(--ant-color-text-secondary);
-    }
+    color: var(--kicker-player-zone-on-secondary);
 `;
 
 export const TeamControlsSwapButton = styled(Button)`

@@ -109,6 +109,19 @@ export const SIDER_PALETTES: Record<ThemeMode, SiderPalette> = {
     },
 };
 
+type PlayerZonePalette = {
+    bg: string;
+    on: string;
+    onSecondary: string;
+};
+
+// Goal zones of the players in a live match: forest surface in both modes, lighter than the side menu in dark mode so
+// that it stands out from the near-black page.
+export const PLAYER_ZONE_PALETTES: Record<ThemeMode, PlayerZonePalette> = {
+    dark: { bg: '#1b3626', on: '#e6f2e4', onSecondary: '#a9c2b0' },
+    light: { bg: '#13261c', on: '#e6f2e4', onSecondary: '#9fb8a6' },
+};
+
 /** Reads a stored theme: only `'light'` gives the light mode, anything else falls back to dark. */
 export const parseThemeMode = (value: unknown): ThemeMode =>
     value === THEME_MODES.LIGHT ? THEME_MODES.LIGHT : THEME_MODES.DARK;
@@ -363,6 +376,7 @@ export const SEMANTIC_COMPONENT_CONFIG = {
 // Project-specific CSS variables, read by styled components as `var(--kicker-*)`.
 export const getKickerCssVariables = (mode: ThemeMode): Record<string, string> => {
     const palette = PALETTES[mode];
+    const playerZone = PLAYER_ZONE_PALETTES[mode];
 
     return {
         '--kicker-positive': palette.positive,
@@ -376,6 +390,11 @@ export const getKickerCssVariables = (mode: ThemeMode): Record<string, string> =
         '--kicker-rarity-gold-from': RARITY_GOLD.from,
         '--kicker-rarity-gold-to': RARITY_GOLD.to,
         '--kicker-rarity-gold-on': RARITY_GOLD.on,
+        '--kicker-player-zone-bg': playerZone.bg,
+        '--kicker-player-zone-on': playerZone.on,
+        '--kicker-player-zone-on-secondary': playerZone.onSecondary,
+        // Yellow stands out on the zone in both modes, unlike the action colour of the light mode, which is ink
+        '--kicker-player-zone-selected': palette.actionFill,
         '--kicker-font-display': FONT_DISPLAY,
         '--kicker-font-symbols': FONT_SYMBOLS,
     };
