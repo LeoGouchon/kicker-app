@@ -3,12 +3,14 @@ import type { UserEvent } from '@testing-library/user-event';
 import { ConfigProvider } from 'antd';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import { StrictMode, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthState } from '../../auth/types.ts';
 import { SAVE_FAILURE_MESSAGES } from '../../components/save-feedback/SaveFeedback.utils.tsx';
 import { UserContext } from '../../context/UserContext.tsx';
 import { keptLiveMatchStore } from '../../hooks/keptLiveMatchStore.ts';
+import { ROUTES } from '../../routes/constant.ts';
 import { buildLiveMatch } from '../../test/buildLiveMatch.ts';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import {
@@ -47,12 +49,14 @@ const SAVE_CONFIG = { timeout: 30_000 };
 
 let changeAuthState: (authState: AuthState) => void;
 let leavePage: () => void;
+let returnToPage: () => void;
 
 const Page = ({ initialAuthState }: { initialAuthState: AuthState }) => {
     const [authState, setAuthState] = useState(initialAuthState);
     const [isOnPage, setIsOnPage] = useState(true);
     changeAuthState = setAuthState;
     leavePage = () => setIsOnPage(false);
+    returnToPage = () => setIsOnPage(true);
 
     return (
         <UserContext.Provider
@@ -208,6 +212,34 @@ describe('NewMatch saving', () => {
         expect(reminder).toHaveTextContent('Match en direct non enregistré, 1 - 0');
         expect(feedback).toHaveTextContent(SAVED_TEXT);
         expect(keptLiveMatchStore.get()).toMatchObject({ status: 'kept', match });
+    });
+
+    it('stays empty after a reload once the match is saved', async () => {
+        const { user } = renderWithProviders(
+            <>
+                <Link to={ROUTES.NEW_MATCH} state={{ draft: { teamSize: 1, playerA1: 'lea', playerB1: 'tom' } }}>
+                    open with players
+                </Link>
+                <Page initialAuthState="authenticated" />
+            </>
+        );
+        // Like a reload, a remount reads the state of the router again
+        const reload = () => {
+            act(() => leavePage());
+            act(() => returnToPage());
+        };
+        await user.click(screen.getByText('open with players'));
+        reload();
+        await waitFor(() => expect(getSlot('A', 1, 'Léa M')).toBeInTheDocument());
+        chooseScores(10, 7);
+
+        await save(user);
+        await screen.findAllByText(SAVED_TEXT);
+        expect(getSlot('A', 1)).toBeInTheDocument();
+        reload();
+
+        expect(getSlot('A', 1)).toBeInTheDocument();
+        expect(getSlot('B', 1)).toBeInTheDocument();
     });
 
     it('locks the entry while saving, then gives it back after a failure', async () => {

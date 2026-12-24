@@ -1,5 +1,6 @@
 import { App, Form, type FormProps, Grid } from 'antd';
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { FlexFullWidth } from '../../App.style.tsx';
 import { login } from '../../auth/client.ts';
@@ -17,6 +18,7 @@ import { useGetMatches } from '../../hooks/useApiEndPoint/useMatch.ts';
 import { useGetAllPlayers } from '../../hooks/useApiEndPoint/usePlayer.ts';
 import { useMatchDraft } from '../../hooks/useMatchDraft.ts';
 import { usePlayerPlacement } from '../../hooks/usePlayerPlacement.ts';
+import { ROUTES } from '../../routes/constant.ts';
 import type { KeptLiveMatch } from '../../utils/live-match/liveMatch.type.ts';
 import { getPlayerSlots, LATEST_MATCHES_PARAMS, type MatchDraft } from '../../utils/matchEntry.ts';
 import { TeamCard } from './components/team-card/TeamCard.tsx';
@@ -60,6 +62,7 @@ export const NewMatch = () => {
     const isMobile = !useBreakpoint().md;
     const { message } = App.useApp();
     const { authState } = useUser();
+    const navigate = useNavigate();
     const draft = useMatchDraft();
     const [form] = Form.useForm<MatchFormValues>();
     // Read once: a change made in another tab must not replace what is being entered
@@ -124,6 +127,8 @@ export const NewMatch = () => {
         // The reset alone would bring the players of the live match back
         form.setFieldsValue(EMPTY_ENTRY);
         setScoreOnlyMatch(undefined);
+        // Otherwise a reload would bring back the players chosen on the other tab
+        void navigate(ROUTES.NEW_MATCH, { replace: true, state: null });
     };
 
     const handleAbandoned = () => {

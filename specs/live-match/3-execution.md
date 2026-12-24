@@ -22,6 +22,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 13** : faite. Commit `fix(live-match): keep the live match when another match is saved`. Vérification : lint, build, tests (1204 passés, 2 ignorés) ok.
 - **Tâche 14** : faite. Commit `fix(live-match): keep the chosen players when signed out`. Vérification : lint, build, tests (1205 passés, 2 ignorés) ok.
 - **Tâche 15** : faite. Commit `fix(live-match): wait for the player names before the kick-off`. Vérification : lint, build, tests (1209 passés, 2 ignorés) ok.
+- **Tâche 16** : faite. Commit `fix(new-match): forget the chosen players once the match is saved`. Vérification : lint, build, tests (`npm test` tel quel : 1210 passés, 2 ignorés) ok.
 
 ## Décisions
 
@@ -78,6 +79,7 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 13** : aucun bouton n'a le focus à l'ouverture de la fenêtre, sinon un double appui sur Entrée répondrait à la question.
 - **Tâche 13** : des équipes inversées (A et B échangées) comptent comme des joueurs différents, comme l'écrit le plan ; la question est alors posée.
 - **Tâche 15** : « Joueur introuvable » apparaît à l'appui sur « Coup d'envoi », comme « Veuillez choisir un joueur », et non dès l'échec de la liste.
+- **Tâche 16** : une suite lancée en trois parts simultanées, avec lint et build, a dépassé le délai de deux tests (`NewMatch.scoreOnly.test.tsx`, `TeamCard.test.tsx`) ; la même suite lancée seule passe. Cause : machine surchargée.
 
 ## Raccourcis
 
