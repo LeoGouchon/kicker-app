@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import type { Match } from '../../types/Match.type.ts';
 import { SaveFeedback } from './SaveFeedback.tsx';
-import type { SaveOutcome } from './SaveFeedback.utils.tsx';
+import type { SaveNotice } from './SaveFeedback.utils.tsx';
 
 const buildPlayer = (id: string, firstname: string, lastname: string): Match['player1A'] => ({
     id,
@@ -29,7 +29,7 @@ const MATCH: Match = {
     eloWinTeamB: 10,
 };
 
-const renderFeedback = (outcome: SaveOutcome) => {
+const renderFeedback = (outcome: SaveNotice) => {
     const onClose = vi.fn();
     return { onClose, ...renderWithProviders(<SaveFeedback outcome={outcome} labels={new Map()} onClose={onClose} />) };
 };
@@ -53,6 +53,14 @@ describe('SaveFeedback', () => {
         expect(screen.getByRole('alert')).toHaveTextContent(
             "Pas de réponse du serveur. Le match a peut-être été enregistré : vérifiez l'historique avant de réessayer."
         );
+        expect(queryHistoryLink()).toHaveAttribute('href', '/history');
+    });
+
+    it('shows a neutral banner with the history link when the match was already saved', () => {
+        renderFeedback({ type: 'info' });
+
+        expect(screen.getByRole('alert')).toHaveTextContent('Ce match est déjà enregistré');
+        expect(screen.getByRole('alert')).toHaveClass('ant-alert-info');
         expect(queryHistoryLink()).toHaveAttribute('href', '/history');
     });
 

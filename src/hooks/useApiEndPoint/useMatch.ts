@@ -8,11 +8,12 @@ import {
 } from '@tanstack/react-query';
 import type { SortOrder } from 'antd/es/table/interface';
 
-import type { CreateMatchPayload, Match } from '../../types/Match.type.ts';
+import type { CreateLiveMatchPayload, CreateMatchPayload, Match } from '../../types/Match.type.ts';
 import type { Pagination } from '../../types/Pagination.type.ts';
 import type { PlayerFilter } from '../../types/PlayerFilter.type.ts';
 import { api } from '../../utils/api.ts';
 import { constructComplexPlayerFilter } from '../../utils/apiConstruct/constructComplexPlayerFilter.ts';
+import { isConflictError } from '../../utils/apiError.ts';
 import { playerAchievementKeys } from '../api/usePlayerAchievement.ts';
 import { statsKeys } from './useStats.ts';
 
@@ -146,6 +147,24 @@ export const useCreateMatch = () => {
         networkMode: 'always',
         onSuccess: (_, match) => refreshAfterMatchCreated(queryClient, match),
         onError: () => refreshMatchesAfterFailedSave(queryClient),
+    });
+};
+
+export const useCreateLiveMatch = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (match: CreateLiveMatchPayload): Promise<Match> => {
+            const { data } = await api.post('/kicker/matches', match, { timeout: SAVE_TIMEOUT_MS });
+            return data;
+        },
+        networkMode: 'always',
+        onSuccess: (_, match) => refreshAfterMatchCreated(queryClient, match),
+        onError: (error, match) => {
+            // A conflict means an earlier attempt saved the match, even if its response was lost
+            if (isConflictError(error)) refreshAfterMatchCreated(queryClient, match);
+            else refreshMatchesAfterFailedSave(queryClient);
+        },
     });
 };
 

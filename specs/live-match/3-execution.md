@@ -11,6 +11,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 2** : faite. Commit `refactor(new-match): share player placement and similar match check`. Vérification : lint, build, tests (821 passés, 2 ignorés) ok.
 - **Tâche 3** : faite. Commit `feat(live-match): add the rules of a live match`. Vérification : lint, build, tests (821 passés, 2 ignorés) ok.
 - **Tâche 4** : faite. Commit `feat(live-match): keep the live match on the device`. Vérification : lint, build, tests (971 passés, 2 ignorés) ok.
+- **Tâche 5** : faite. Commit `feat(live-match): add the call that saves a live match`. Vérification : lint, build, tests (971 passés, 2 ignorés) ok.
 
 ## Décisions
 
@@ -21,6 +22,7 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 4** : `settleLiveSend` ne change rien si la partie est déjà en `score-unknown` ; une réponse tardive d'un autre onglet rouvrirait sinon l'envoi en direct après l'envoi du score, au risque d'un doublon. Il retire aussi `isScoreOnly`, et `settleScoreSend` le remet.
 - **Tâche 4** : `src/test/setup.ts` (hors carte des fichiers) vide aussi le store après chaque test, sinon la copie en mémoire passe d'un test à l'autre ; un `vi.mock` du store risque de ne pas s'appliquer, car le setup le charge avant.
 - **Tâche 4** : si le stockage refuse une écriture alors qu'une version plus ancienne y est, cette version y reste ; l'effacer pourrait perdre toute la partie. Un rechargement ramènerait alors l'ancien état, envoi compris ; l'alerte `isVolatile` demande de ne pas recharger.
+- **Tâche 5** : `docs/conventions/api-hooks.md` cite `useCreateLiveMatch` dans l'exception des mutations qui n'attendent pas le rafraîchissement ; il suit la même règle que `useCreateMatch` et la doc serait devenue fausse.
 
 ## Raccourcis
 

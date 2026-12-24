@@ -10,12 +10,12 @@ import {
     SaveFeedbackMarqueeText,
     SaveFeedbackMarqueeTrack,
 } from './SaveFeedback.style.tsx';
-import { getSaveOutcomeText, type SaveOutcome } from './SaveFeedback.utils.tsx';
+import { getSaveOutcomeText, type SaveNotice } from './SaveFeedback.utils.tsx';
 
 const { useBreakpoint } = Grid;
 
 type SaveFeedbackProps = {
-    outcome: SaveOutcome;
+    outcome: SaveNotice;
     labels: Map<string, string>;
     onClose: () => void;
 };
@@ -24,7 +24,7 @@ export const SaveFeedback = ({ outcome, labels, onClose }: SaveFeedbackProps) =>
     const isMobile = !useBreakpoint().md;
     const isSuccess = outcome.type === 'success';
     const text = getSaveOutcomeText(outcome, labels);
-    const hasHistoryLink = isSuccess || outcome.cause === 'no-response';
+    const hasHistoryLink = outcome.type !== 'error' || outcome.cause === 'no-response';
 
     return (
         <SaveFeedbackAlert

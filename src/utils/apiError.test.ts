@@ -1,7 +1,13 @@
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import { describe, expect, it } from 'vitest';
 
-import { isMissingResourceError, isTimeoutError, isUnauthorizedError } from './apiError.ts';
+import {
+    isCertainRefusal,
+    isConflictError,
+    isMissingResourceError,
+    isTimeoutError,
+    isUnauthorizedError,
+} from './apiError.ts';
 
 const config: InternalAxiosRequestConfig = { headers: new AxiosHeaders() };
 
@@ -52,5 +58,39 @@ describe('isUnauthorizedError', () => {
         ['null', null, false],
     ])('returns the expected value for %s', (_, error, expected) => {
         expect(isUnauthorizedError(error)).toBe(expected);
+    });
+});
+
+describe('isConflictError', () => {
+    it.each<[string, unknown, boolean]>([
+        ['a 400 response', buildHttpError(400), false],
+        ['a 401 response', buildHttpError(401), false],
+        ['a 404 response', buildHttpError(404), false],
+        ['a 409 response', buildHttpError(409), true],
+        ['a 429 response', buildHttpError(429), false],
+        ['a 500 response', buildHttpError(500), false],
+        ['a timeout', new AxiosError('timeout of 30000ms exceeded', AxiosError.ECONNABORTED, config), false],
+        ['a network error without response', networkError, false],
+        ['a plain error', new Error('boom'), false],
+        ['null', null, false],
+    ])('returns the expected value for %s', (_, error, expected) => {
+        expect(isConflictError(error)).toBe(expected);
+    });
+});
+
+describe('isCertainRefusal', () => {
+    it.each<[string, unknown, boolean]>([
+        ['a 400 response', buildHttpError(400), true],
+        ['a 401 response', buildHttpError(401), true],
+        ['a 404 response', buildHttpError(404), false],
+        ['a 409 response', buildHttpError(409), false],
+        ['a 429 response', buildHttpError(429), false],
+        ['a 500 response', buildHttpError(500), false],
+        ['a timeout', new AxiosError('timeout of 30000ms exceeded', AxiosError.ECONNABORTED, config), false],
+        ['a network error without response', networkError, false],
+        ['a plain error', new Error('boom'), false],
+        ['null', null, false],
+    ])('returns the expected value for %s', (_, error, expected) => {
+        expect(isCertainRefusal(error)).toBe(expected);
     });
 });

@@ -33,6 +33,10 @@ describe('getSaveOutcomeText', () => {
         expect(getSaveOutcomeText({ type: 'success', match }, new Map())).toBe('Enregistré - Léa M 10-7 Tom B');
     });
 
+    it('says that the match was already saved', () => {
+        expect(getSaveOutcomeText({ type: 'info' }, new Map())).toBe('Ce match est déjà enregistré');
+    });
+
     it('explains the cause of a failure', () => {
         expect(getSaveOutcomeText({ type: 'error', cause: 'rate-limited' }, new Map())).toBe(
             SAVE_FAILURE_MESSAGES['rate-limited']

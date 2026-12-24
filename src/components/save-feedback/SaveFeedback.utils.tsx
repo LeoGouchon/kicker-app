@@ -7,6 +7,9 @@ export type SaveFailureCause = 'code-refused' | 'rate-limited' | 'rejected' | 'n
 
 export type SaveOutcome = { type: 'success'; match: Match } | { type: 'error'; cause: SaveFailureCause };
 
+// `info`: the match was already saved, by an earlier attempt
+export type SaveNotice = SaveOutcome | { type: 'info' };
+
 export const SAVE_FAILURE_MESSAGES: Record<SaveFailureCause, string> = {
     'code-refused': "Le code d'accès n'est pas accepté. Vérifiez-le, puis réessayez.",
     'rate-limited': "Trop d'essais. Patientez un peu avant de réessayer.",
@@ -16,10 +19,12 @@ export const SAVE_FAILURE_MESSAGES: Record<SaveFailureCause, string> = {
     unknown: "Impossible d'enregistrer le match. Réessayez.",
 };
 
-export const getSaveOutcomeText = (outcome: SaveOutcome, labels: Map<string, string>): string =>
-    outcome.type === 'success'
+export const getSaveOutcomeText = (outcome: SaveNotice, labels: Map<string, string>): string => {
+    if (outcome.type === 'info') return 'Ce match est déjà enregistré';
+    return outcome.type === 'success'
         ? `Enregistré - ${formatMatchSummary(outcome.match, labels)}`
         : SAVE_FAILURE_MESSAGES[outcome.cause];
+};
 
 export const getSaveFailureCause = (error: unknown, isAnonymous: boolean): SaveFailureCause => {
     if (!axios.isAxiosError(error)) return 'unknown';
