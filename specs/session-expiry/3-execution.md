@@ -17,6 +17,9 @@
   `client.test.ts` 12 ok, lint 0 erreur, build exit 0, `npm test` → seuls les 2 échecs attendus de la tâche 1.
 - **Tâche 4** : faite. Commit `fix(auth): stop logging out after a failed renewal on a 401`. Vérification : `http.test.ts`
   4 ok (test de la tâche 1 compris), lint 0 erreur, build exit 0, `npm test` → seul l'échec attendu de `UserContext`.
+- **Tâche 5** : faite. Commit `fix(auth): keep the session and retry during an outage`. Vérification : lint 0 erreur,
+  build exit 0, `npm test` → `57 passed (57)`, `766 passed | 2 skipped (768)`. Les 2 tests de la tâche 1 passent, avec
+  les mêmes assertions (critère 1, après le correctif).
 
 ## Décisions
 
@@ -26,6 +29,13 @@
 - **Tâche 3** : si le stockage est vide après un refus, `SessionRefusedError` part sans `endRefusedSession` ; un autre
   onglet a fermé la session, comme à l'étape 4.2, et une notification serait fausse (point de vigilance 3) ; coût si
   c'est faux : une notification manquante. Un test ajouté couvre ce cas.
+- **Tâche 5** : `useFetchMe` utilise `queryClient.query` et `gcTime: 0`, pas `fetchQuery` ; c'est ce que fait le modèle cité,
+  `useFetchLatestMatches`, et le profil vit déjà dans le contexte ; coût si c'est faux : une ligne à changer.
+- **Tâche 5** : la promesse partagée vit dans un `useRef` du provider, plus dans une variable de module ; `StrictMode`
+  garde la même instance, et rien ne passe d'un test à l'autre ; coût si c'est faux : un `GET /me` en double en
+  développement.
+- **Tâche 5** : `api-hooks.md` et `data-fetching.md` mis à jour en plus des fichiers prévus ; ils décrivaient l'appel direct
+  à `api` dans `UserContext` et la liste des fabriques de clés ; coût : aucun.
 
 ## Raccourcis
 

@@ -23,7 +23,15 @@ const player: UserType = { id: 'user-1', email: 'player@example.com', role: User
 
 const renderRoute = (authState: AuthState, user?: UserType) =>
     renderWithProviders(
-        <UserContext.Provider value={{ user, authState, setUser: () => undefined, clearSession: () => undefined }}>
+        <UserContext.Provider
+            value={{
+                user,
+                authState,
+                setUser: () => undefined,
+                clearSession: () => undefined,
+                retrySession: () => undefined,
+            }}
+        >
             <WithProtectionRoute isAdminRestricted>
                 <p>Admin content</p>
             </WithProtectionRoute>

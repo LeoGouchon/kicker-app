@@ -1,6 +1,6 @@
 # 0010. Seul un refus du serveur met fin à la session
 
-- **Statut** : Proposé
+- **Statut** : Accepté
 - **Date** : 2026-12-23
 
 Remplace le point « Échec du renouvellement » de l'[ADR 0002](0002-authentification-oidc.md). Le reste de l'ADR 0002

@@ -36,7 +36,7 @@ export const matchKeys = {
 ```
 
 - **Pas de clé écrite à la main** dans un composant ou un autre hook : on passe par la fabrique. ⚠️ Hors `statsKeys`,
-  `matchKeys`, `playerKeys` et `playerAchievementKeys`, les clés sont des tableaux inline, et les clés de matchs gardent des
+  `matchKeys`, `playerKeys`, `playerAchievementKeys` et `meKeys`, les clés sont des tableaux inline, et les clés de matchs gardent des
   paramètres positionnels. `useGetInfiniteMatches` oublie `playerFilter`.
 - **Paramètres** : un objet dans la clé (`matchKeys.list(params)`) plutôt qu'une suite positionnelle.
 
@@ -111,7 +111,6 @@ export const useDeleteMatch = () => {
   `isPending` et `variables`.
 - **Ne pas recopier `data`** dans un `useState`. Le dériver pendant le rendu.
 - **Ne pas appeler `api` directement** dans un composant ou un contexte : on passe par un hook.
-  ⚠️ `UserContext` appelle `api.get('/me')` directement.
 
 ## Types d'API
 

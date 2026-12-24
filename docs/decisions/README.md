@@ -39,7 +39,7 @@ Pas d'ADR pour un choix local à une feature ni pour un détail de style : ceux-
 | [0007](0007-tests-automatises.md)                        | Tests avec Vitest, Testing Library et jsdom, obligatoires pour la logique pure, vérifiés en CI sur chaque PR                                   | Proposé                     |
 | [0008](0008-plugin-workflow.md)                          | Workflow feature partagé par le plugin `gouchon` (dépôt privé `claude-workflow`), profil `.claude/workflow.md` par projet                      | Proposé                     |
 | [0009](0009-identite-visuelle-par-configuration-antd.md) | Identité visuelle par la configuration d'antd (ordre des leviers, palette unique, `--kicker-*` sur `:root`), polices et symboles auto-hébergés | Accepté                     |
-| [0010](0010-echec-du-renouvellement-de-session.md)       | Seul un refus du serveur met fin à la session, sur place ; une panne garde la session et réessaie                                              | Proposé                     |
+| [0010](0010-echec-du-renouvellement-de-session.md)       | Seul un refus du serveur met fin à la session, sur place ; une panne garde la session et réessaie                                              | Accepté                     |
 
 _À lire si_ :
 

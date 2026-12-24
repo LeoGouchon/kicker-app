@@ -53,7 +53,14 @@ const Page = ({ initialAuthState }: { initialAuthState: AuthState }) => {
     leavePage = () => setIsOnPage(false);
 
     return (
-        <UserContext.Provider value={{ authState, setUser: () => undefined, clearSession: () => undefined }}>
+        <UserContext.Provider
+            value={{
+                authState,
+                setUser: () => undefined,
+                clearSession: () => undefined,
+                retrySession: () => undefined,
+            }}
+        >
             <ConfigProvider theme={NO_MOTION}>{isOnPage && <NewMatch />}</ConfigProvider>
         </UserContext.Provider>
     );
