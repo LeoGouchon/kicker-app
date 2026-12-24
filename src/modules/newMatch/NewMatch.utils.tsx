@@ -1,7 +1,7 @@
 import type { CreateMatchPayload } from '../../types/Match.type.ts';
 import { getLiveScore, getWinner } from '../../utils/live-match/liveMatch.ts';
 import type { KeptLiveMatch } from '../../utils/live-match/liveMatch.type.ts';
-import { getPlayerSlots, WINNING_SCORE } from '../../utils/matchEntry.ts';
+import { getPlayerSlots, getSlotTeam, type TeamSide, WINNING_SCORE } from '../../utils/matchEntry.ts';
 import type { MatchFormValues } from './NewMatch.type.ts';
 
 export const SCORES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -24,6 +24,23 @@ export const getPrefilledValues = ({ teamSize, players, events }: KeptLiveMatch)
         ...Object.fromEntries(getPlayerSlots(teamSize).map((slot) => [slot, players[slot]?.id])),
         ...(getWinner(events) && { scoreA: score.A, scoreB: score.B }),
     };
+};
+
+// Whatever the order inside a team: it only gives the starting positions
+export const hasSamePlayers = ({ teamSize, players }: KeptLiveMatch, payload: CreateMatchPayload): boolean => {
+    const { player1AId, player2AId, player1BId, player2BId } = payload;
+    const getTeamKey = (playerIds: (string | undefined)[]) => playerIds.filter(Boolean).sort().join();
+    const getKeptTeamKey = (team: TeamSide) =>
+        getTeamKey(
+            getPlayerSlots(teamSize)
+                .filter((slot) => getSlotTeam(slot) === team)
+                .map((slot) => players[slot]?.id)
+        );
+
+    return (
+        getKeptTeamKey('A') === getTeamKey([player1AId, player2AId]) &&
+        getKeptTeamKey('B') === getTeamKey([player1BId, player2BId])
+    );
 };
 
 export const toCreateMatchPayload = (values: MatchFormValues): CreateMatchPayload | undefined => {

@@ -19,6 +19,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 9** : faite. Commit `feat(live-match): send the match once and handle every answer`. Vérification : lint, build, tests (1124 passés, 2 ignorés) ok.
 - **Tâche 11** : faite. Commit `feat(live-match): finish with the score alone`. Vérification : lint, build, tests (1163 passés, 2 ignorés) ok.
 - **Tâche 12** : faite. Commit `test(live-match): cover full matches and document the feature`. Vérification : lint, build, tests (`npm test` tel quel : 1166 passés, 2 ignorés) ok.
+- **Tâche 13** : faite. Commit `fix(live-match): keep the live match when another match is saved`. Vérification : lint, build, tests (1204 passés, 2 ignorés) ok.
 
 ## Décisions
 
@@ -70,6 +71,10 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Retour utilisateur** : dans la modale de partie en cours, « Abandonner » se lisait comme « annuler ». Les choix sont maintenant « Supprimer » et « Reprendre », et le contenu prend toute la largeur (icône retirée).
 - **Retour utilisateur** : espacements de « Nouveau match » et de la composition revus selon la loi de proximité : 8 px dans un groupe, 16 px entre deux groupes d'une carte, 24 px entre les cartes et les sections. La marge d'antd sous chaque champ laissait plus de vide dans une carte (32 px) qu'entre les deux (16 px). Une erreur agrandit maintenant la carte au lieu de remplir une place réservée.
 - **Retour utilisateur** : le bouton d'échange des postes montre deux flèches opposées au lieu d'une flèche double.
+- **Tâches 13 à 16** : faites dans la conversation et non par un sous-agent chacune ; elles sont petites et se suivent dans les mêmes fichiers.
+- **Tâche 13** : la fenêtre est dans un fichier à part, `useAskReplacesLiveMatch.tsx`, comme celle du match similaire ; `useSubmitMatch` reçoit la partie entière au lieu de son identifiant, pour comparer les joueurs.
+- **Tâche 13** : aucun bouton n'a le focus à l'ouverture de la fenêtre, sinon un double appui sur Entrée répondrait à la question.
+- **Tâche 13** : des équipes inversées (A et B échangées) comptent comme des joueurs différents, comme l'écrit le plan ; la question est alors posée.
 
 ## Raccourcis
 

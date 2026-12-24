@@ -7,9 +7,10 @@ import { useCreateMatch, useCreatePublicMatch } from '../../../hooks/useApiEndPo
 import { useConfirmSimilarMatch } from '../../../hooks/useConfirmSimilarMatch.tsx';
 import { isCertainRefusal } from '../../../utils/apiError.ts';
 import { settleScoreSend, startScoreSend } from '../../../utils/live-match/keptLiveMatch.ts';
-import type { LiveMatchDelivery } from '../../../utils/live-match/liveMatch.type.ts';
+import type { KeptLiveMatch, LiveMatchDelivery } from '../../../utils/live-match/liveMatch.type.ts';
 import type { MatchFormValues } from '../NewMatch.type.ts';
-import { toCreateMatchPayload } from '../NewMatch.utils.tsx';
+import { hasSamePlayers, toCreateMatchPayload } from '../NewMatch.utils.tsx';
+import { useAskReplacesLiveMatch } from './useAskReplacesLiveMatch.tsx';
 
 type UseSubmitMatchResult = {
     // Resolves to undefined when nothing was sent
@@ -25,9 +26,10 @@ const lockLiveMatch = (id: string): LiveMatchDelivery | undefined => {
     return kept.status === 'kept' && keptLiveMatchStore.update(id, startScoreSend) ? kept.match.delivery : undefined;
 };
 
-// With scoreOnlyMatchId, the match ends the live match kept under this id
-export const useSubmitMatch = (labels: Map<string, string>, scoreOnlyMatchId?: string): UseSubmitMatchResult => {
+// With scoreOnlyMatch, the match ends this live match, unless the user says it is another one
+export const useSubmitMatch = (labels: Map<string, string>, scoreOnlyMatch?: KeptLiveMatch): UseSubmitMatchResult => {
     const { authState } = useUser();
+    const askReplacesLiveMatch = useAskReplacesLiveMatch();
     const confirmSimilarMatch = useConfirmSimilarMatch(labels);
     const { mutateAsync: createMatch } = useCreateMatch();
     const { mutateAsync: createPublicMatch } = useCreatePublicMatch();
@@ -41,8 +43,15 @@ export const useSubmitMatch = (labels: Map<string, string>, scoreOnlyMatchId?: s
 
         isLocked.current = true;
         setIsSubmitting(true);
+        let scoreOnlyMatchId = scoreOnlyMatch?.id;
         let previousDelivery: LiveMatchDelivery | undefined;
         try {
+            if (scoreOnlyMatch && !hasSamePlayers(scoreOnlyMatch, payload)) {
+                const isReplacing = await askReplacesLiveMatch();
+                if (isReplacing === undefined) return undefined;
+                // An ordinary entry from here on: the live match is neither locked nor erased
+                if (!isReplacing) scoreOnlyMatchId = undefined;
+            }
             if (!(await confirmSimilarMatch(payload))) return undefined;
 
             if (scoreOnlyMatchId) {

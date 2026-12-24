@@ -19,7 +19,7 @@ import type { Player } from '../../types/Player.type.ts';
 import { startLiveSend } from '../../utils/live-match/keptLiveMatch.ts';
 import type { KeptLiveMatch } from '../../utils/live-match/liveMatch.type.ts';
 import type { TeamSide } from '../../utils/matchEntry.ts';
-import { answerGet, getScore, getSlot, LEA, NO_MOTION, save, TOM } from './NewMatch.testHelpers.ts';
+import { answerGet, getScore, getSlot, LEA, NO_MOTION, save, TOM, waitForClosedPanel } from './NewMatch.testHelpers.ts';
 import { NewMatch } from './NewMatch.tsx';
 
 const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
@@ -359,6 +359,111 @@ describe('NewMatch with the score of a live match', () => {
 
             expect(await screen.findByText(SAVE_FAILURE_MESSAGES.rejected)).toBeInTheDocument();
             expect(getKept()).toEqual(DUEL);
+        });
+    });
+
+    describe('with other players', () => {
+        const QUESTION = 'Ce match remplace-t-il la partie en direct ?';
+        const OTHER_PAYLOAD = { ...PAYLOAD, player1BId: 'ana' };
+
+        type User = ReturnType<typeof renderPage>['user'];
+
+        const replaceTomByAna = async (user: User) => {
+            await user.click(screen.getByLabelText('Retirer Tom B'));
+            await user.click(getSlot('B', 1));
+            await user.click(await screen.findByText('Ana R'));
+            await waitForClosedPanel();
+        };
+
+        const saveOtherPlayers = async (user: User) => {
+            await replaceTomByAna(user);
+            await save(user);
+            await screen.findByRole('dialog', { name: QUESTION });
+        };
+
+        it('asks before another match replaces the kept one', async () => {
+            const { user } = open();
+            await replaceTomByAna(user);
+            get.mockClear();
+
+            await user.dblClick(screen.getByText('Enregistrer'));
+
+            expect(await screen.findAllByRole('dialog', { name: QUESTION })).toHaveLength(1);
+            // Not even the search for a similar match
+            expect(get).not.toHaveBeenCalled();
+            expect(post).not.toHaveBeenCalled();
+            expect(getKept()).toEqual(DUEL);
+        });
+
+        it.each<[string, () => Promise<unknown>, string]>([
+            ['a success', () => Promise.resolve({ data: SAVED_DUEL }), SAVED_TEXT],
+            ['a network failure', () => Promise.reject(NETWORK_ERROR), SAVE_FAILURE_MESSAGES['no-response']],
+        ])('leaves the kept match alone when it is another match, after %s', async (_, answer, text) => {
+            let deliveryAtSend: string | undefined;
+            post.mockImplementation(() => {
+                deliveryAtSend = getKept()?.delivery;
+                return answer();
+            });
+            const { user } = open();
+            await saveOtherPlayers(user);
+
+            await user.click(screen.getByRole('button', { name: "C'est un autre match" }));
+
+            expect((await screen.findAllByText(text))[0]).toBeInTheDocument();
+            expect(post).toHaveBeenCalledExactlyOnceWith('/kicker/matches', OTHER_PAYLOAD, { timeout: 30_000 });
+            expect(deliveryAtSend).toBe('none');
+            expect(getKept()).toEqual(DUEL);
+        });
+
+        it('ends the kept match when the match replaces it', async () => {
+            const { user } = open();
+            await saveOtherPlayers(user);
+
+            await user.click(screen.getByRole('button', { name: 'Remplacer la partie' }));
+
+            await waitFor(() => expect(keptLiveMatchStore.get().status).toBe('none'));
+            expect(post).toHaveBeenCalledExactlyOnceWith('/kicker/matches', OTHER_PAYLOAD, { timeout: 30_000 });
+        });
+
+        it.each<[string, (user: User) => Promise<void>]>([
+            ['Escape', (user) => user.keyboard('{Escape}')],
+            ['the cross', (user) => user.click(screen.getByRole('button', { name: 'Close' }))],
+        ])('sends nothing when the question is closed with %s', async (_, close) => {
+            const { user } = open();
+            await saveOtherPlayers(user);
+
+            expect(getScore('A', 10)).toBeDisabled();
+            await close(user);
+
+            // Rather than the dialog, whose closing animation never ends in jsdom
+            await waitFor(() => expect(getScore('A', 10)).toBeEnabled());
+            expect(post).not.toHaveBeenCalled();
+            expect(getKept()).toEqual(DUEL);
+            expect(getSlot('B', 1, 'Ana R')).toBeInTheDocument();
+        });
+
+        it('asks nothing when the players are the same, positions swapped included', async () => {
+            const { user } = open({
+                teamSize: 2,
+                players: {
+                    playerA1: { id: 'lea', label: 'Léa M' },
+                    playerA2: { id: 'max', label: 'Max D' },
+                    playerB1: { id: 'tom', label: 'Tom B' },
+                    playerB2: { id: 'ana', label: 'Ana R' },
+                },
+            });
+            await user.click(screen.getByLabelText('Retirer Léa M'));
+            await user.click(screen.getByLabelText('Retirer Max D'));
+            await user.click(getSlot('A', 1));
+            await user.click(await screen.findByText('Max D'));
+            await user.click(await screen.findByText('Léa M'));
+            await waitForClosedPanel();
+
+            await save(user);
+
+            await waitFor(() => expect(keptLiveMatchStore.get().status).toBe('none'));
+            expect(screen.queryByText(QUESTION)).not.toBeInTheDocument();
+            expect(post.mock.calls[0][1]).toMatchObject({ player1AId: 'max', player2AId: 'lea' });
         });
     });
 

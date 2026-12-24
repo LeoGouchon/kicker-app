@@ -139,6 +139,10 @@ Possible depuis `none` et `live-refused` (`canFinishWithScoreOnly`), donc jamais
    demande de recharger.
 4. La partie n'est effacée qu'une fois le match enregistré.
 
+Si les joueurs ne sont plus ceux de la partie (`hasSamePlayers` : l'ordre dans l'équipe ne compte pas), une fenêtre demande avant tout
+envoi si le match la remplace (`useAskReplacesLiveMatch`). « Remplacer la partie » suit les étapes ci-dessus. « C'est un autre match »
+envoie une saisie ordinaire : la partie n'est ni verrouillée ni effacée, quelle que soit la réponse. Fermer la fenêtre n'envoie rien.
+
 « Reprendre » (`resumeLiveMatch`), noter ou annuler remet `isScoreOnly` à `false`. En `score-unknown`, il ne reste qu'à vérifier
 l'historique, renvoyer le score ou abandonner.
 

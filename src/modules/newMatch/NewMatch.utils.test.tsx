@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildLiveMatch } from '../../test/buildLiveMatch.ts';
-import type { LiveMatchEvent } from '../../types/Match.type.ts';
-import type { TeamSide } from '../../utils/matchEntry.ts';
+import type { CreateMatchPayload, LiveMatchEvent } from '../../types/Match.type.ts';
+import type { TeamSide, TeamSize } from '../../utils/matchEntry.ts';
 import type { MatchFormValues } from './NewMatch.type.ts';
-import { getPrefilledValues, getScoreError, toCreateMatchPayload } from './NewMatch.utils.tsx';
+import { getPrefilledValues, getScoreError, hasSamePlayers, toCreateMatchPayload } from './NewMatch.utils.tsx';
 
 const buildValues = (overrides: Partial<MatchFormValues> = {}): MatchFormValues => ({
     teamSize: 2,
@@ -102,5 +102,23 @@ describe('toCreateMatchPayload', () => {
         ['the score is invalid', { scoreB: 10 }],
     ])('returns undefined when %s', (_, overrides) => {
         expect(toCreateMatchPayload(buildValues(overrides))).toBeUndefined();
+    });
+});
+
+describe('hasSamePlayers', () => {
+    const DUEL: CreateMatchPayload = { scoreA: 10, scoreB: 4, player1AId: 'a1', player1BId: 'b1' };
+    const FOUR: CreateMatchPayload = { ...DUEL, player2AId: 'a2', player2BId: 'b2' };
+
+    it.each<[string, TeamSize, CreateMatchPayload, boolean]>([
+        ['the same four players', 2, FOUR, true],
+        ['positions swapped in a team', 2, { ...FOUR, player1AId: 'a2', player2AId: 'a1' }, true],
+        ['another player', 2, { ...FOUR, player2BId: 'c1' }, false],
+        ['a player of each team swapped', 2, { ...FOUR, player1AId: 'b1', player1BId: 'a1' }, false],
+        ['two of the four players', 2, DUEL, false],
+        ['the same two players', 1, DUEL, true],
+        ['the same two players on the other sides', 1, { ...DUEL, player1AId: 'b1', player1BId: 'a1' }, false],
+        ['two more players', 1, FOUR, false],
+    ])('compares the players of each team for %s', (_, teamSize, payload, expected) => {
+        expect(hasSamePlayers(buildLiveMatch({ teamSize }), payload)).toBe(expected);
     });
 });

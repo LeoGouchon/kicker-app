@@ -77,7 +77,7 @@ export const NewMatch = () => {
         // The kept names first: they only serve until the players are loaded
         [...Object.values(scoreOnlyMatch?.players ?? {}), ...latest, ...others].map(({ id, label }) => [id, label])
     );
-    const { submit, isSubmitting } = useSubmitMatch(labels, scoreOnlyMatch?.id);
+    const { submit, isSubmitting } = useSubmitMatch(labels, scoreOnlyMatch);
     // While saving, what is on screen must stay what was sent
     useDropMissingPlayers(form, !!scoreOnlyMatch && !isSubmitting);
 
