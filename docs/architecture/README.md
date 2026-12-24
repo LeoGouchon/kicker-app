@@ -19,6 +19,9 @@ pas sa place ici.
   _À lire si_ : tu touches à un appel API, au cache ou à la gestion des erreurs HTTP.
 - [auth.md](auth.md) : flux OIDC (PKCE, nonce, refresh, révocation), `UserContext`, callbacks, rôles.
   _À lire si_ : tu modifies la connexion, la session, les rôles ou un écran réservé.
+- [live-match.md](live-match.md) : partie gardée sur l'appareil, états et transitions de l'envoi, onglets, plein écran, score
+  seul.
+  _À lire si_ : tu touches au match en direct, à son rappel ou à l'enregistrement du score seul depuis « Nouveau match ».
 - [styling.md](styling.md) : `ThemeProvider`, tokens et variables CSS antd, emotion, responsive, icônes, graphiques,
   dates.
   _À lire si_ : tu modifies le thème, un style partagé, un graphique ou l'affichage des dates.

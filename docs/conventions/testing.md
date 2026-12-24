@@ -94,8 +94,8 @@ afterEach(() => {
 
 ## Isolation
 
-Le setup appelle `cleanup()` et `localStorage.clear()` après chaque test : aucun DOM ni stockage ne passe d'un test à
-l'autre. Un test ne dépend jamais de l'ordre d'exécution.
+Le setup appelle `cleanup()`, `keptLiveMatchStore.clear()` et `localStorage.clear()` après chaque test : aucun DOM, aucune
+partie en direct ni aucun stockage ne passe d'un test à l'autre. Un test ne dépend jamais de l'ordre d'exécution.
 
 ## Un test révèle un bug
 

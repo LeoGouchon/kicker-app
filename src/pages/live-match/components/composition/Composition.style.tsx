@@ -10,6 +10,17 @@ export const CompositionWrapper = styled(Flex)`
     }
 `;
 
+export const CompositionTitle = styled(Typography.Title)`
+    && {
+        margin: 0;
+    }
+
+    // Only focused by the page, to place the reader: it is not a control
+    &:focus {
+        outline: none;
+    }
+`;
+
 export const CompositionTeam = styled(Flex)`
     padding: var(--ant-padding-sm);
     border-radius: var(--ant-border-radius-lg);

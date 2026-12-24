@@ -38,6 +38,12 @@ export const LiveMatch = () => {
         };
     }, []);
 
+    const compositionTitleRef = useRef<HTMLHeadingElement>(null);
+    useEffect(() => {
+        // The pressed button left with the match and took the focus with it
+        if (saved && document.activeElement === document.body) compositionTitleRef.current?.focus();
+    }, [saved]);
+
     // Kept for the next choice of players, once this match has left the device
     if (kept.status === 'kept' && kept.match.teamSize !== lastTeamSize) setLastTeamSize(kept.match.teamSize);
 
@@ -101,7 +107,7 @@ export const LiveMatch = () => {
                         </PageAlert>
                     )}
                     <WithProtectionRoute>
-                        <Composition initialTeamSize={lastTeamSize} />
+                        <Composition initialTeamSize={lastTeamSize} titleRef={compositionTitleRef} />
                     </WithProtectionRoute>
                 </>
             );

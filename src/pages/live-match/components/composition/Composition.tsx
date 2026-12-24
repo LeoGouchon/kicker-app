@@ -1,11 +1,10 @@
 import { Flex, Form, type FormProps, Grid } from 'antd';
-import { useId, useRef } from 'react';
+import { type Ref, useId, useRef } from 'react';
 
 import { PlayerPanel } from '../../../../components/player-panel/PlayerPanel.tsx';
 import { buildPlayerChoices } from '../../../../components/player-panel/PlayerPanel.utils.tsx';
 import { PlayerSlot } from '../../../../components/player-slot/PlayerSlot.tsx';
 import { TeamSizePicker } from '../../../../components/team-size-picker/TeamSizePicker.tsx';
-import { TitleWithoutMargin } from '../../../../components/typography/Typography.style.tsx';
 import { useUser } from '../../../../context/UserContext.tsx';
 import { keptLiveMatchStore } from '../../../../hooks/keptLiveMatchStore.ts';
 import { useGetMatches } from '../../../../hooks/useApiEndPoint/useMatch.ts';
@@ -27,6 +26,7 @@ import {
     CompositionPlayerFormItem,
     CompositionTeam,
     CompositionTeamTitle,
+    CompositionTitle,
     CompositionWrapper,
 } from './Composition.style.tsx';
 
@@ -84,9 +84,10 @@ const CompositionTeamSlots = ({ team, teamSize, labels, onOpenSlot }: Compositio
 
 type CompositionProps = {
     initialTeamSize: TeamSize;
+    titleRef: Ref<HTMLHeadingElement>;
 };
 
-export const Composition = ({ initialTeamSize }: CompositionProps) => {
+export const Composition = ({ initialTeamSize, titleRef }: CompositionProps) => {
     const isMobile = !useBreakpoint().md;
     const { user } = useUser();
     const [form] = Form.useForm<CompositionFormValues>();
@@ -157,7 +158,9 @@ export const Composition = ({ initialTeamSize }: CompositionProps) => {
                 onFinishFailed={handleFinishFailed}
             >
                 <CompositionWrapper vertical gap="middle">
-                    <TitleWithoutMargin>Match en direct</TitleWithoutMargin>
+                    <CompositionTitle ref={titleRef} tabIndex={-1} level={2}>
+                        Match en direct
+                    </CompositionTitle>
                     <Form.Item name="teamSize" noStyle>
                         <TeamSizePicker />
                     </Form.Item>

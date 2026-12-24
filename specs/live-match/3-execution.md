@@ -18,6 +18,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 10** : faite. Commit `feat(live-match): remind of a match not saved yet`. Vérification : lint, build, tests (1077 passés, 2 ignorés) ok.
 - **Tâche 9** : faite. Commit `feat(live-match): send the match once and handle every answer`. Vérification : lint, build, tests (1124 passés, 2 ignorés) ok.
 - **Tâche 11** : faite. Commit `feat(live-match): finish with the score alone`. Vérification : lint, build, tests (1163 passés, 2 ignorés) ok.
+- **Tâche 12** : faite. Commit `test(live-match): cover full matches and document the feature`. Vérification : lint, build, tests (`npm test` tel quel : 1166 passés, 2 ignorés) ok.
 
 ## Décisions
 
@@ -55,6 +56,8 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 11** : l'assertion de `MatchSummary.test.tsx` sur `live-refused` compte maintenant le bouton du score seul, comme la tâche 8 du plan l'annonçait.
 - **Tâche 11** (limite connue) : deux onglets envoient le score seul en même temps ; si l'un reste sans réponse puis que l'autre reçoit un refus certain, la partie redevient reprenable, avec un risque de doublon. Le corriger demanderait un champ de plus dans la partie gardée ; cas très rare.
 - **Tâche 11** (limite connue) : un score choisi à la main (partie sans vainqueur) n'est pas gardé ; après un envoi sans réponse puis un rechargement, il faut le choisir de nouveau.
+- **Tâche 12** : le parcours au clavier a révélé que le focus se perdait après l'enregistrement ; il va maintenant sur le titre « Match en direct ». Le même défaut après un abandon confirmé est inscrit en dette, à confirmer en navigateur.
+- **Tâche 12** : `overview.md` et `testing.md` sont aussi mis à jour (store de la partie, dossier `pages/`, setup des tests), car ils n'étaient plus vrais.
 
 ## Raccourcis
 

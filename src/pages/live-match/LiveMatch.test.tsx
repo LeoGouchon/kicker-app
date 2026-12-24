@@ -1,16 +1,60 @@
-import { act, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
+import type { UserEvent } from '@testing-library/user-event';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { keptLiveMatchStore } from '../../hooks/keptLiveMatchStore.ts';
 import { buildLiveMatch } from '../../test/buildLiveMatch.ts';
-import { answerGet, renderLiveMatch, STORAGE_KEY } from './LiveMatch.testHelpers.tsx';
+import type { CreateLiveMatchPayload } from '../../types/Match.type.ts';
+import type { TeamSide } from '../../utils/matchEntry.ts';
+import {
+    answerGet,
+    choosePlayers,
+    getKickOff,
+    getSlot,
+    renderLiveMatch,
+    STORAGE_KEY,
+    WARM_UP_TIMEOUT,
+} from './LiveMatch.testHelpers.tsx';
 
-const { get } = vi.hoisted(() => ({ get: vi.fn() }));
+const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 
-vi.mock('../../utils/api.ts', () => ({ api: { get } }));
+vi.mock('../../utils/api.ts', () => ({ api: { get, post } }));
 vi.mock('../../auth/client.ts', () => ({ login: vi.fn(), logout: vi.fn() }));
 
 const UNREADABLE_TEXT = 'La partie gardée sur cet appareil est illisible.';
+const MATCH_ID = '3f0c9a52-6f0e-4c58-9b1d-2a7f5e8c4d10';
+const KICK_OFF = Date.parse('2026-12-23T12:00:00Z');
+
+const answerPost = async (_url: string, match: CreateLiveMatchPayload): Promise<unknown> => ({
+    data: {
+        id: 'match-1',
+        scoreA: match.scoreA,
+        scoreB: match.scoreB,
+        createdAt: new Date().toISOString(),
+        player1A: { id: match.player1AId },
+        player2A: match.player2AId && { id: match.player2AId },
+        player1B: { id: match.player1BId },
+        player2B: match.player2BId && { id: match.player2BId },
+    },
+});
+
+const setSecond = (second: number) => vi.setSystemTime(KICK_OFF + second * 1_000);
+
+const getGoal = (player: string) => screen.getByLabelText(new RegExp(`^But de ${player}, `));
+
+const getSummaryLines = (team: TeamSide) =>
+    within(screen.getByRole('list', { name: `Équipe ${team}` }))
+        .getAllByRole('listitem')
+        .map((line) => [line.firstChild?.textContent, within(line).getByRole('img', { name: /but/ }).ariaLabel]);
+
+// On mobile the scrolling text has a second copy, hidden from screen readers
+const findBanner = (text: string) => screen.findByText(text, { ignore: '[aria-hidden="true"]' });
+
+const tabTo = async (user: UserEvent, getTarget: () => HTMLElement) => {
+    const target = getTarget();
+    for (let presses = 0; document.activeElement !== target && presses < 30; presses += 1) await user.tab();
+    expect(target).toHaveFocus();
+};
 
 describe('LiveMatch', () => {
     beforeEach(() => {
@@ -89,6 +133,210 @@ describe('LiveMatch', () => {
             await user.click(confirm);
 
             expect(localStorage.getItem(STORAGE_KEY)).toBe(newMatch);
+        });
+    });
+
+    describe('from the choice of players to the saved match', () => {
+        // The first entry of a file builds the styles of antd, slow enough to weigh on the first match
+        beforeAll(async () => {
+            get.mockImplementation(answerGet);
+            renderLiveMatch();
+            await choosePlayers(getSlot('A', 'attaquant'), ['Léa M', 'Max D', 'Tom B', 'Ana R']);
+            cleanup();
+        }, WARM_UP_TIMEOUT);
+
+        beforeEach(() => {
+            vi.useFakeTimers({ toFake: ['Date'] });
+            setSecond(0);
+            vi.spyOn(crypto, 'randomUUID').mockReturnValue(MATCH_ID);
+            post.mockReset().mockImplementation(answerPost);
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+            vi.restoreAllMocks();
+        });
+
+        it('plays and saves a whole 2 vs 2', async () => {
+            const { user } = renderLiveMatch();
+            await choosePlayers(getSlot('A', 'attaquant'), ['Léa M', 'Max D', 'Tom B', 'Ana R']);
+            await user.click(getKickOff());
+            expect(await screen.findByText('0 - 0')).toBeInTheDocument();
+
+            setSecond(1);
+            await user.click(getGoal('Léa M'));
+            setSecond(2);
+            await user.click(getGoal('Tom B'));
+            expect(screen.getByText('1 - 1')).toBeInTheDocument();
+
+            setSecond(3);
+            await user.click(screen.getByLabelText('Échanger les postes, équipe A'));
+            expect(screen.getByLabelText('But de Max D, équipe A, attaquant')).toBeInTheDocument();
+            expect(screen.getByLabelText('But de Léa M, équipe A, défenseur')).toBeInTheDocument();
+            expect(screen.getByText('1 - 1')).toBeInTheDocument();
+
+            setSecond(4);
+            await user.click(screen.getByLabelText('Contre son camp, équipe A'));
+            await user.click(screen.getByLabelText('Contre son camp de Max D'));
+            expect(screen.getByText('1 - 2')).toBeInTheDocument();
+
+            setSecond(5);
+            await user.click(screen.getByLabelText('But sans buteur, équipe B'));
+            setSecond(6);
+            await user.click(getGoal('Ana R'));
+            expect(screen.getByText('1 - 4')).toBeInTheDocument();
+            await user.click(screen.getByLabelText('Annuler : But de Ana R'));
+            expect(screen.getByText('1 - 3')).toBeInTheDocument();
+
+            for (let second = 7; second <= 15; second += 1) {
+                setSecond(second);
+                await user.click(getGoal('Max D'));
+            }
+
+            expect(screen.getByText('Bilan de la partie')).toHaveFocus();
+            expect(screen.getByText('10 - 3')).toBeInTheDocument();
+            expect(getSummaryLines('A')).toStrictEqual([
+                ['Léa M', '1 but'],
+                ['Max D', '9 buts'],
+            ]);
+            expect(getSummaryLines('B')).toStrictEqual([
+                ['Tom B', '1 but'],
+                ['Max D', '1 but contre son camp'],
+                ['Sans buteur', '1 but'],
+            ]);
+            expect(post).not.toHaveBeenCalled();
+
+            await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+            expect(await findBanner('Enregistré - Léa M / Max D 10-3 Tom B / Ana R')).toBeInTheDocument();
+            expect(post).toHaveBeenCalledOnce();
+            expect(post.mock.calls[0].slice(0, 2)).toStrictEqual([
+                '/kicker/matches',
+                {
+                    player1AId: 'lea',
+                    player2AId: 'max',
+                    player1BId: 'tom',
+                    player2BId: 'ana',
+                    scoreA: 10,
+                    scoreB: 3,
+                    live: {
+                        id: MATCH_ID,
+                        startingAttackerAId: 'lea',
+                        startingAttackerBId: 'tom',
+                        events: [
+                            { type: 'GOAL', team: 'A', playerId: 'lea', elapsedMs: 1_000 },
+                            { type: 'GOAL', team: 'B', playerId: 'tom', elapsedMs: 2_000 },
+                            { type: 'POSITION_SWAP', team: 'A', playerId: null, elapsedMs: 3_000 },
+                            { type: 'OWN_GOAL', team: 'B', playerId: 'max', elapsedMs: 4_000 },
+                            { type: 'GOAL', team: 'B', playerId: null, elapsedMs: 5_000 },
+                            ...Array.from({ length: 9 }, (_, index) => ({
+                                type: 'GOAL',
+                                team: 'A',
+                                playerId: 'max',
+                                elapsedMs: 7_000 + index * 1_000,
+                            })),
+                        ],
+                    },
+                },
+            ]);
+            expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+            expect(getSlot('A', 'attaquant')).toBeInTheDocument();
+        });
+
+        it('plays and saves a whole 1 vs 1', async () => {
+            const { user } = renderLiveMatch();
+            await user.click(screen.getByText('1 contre 1'));
+            await choosePlayers(getSlot('A', 'joueur 1'), ['Léa M', 'Tom B']);
+            await user.click(getKickOff());
+            await screen.findByText('0 - 0');
+            expect(screen.queryByLabelText(/Échanger les postes/)).not.toBeInTheDocument();
+
+            setSecond(1);
+            await user.click(getGoal('Léa M'));
+            setSecond(2);
+            // The only player of the team is the culprit: nothing is asked
+            await user.click(screen.getByLabelText('Contre son camp, équipe A'));
+            expect(screen.getByText('1 - 1')).toBeInTheDocument();
+            for (let second = 3; second <= 11; second += 1) {
+                setSecond(second);
+                await user.click(getGoal('Tom B'));
+            }
+
+            expect(screen.getByText('1 - 10')).toBeInTheDocument();
+            await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
+
+            expect(await findBanner('Enregistré - Léa M 1-10 Tom B')).toBeInTheDocument();
+            expect(post).toHaveBeenCalledOnce();
+            expect(post.mock.calls[0].slice(0, 2)).toStrictEqual([
+                '/kicker/matches',
+                {
+                    player1AId: 'lea',
+                    player1BId: 'tom',
+                    scoreA: 1,
+                    scoreB: 10,
+                    live: {
+                        id: MATCH_ID,
+                        startingAttackerAId: null,
+                        startingAttackerBId: null,
+                        events: [
+                            { type: 'GOAL', team: 'A', playerId: 'lea', elapsedMs: 1_000 },
+                            { type: 'OWN_GOAL', team: 'B', playerId: 'lea', elapsedMs: 2_000 },
+                            ...Array.from({ length: 9 }, (_, index) => ({
+                                type: 'GOAL',
+                                team: 'B',
+                                playerId: 'tom',
+                                elapsedMs: 3_000 + index * 1_000,
+                            })),
+                        ],
+                    },
+                },
+            ]);
+            expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+            expect(getSlot('A', 'joueur 1')).toBeInTheDocument();
+        });
+
+        it('plays and saves a match with the keyboard alone', async () => {
+            const { user } = renderLiveMatch();
+            await tabTo(user, () => getSlot('A', 'attaquant'));
+            await user.keyboard('{Enter}');
+            for (const player of ['Léa M', 'Max D', 'Tom B', 'Ana R']) {
+                await screen.findByText(player);
+                await tabTo(user, () => screen.getByRole('button', { name: player }));
+                await user.keyboard('{Enter}');
+            }
+            await waitFor(() => expect(screen.getByRole('button', { name: "Coup d'envoi" })).toHaveFocus());
+            await user.keyboard('{Enter}');
+            expect(await screen.findByText('0 - 0')).toHaveFocus();
+
+            await tabTo(user, () => screen.getByLabelText('Échanger les postes, équipe A'));
+            await user.keyboard(' ');
+            expect(screen.getByLabelText('Échanger les postes, équipe A')).toHaveFocus();
+
+            await tabTo(user, () => screen.getByLabelText('Contre son camp, équipe B'));
+            await user.keyboard('{Enter}');
+            expect(screen.getByText('Qui a marqué contre son camp ?')).toHaveFocus();
+            await tabTo(user, () => screen.getByLabelText('Contre son camp de Tom B'));
+            await user.keyboard(' ');
+            expect(screen.getByText('1 - 0')).toBeInTheDocument();
+            expect(getGoal('Tom B')).toHaveFocus();
+
+            await user.keyboard('{Enter}');
+            expect(screen.getByText('1 - 1')).toBeInTheDocument();
+            await tabTo(user, () => screen.getByLabelText('Annuler : But de Tom B'));
+            await user.keyboard('{Enter}');
+            expect(screen.getByText('1 - 0')).toBeInTheDocument();
+
+            await tabTo(user, () => getGoal('Max D'));
+            await user.keyboard('{Enter}'.repeat(5));
+            await user.keyboard(' '.repeat(4));
+            expect(await screen.findByText('Bilan de la partie')).toHaveFocus();
+
+            await tabTo(user, () => screen.getByRole('button', { name: 'Enregistrer' }));
+            await user.keyboard('{Enter}');
+
+            expect(await findBanner('Enregistré - Léa M / Max D 10-0 Tom B / Ana R')).toBeInTheDocument();
+            expect(post).toHaveBeenCalledOnce();
+            expect(screen.getByRole('heading', { name: 'Match en direct' })).toHaveFocus();
         });
     });
 });
