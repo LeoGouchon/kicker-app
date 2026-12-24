@@ -83,6 +83,9 @@ const buildUnauthorizedError = () => {
 // Lets the pending promises settle while the clock is frozen
 const advance = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms));
 
+// antd shows a notification a little after the state change: without this wait, its absence proves nothing
+const waitForNotifications = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 50)));
+
 const emitRefusal = () =>
     act(async () => {
         const [listener] = vi.mocked(onSessionRefused).mock.calls[0];
@@ -127,6 +130,8 @@ describe('UserProvider', () => {
         await waitFor(() => expect(handleCallback).toHaveBeenCalledOnce());
         expect(screen.getByText('initializing')).toBeInTheDocument();
 
+        // The real callback stores the session before it resolves
+        vi.mocked(getCurrentUser).mockResolvedValue(oidcUser);
         resolveCallback(oidcUser);
 
         expect(await screen.findByText('authenticated')).toBeInTheDocument();
@@ -231,18 +236,58 @@ describe('UserProvider', () => {
         expect(apiGet).toHaveBeenCalledTimes(2);
     });
 
+    it('shortens the wait when the network is back during a failing attempt', async () => {
+        vi.useFakeTimers();
+        vi.mocked(getCurrentUser).mockResolvedValue(oidcUser);
+        apiGet.mockRejectedValue(new Error('unavailable'));
+        renderProvider();
+        await advance(1_000);
+        await advance(5_000);
+        expect(apiGet).toHaveBeenCalledTimes(2);
+
+        let failAttempt: (error: Error) => void = () => undefined;
+        apiGet.mockReturnValueOnce(new Promise((_, reject) => (failAttempt = reject)));
+        await advance(10_000);
+        expect(apiGet).toHaveBeenCalledTimes(3);
+
+        await act(async () => globalThis.dispatchEvent(new Event('online')));
+        await act(async () => failAttempt(new Error('unavailable')));
+        apiGet.mockResolvedValue(profile);
+        await advance(5_000);
+        await advance();
+
+        expect(screen.getByText('authenticated')).toBeInTheDocument();
+    });
+
+    it('stays anonymous when the session ends while the profile loads', async () => {
+        let resolveProfile: (response: typeof profile) => void = () => undefined;
+        vi.mocked(getCurrentUser).mockResolvedValue(oidcUser);
+        apiGet.mockReturnValue(new Promise((resolve) => (resolveProfile = resolve)));
+        renderProvider();
+        await waitFor(() => expect(apiGet).toHaveBeenCalledOnce());
+
+        vi.mocked(getCurrentUser).mockResolvedValue(null);
+        await emitRefusal();
+        await act(async () => resolveProfile(profile));
+        await waitForNotifications();
+
+        expect(screen.getByText('anonymous')).toBeInTheDocument();
+        expect(renderedStates).not.toContain('authenticated');
+    });
+
     it('does nothing when the network or the tab is back without an outage', async () => {
         vi.mocked(getCurrentUser).mockResolvedValue(oidcUser);
         apiGet.mockResolvedValue(profile);
         renderProvider();
         await screen.findByText('authenticated');
+        vi.mocked(getCurrentUser).mockClear();
 
         await act(async () => {
             globalThis.dispatchEvent(new Event('online'));
             document.dispatchEvent(new Event('visibilitychange'));
         });
 
-        expect(getCurrentUser).toHaveBeenCalledOnce();
+        expect(getCurrentUser).not.toHaveBeenCalled();
     });
 
     it('ignores expiry events while a retry is scheduled', async () => {
@@ -307,6 +352,7 @@ describe('UserProvider', () => {
         renderProvider();
 
         expect(await screen.findByText('anonymous')).toBeInTheDocument();
+        await waitForNotifications();
         expect(screen.queryByText(REFUSAL_TEXT)).not.toBeInTheDocument();
     });
 
@@ -324,6 +370,7 @@ describe('UserProvider', () => {
         });
 
         expect(await screen.findByText('anonymous')).toBeInTheDocument();
+        await waitForNotifications();
         expect(screen.queryByText(REFUSAL_TEXT)).not.toBeInTheDocument();
     });
 

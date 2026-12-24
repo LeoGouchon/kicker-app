@@ -102,7 +102,14 @@ export const UserProvider = ({ children }: UserProviderProps) => {
 
                 if (oidcUser.expired || isRenewalDue(oidcUser)) await refreshSession();
 
-                setUser(await loadProfile(fetchMe));
+                const profile = await loadProfile(fetchMe);
+                // The session may have ended meanwhile: refused, or closed by another tab
+                if (!(await getCurrentUser())) {
+                    becomeAnonymous();
+                    return;
+                }
+
+                setUser(profile);
                 setAuthState('authenticated');
                 canNotifyRefusal.current = true;
                 retryTimer.reset();
@@ -149,7 +156,10 @@ export const UserProvider = ({ children }: UserProviderProps) => {
             if (!retryTimer.isPending()) void syncSession();
         };
         const handleOnline = () => {
-            if (retryTimer.isPending()) void syncSession();
+            const isRetryPending = retryTimer.isPending();
+            // An attempt already running may still fail: the next one must not wait for the long delays of the outage
+            retryTimer.reset();
+            if (isRetryPending) void syncSession();
         };
         const handleVisibilityChange = () => {
             if (document.visibilityState === 'visible') handleOnline();
