@@ -107,12 +107,21 @@ describe('AppContent', () => {
         });
     });
 
-    it('asks from the menu whether to go on with the match in progress', async () => {
+    it('has a single menu entry for a new match, highlighted on the live match page too', () => {
+        window.matchMedia = (query) => ({ ...mobileMatchMedia(query), matches: true });
+        renderApp(ROUTES.LIVE_MATCH);
+
+        expect(screen.queryByRole('menuitem', { name: 'Match en direct' })).not.toBeInTheDocument();
+        expect(screen.getByRole('menuitem', { name: 'Nouveau match' })).toHaveClass('ant-menu-item-selected');
+        expect(screen.getByRole('link', { name: 'Nouveau match' })).toHaveAttribute('href', ROUTES.NEW_MATCH);
+    });
+
+    it('asks from the new match page whether to go on with the match in progress', async () => {
         window.matchMedia = (query) => ({ ...mobileMatchMedia(query), matches: true });
         keptLiveMatchStore.start(buildLiveMatch());
-        const { user } = renderApp(ROUTES.HISTORY);
+        const { user } = renderApp(ROUTES.NEW_MATCH);
 
-        await user.click(screen.getByRole('menuitem', { name: 'Match en direct' }));
+        await user.click(screen.getByRole('link', { name: 'Noter un match en direct' }));
         expect(await screen.findByRole('dialog', { name: 'Continuer la partie en cours ?' })).toBeInTheDocument();
         expect(Object.values(queryShell())).not.toContain(null);
         await user.click(screen.getByRole('button', { name: 'Continuer' }));

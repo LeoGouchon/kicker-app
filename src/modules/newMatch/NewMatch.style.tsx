@@ -1,6 +1,5 @@
 import styled from '@emotion/styled';
 import { Button, Flex, Form, Input } from 'antd';
-import { Link } from 'react-router-dom';
 
 import type { MatchFormValues } from './NewMatch.type.ts';
 
@@ -20,12 +19,10 @@ export const NewMatchForm = styled(Form<MatchFormValues>)`
     }
 `;
 
-export const NewMatchLiveLink = styled(Link)`
-    display: flex;
-    align-items: center;
-    min-height: ${TOUCH_TARGET_SIZE}px;
-    color: var(--ant-color-link);
-    text-decoration: underline;
+export const NewMatchLiveButton = styled(Button)`
+    && {
+        height: ${TOUCH_TARGET_SIZE}px;
+    }
 `;
 
 export const NewMatchTeams = styled.div`

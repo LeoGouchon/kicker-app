@@ -1,3 +1,5 @@
+import { faStopwatch } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { App, Flex, Form, type FormProps, Grid } from 'antd';
 import { type MouseEvent, useEffect, useRef, useState } from 'react';
 
@@ -28,7 +30,7 @@ import {
     NewMatchCodeInput,
     NewMatchCodeRow,
     NewMatchForm,
-    NewMatchLiveLink,
+    NewMatchLiveButton,
     NewMatchLoginButton,
     NewMatchSubmitBar,
     NewMatchSubmitButton,
@@ -181,11 +183,17 @@ export const NewMatch = () => {
                 onFinishFailed={handleFinishFailed}
             >
                 <FlexFullWidth vertical gap="middle">
-                    <Flex vertical align="flex-start">
+                    <Flex vertical align="flex-start" gap="small">
                         <TitleWithoutMargin>Nouveau match</TitleWithoutMargin>
-                        <NewMatchLiveLink to={ROUTES.LIVE_MATCH} onClick={handleLiveLinkClick}>
+                        <NewMatchLiveButton
+                            href={ROUTES.LIVE_MATCH}
+                            icon={<FontAwesomeIcon icon={faStopwatch} />}
+                            // Leaving stays possible while the match is being saved
+                            disabled={false}
+                            onClick={handleLiveLinkClick}
+                        >
                             Noter un match en direct
-                        </NewMatchLiveLink>
+                        </NewMatchLiveButton>
                     </Flex>
                     <Form.Item name="teamSize" noStyle>
                         <TeamSizePicker disabled={isSubmitting} />

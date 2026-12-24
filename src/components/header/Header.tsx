@@ -9,6 +9,7 @@ import { login } from '../../auth/client.ts';
 import { useUser } from '../../context/UserContext.tsx';
 import { type MenuItem, useGetMenuItemElements } from '../../hooks/useMenuItems.tsx';
 import { isDev } from '../../utils/envChoice.ts';
+import { getMenuPath } from '../../utils/menuPath.ts';
 import { AccountMenuSkeleton } from '../account-menu/AccountMenu.skeleton.tsx';
 import { AccountMenu } from '../account-menu/AccountMenu.tsx';
 import { Panel } from '../panel/Panel.tsx';
@@ -59,7 +60,7 @@ export const Header = () => {
             {headerBar}
             <Drawer open={isDrawerOpen} onClose={() => setIsDrawerOpen(false)}>
                 <StyledMenu
-                    selectedKeys={[location.pathname]}
+                    selectedKeys={[getMenuPath(location.pathname)]}
                     mode="inline"
                     items={menuItems}
                     onClick={() => setIsDrawerOpen(false)}

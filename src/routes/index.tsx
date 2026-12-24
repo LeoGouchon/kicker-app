@@ -43,7 +43,11 @@ export const routes: AppRouteObject[] = [
     },
     { path: ROUTES.NEW_MATCH, element: <NewMatch />, breadcrumb: { label: 'Nouveau match' } },
     // Not wrapped: a match kept on the device stays open without a session, the page protects only the choice of players
-    { path: ROUTES.LIVE_MATCH, element: <LiveMatch />, breadcrumb: { label: 'Match en direct' } },
+    {
+        path: ROUTES.LIVE_MATCH,
+        element: <LiveMatch />,
+        breadcrumb: { label: 'Match en direct', parents: [{ label: 'Nouveau match', path: ROUTES.NEW_MATCH }] },
+    },
     // Former address of the entry with an access code, still found in shared links
     { path: ROUTES.PUBLIC_NEW_MATCH, element: <Navigate to={ROUTES.NEW_MATCH} replace /> },
     {

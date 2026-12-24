@@ -4,7 +4,6 @@ import {
     faHouse,
     faKey,
     faMedal,
-    faStopwatch,
     faTableList,
     faUserGroup,
     faUserPlus,
@@ -17,7 +16,6 @@ import { useNavigate } from 'react-router-dom';
 import { UserContext } from '../context/UserContext.tsx';
 import { ROUTES } from '../routes/constant.ts';
 import { hasRole, isModeratorOrAdmin } from '../utils/roles.ts';
-import { useOpenLiveMatch } from './useOpenLiveMatch.tsx';
 
 export type MenuItem = Required<MenuProps>['items'][number];
 
@@ -25,7 +23,7 @@ const getItem = (
     label: React.ReactNode,
     key: React.Key,
     icon?: React.ReactNode,
-    onClick?: MenuProps['onClick'],
+    onClick?: () => void,
     disabled?: boolean,
     children?: MenuItem[]
 ): MenuItem => ({
@@ -46,7 +44,6 @@ const getDivider: () => MenuItem = () => {
 export const useGetMenuItemElements: () => MenuItem[] = () => {
     const navigate = useNavigate();
     const { user } = useContext(UserContext);
-    const openLiveMatch = useOpenLiveMatch();
 
     return [
         getItem('Accueil', ROUTES.HOME, <FontAwesomeIcon icon={faHouse} />, () => navigate(ROUTES.HOME), false),
@@ -56,17 +53,6 @@ export const useGetMenuItemElements: () => MenuItem[] = () => {
             ROUTES.NEW_MATCH,
             <FontAwesomeIcon icon={faSquarePlus} />,
             () => navigate(ROUTES.NEW_MATCH),
-            false
-        ),
-        getItem(
-            'Match en direct',
-            ROUTES.LIVE_MATCH,
-            <FontAwesomeIcon icon={faStopwatch} />,
-            ({ domEvent }) => {
-                // Otherwise the same Enter press also clicks the button that the dialog focuses
-                domEvent.preventDefault();
-                openLiveMatch();
-            },
             false
         ),
         getItem(
