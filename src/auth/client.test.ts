@@ -1,7 +1,7 @@
 import { User } from 'oidc-client-ts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { oauthClient, onSessionRefused, refreshSession, SessionRefusedError } from './client.ts';
+import { logout, oauthClient, onSessionRefused, refreshSession, SessionRefusedError } from './client.ts';
 
 vi.mock('./config.ts', () => ({
     identityConfig: {
@@ -222,5 +222,40 @@ describe('refreshSession', () => {
         globalThis.dispatchEvent(new StorageEvent('storage', { key: 'kicker.session-refused', newValue: '1' }));
 
         expect(listener).toHaveBeenCalledOnce();
+    });
+});
+
+describe('logout', () => {
+    const request = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
+
+    beforeEach(() => {
+        request.mockReset();
+        vi.stubGlobal('fetch', request);
+        storeUser(buildUser('old', 600));
+    });
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('revokes the token and closes the session of the identity server, without leaving the page', async () => {
+        request.mockResolvedValue(new Response());
+        const redirect = vi.spyOn(oauthClient, 'signoutRedirect');
+
+        await logout();
+
+        expect(getStoredUser()).toBeNull();
+        expect(request.mock.calls.map(([url]) => url)).toEqual([
+            'https://identity.test/oauth2/revoke',
+            'https://identity.test/connect/logout',
+        ]);
+        expect(request.mock.calls[1][1]).toMatchObject({ mode: 'no-cors', credentials: 'include' });
+        expect(redirect).not.toHaveBeenCalled();
+    });
+
+    it('signs out even when the identity server cannot be reached', async () => {
+        request.mockRejectedValue(new TypeError('Failed to fetch'));
+
+        await expect(logout()).resolves.toBeUndefined();
+
+        expect(getStoredUser()).toBeNull();
     });
 });

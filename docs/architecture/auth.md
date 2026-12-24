@@ -56,11 +56,14 @@ Pourquoi : [../decisions/0010-echec-du-renouvellement-de-session.md](../decision
 
 `logout()` :
 
+- efface la session locale ;
 - révoque le refresh token (`POST /oauth2/revoke`, appelé explicitement car cet endpoint n'est pas dans le document
   de découverte) ;
-- puis appelle `signoutRedirect`.
+- ferme la session de l'identity server en arrière-plan (`GET /connect/logout`), sans quoi « Se connecter » rouvrirait le
+  même compte sans mot de passe.
 
-Au retour (`?state=…` sans `code`), `AppContent` appelle `handleLogoutCallback()` et `clearSession()`.
+La page se recharge ensuite sur place, sans redirection, même si l'identity server ne répond pas (3 s au plus).
+La fermeture en arrière-plan demande que l'app et l'identity server partagent le même domaine (cookie `SameSite=Lax`).
 
 > Deux mécanismes coexistent pour les callbacks : `AppContent.tsx` (utilisé, car les redirect URI pointent sur `/`) et
 > les routes `/auth/callback` / `/auth/logout-callback`. Voir [../tech-debt.md](../tech-debt.md).
