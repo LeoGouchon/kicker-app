@@ -79,7 +79,8 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 13** : aucun bouton n'a le focus à l'ouverture de la fenêtre, sinon un double appui sur Entrée répondrait à la question.
 - **Tâche 13** : des équipes inversées (A et B échangées) comptent comme des joueurs différents, comme l'écrit le plan ; la question est alors posée.
 - **Tâche 15** : « Joueur introuvable » apparaît à l'appui sur « Coup d'envoi », comme « Veuillez choisir un joueur », et non dès l'échec de la liste.
-- **Tâche 16** : une suite lancée en trois parts simultanées, avec lint et build, a dépassé le délai de deux tests (`NewMatch.scoreOnly.test.tsx`, `TeamCard.test.tsx`) ; la même suite lancée seule passe. Cause : machine surchargée.
+- **Tâche 16** : une suite lancée en trois parts simultanées, avec lint et build, a dépassé le délai de deux tests (`NewMatch.scoreOnly.test.tsx`, `TeamCard.test.tsx`) ; la même suite lancée seule passe. Cause probable : machine surchargée.
+- **Retour utilisateur** : `NewMatch.scoreOnly.test.tsx` prépare les styles d'antd dans un `beforeAll`, comme les fichiers voisins ; son premier test ne porte plus ce coût, qui l'avait mené à la limite des 15 s.
 
 ## Raccourcis
 
@@ -102,5 +103,7 @@ Chaque commentaire `shortcut:` laissé dans le code : aucun.
 2. **« Coup d'envoi » en chargement** quand les noms tardent, et « Joueur introuvable » sur la case, avec une API lente puis coupée.
 3. **Les onglets « Score final » et « En direct »** : sans connexion, puis après un enregistrement et un vrai rechargement.
 4. **Le focus** après un abandon confirmé : défaut confirmé, resté en dette.
-5. **Tests sensibles à la charge** : `NewMatch.test.tsx`, `NewMatch.saving.test.tsx`, `NewMatch.scoreOnly.test.tsx` et `TeamCard.test.tsx` ont chacun
-   dépassé un délai sur une machine chargée. Lancer `npm test` seul.
+5. **Tests intermittents** : lancer `npm test` seul, sans autre commande lourde à côté.
+    - `TeamCard.test.tsx` a dépassé un délai une fois, machine très chargée ; la charge est la cause probable.
+    - La préparation de `NewMatch.test.tsx` et `NewMatch.saving.test.tsx` avait échoué dans deux suites complètes, le panneau des joueurs étant
+      encore ouvert après 4 s. Jamais reproduit seul, cause inconnue.

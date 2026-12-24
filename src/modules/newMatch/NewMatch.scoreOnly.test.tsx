@@ -1,10 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthState } from '../../auth/types.ts';
 import { SAVE_FAILURE_MESSAGES } from '../../components/save-feedback/SaveFeedback.utils.tsx';
@@ -19,7 +19,18 @@ import type { Player } from '../../types/Player.type.ts';
 import { startLiveSend } from '../../utils/live-match/keptLiveMatch.ts';
 import type { KeptLiveMatch } from '../../utils/live-match/liveMatch.type.ts';
 import type { TeamSide } from '../../utils/matchEntry.ts';
-import { answerGet, getScore, getSlot, LEA, NO_MOTION, save, TOM, waitForClosedPanel } from './NewMatch.testHelpers.ts';
+import {
+    answerGet,
+    fillDuel,
+    getScore,
+    getSlot,
+    LEA,
+    NO_MOTION,
+    save,
+    TOM,
+    waitForClosedPanel,
+    WARM_UP_TIMEOUT,
+} from './NewMatch.testHelpers.ts';
 import { NewMatch } from './NewMatch.tsx';
 
 const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
@@ -132,6 +143,14 @@ const answerPlayers = (players: Player[]) =>
     );
 
 describe('NewMatch with the score of a live match', () => {
+    // The first entry of a file builds the styles of antd, slow enough to weigh on the first tests
+    beforeAll(async () => {
+        get.mockImplementation(answerGet);
+        renderPage();
+        await fillDuel();
+        cleanup();
+    }, WARM_UP_TIMEOUT);
+
     beforeEach(() => {
         vi.resetAllMocks();
         get.mockImplementation(answerGet);
