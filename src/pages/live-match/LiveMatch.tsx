@@ -10,6 +10,7 @@ import { WithProtectionRoute } from '../../components/withProtectionRoute/WithPr
 import { useUser } from '../../context/UserContext.tsx';
 import { keptLiveMatchStore } from '../../hooks/keptLiveMatchStore.ts';
 import { useKeptLiveMatch } from '../../hooks/useKeptLiveMatch.ts';
+import { useMatchDraft } from '../../hooks/useMatchDraft.ts';
 import { getWinner } from '../../utils/live-match/liveMatch.ts';
 import type { KeptLiveMatch } from '../../utils/live-match/liveMatch.type.ts';
 import type { MatchDraft, TeamSize } from '../../utils/matchEntry.ts';
@@ -25,6 +26,7 @@ export const LiveMatch = () => {
     const { message, modal } = App.useApp();
     const { user } = useUser();
     const kept = useKeptLiveMatch();
+    const receivedDraft = useMatchDraft();
     const [lastTeamSize, setLastTeamSize] = useState<TeamSize>(2);
     const [saved, setSaved] = useState<Extract<LiveSendResult, { type: 'saved' }>>();
     const [refusedId, setRefusedId] = useState<string>();
@@ -111,7 +113,8 @@ export const LiveMatch = () => {
                     <Flex vertical gap="large">
                         <MatchModeHeader
                             mode="live"
-                            getDraft={() => draftRef.current ?? undefined}
+                            // Signed out, the choice of players is not shown: they go back as they came
+                            getDraft={() => draftRef.current ?? receivedDraft}
                             titleRef={titleRef}
                         />
                         <WithProtectionRoute>

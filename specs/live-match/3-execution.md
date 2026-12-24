@@ -20,6 +20,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 11** : faite. Commit `feat(live-match): finish with the score alone`. Vérification : lint, build, tests (1163 passés, 2 ignorés) ok.
 - **Tâche 12** : faite. Commit `test(live-match): cover full matches and document the feature`. Vérification : lint, build, tests (`npm test` tel quel : 1166 passés, 2 ignorés) ok.
 - **Tâche 13** : faite. Commit `fix(live-match): keep the live match when another match is saved`. Vérification : lint, build, tests (1204 passés, 2 ignorés) ok.
+- **Tâche 14** : faite. Commit `fix(live-match): keep the chosen players when signed out`. Vérification : lint, build, tests (1205 passés, 2 ignorés) ok.
 
 ## Décisions
 

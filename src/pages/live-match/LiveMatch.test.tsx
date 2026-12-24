@@ -1,8 +1,10 @@
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
+import { Link, useLocation } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { keptLiveMatchStore } from '../../hooks/keptLiveMatchStore.ts';
+import { ROUTES } from '../../routes/constant.ts';
 import { buildLiveMatch } from '../../test/buildLiveMatch.ts';
 import type { CreateLiveMatchPayload } from '../../types/Match.type.ts';
 import type { TeamSide } from '../../utils/matchEntry.ts';
@@ -12,9 +14,11 @@ import {
     getKickOff,
     getSlot,
     renderLiveMatch,
+    renderWithAccount,
     STORAGE_KEY,
     WARM_UP_TIMEOUT,
 } from './LiveMatch.testHelpers.tsx';
+import { LiveMatch } from './LiveMatch.tsx';
 
 const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 
@@ -50,6 +54,8 @@ const getSummaryLines = (team: TeamSide) =>
 // On mobile the scrolling text has a second copy, hidden from screen readers
 const findBanner = (text: string) => screen.findByText(text, { ignore: '[aria-hidden="true"]' });
 
+const LocationState = () => <output>{JSON.stringify(useLocation().state)}</output>;
+
 const tabTo = async (user: UserEvent, getTarget: () => HTMLElement) => {
     const target = getTarget();
     for (let presses = 0; document.activeElement !== target && presses < 30; presses += 1) await user.tab();
@@ -73,6 +79,26 @@ describe('LiveMatch', () => {
 
         expect(screen.queryByText('Connexion requise')).not.toBeInTheDocument();
         expect(screen.queryByText("Coup d'envoi")).not.toBeInTheDocument();
+    });
+
+    it('gives the chosen players back to an anonymous visitor', async () => {
+        const draft = { teamSize: 2, playerA1: 'lea', playerB1: 'tom' };
+        const { user } = renderWithAccount(
+            <>
+                <Link to={ROUTES.LIVE_MATCH} state={{ draft }}>
+                    open with players
+                </Link>
+                <LocationState />
+                <LiveMatch />
+            </>,
+            'anonymous'
+        );
+        await user.click(screen.getByText('open with players'));
+        expect(screen.getByText('Connexion requise')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('tab', { name: 'Score final' }));
+
+        expect(screen.getByRole('status')).toHaveTextContent(JSON.stringify({ draft }));
     });
 
     it.each(['authenticated', 'anonymous'] as const)(
