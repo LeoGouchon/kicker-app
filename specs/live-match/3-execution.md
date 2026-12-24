@@ -12,6 +12,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 3** : faite. Commit `feat(live-match): add the rules of a live match`. Vérification : lint, build, tests (821 passés, 2 ignorés) ok.
 - **Tâche 4** : faite. Commit `feat(live-match): keep the live match on the device`. Vérification : lint, build, tests (971 passés, 2 ignorés) ok.
 - **Tâche 5** : faite. Commit `feat(live-match): add the call that saves a live match`. Vérification : lint, build, tests (971 passés, 2 ignorés) ok.
+- **Tâche 6** : faite. Commit `feat(live-match): add the page and the choice of players`. Vérification : lint, build, tests (986 passés, 2 ignorés) ok.
 
 ## Décisions
 
@@ -23,6 +24,11 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 4** : `src/test/setup.ts` (hors carte des fichiers) vide aussi le store après chaque test, sinon la copie en mémoire passe d'un test à l'autre ; un `vi.mock` du store risque de ne pas s'appliquer, car le setup le charge avant.
 - **Tâche 4** : si le stockage refuse une écriture alors qu'une version plus ancienne y est, cette version y reste ; l'effacer pourrait perdre toute la partie. Un rechargement ramènerait alors l'ancien état, envoi compris ; l'alerte `isVolatile` demande de ne pas recharger.
 - **Tâche 5** : `docs/conventions/api-hooks.md` cite `useCreateLiveMatch` dans l'exception des mutations qui n'attendent pas le rafraîchissement ; il suit la même règle que `useCreateMatch` et la doc serait devenue fausse.
+- **Tâche 6** : `LiveMatch` reprend la taille de la partie gardée pendant le rendu ; la composition suivante la conserve donc aussi après un abandon, et la tâche 9 n'a plus à le faire.
+- **Tâche 6** : `LiveMatch.test.tsx` est créé dès maintenant pour les tests propres à la page ; la tâche 12 le complète.
+- **Tâche 6** : pour une partie illisible, le bouton de renoncement est « Annuler » (« Continuer la partie » serait faux), et l'effacement n'a lieu que si elle est toujours illisible à la confirmation, sinon une partie commencée dans un autre onglet serait perdue.
+- **Tâche 6** : panneau fermé avec tous les joueurs choisis → le focus va sur « Coup d'envoi » ; le plan ne le précisait pas.
+- **Tâche 6** : `crypto.randomUUID()` n'existe qu'en HTTPS ou sur `localhost` ; le coup d'envoi échoue donc depuis un téléphone sur `http://<ip locale>`. Sans effet en production.
 
 ## Raccourcis
 

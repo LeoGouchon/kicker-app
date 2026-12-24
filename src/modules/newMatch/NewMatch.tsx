@@ -1,4 +1,4 @@
-import { App, Form, type FormProps, Grid } from 'antd';
+import { App, Flex, Form, type FormProps, Grid } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 
 import { FlexFullWidth } from '../../App.style.tsx';
@@ -14,6 +14,7 @@ import { useUser } from '../../context/UserContext.tsx';
 import { useGetMatches } from '../../hooks/useApiEndPoint/useMatch.ts';
 import { useGetAllPlayers } from '../../hooks/useApiEndPoint/usePlayer.ts';
 import { usePlayerPlacement } from '../../hooks/usePlayerPlacement.ts';
+import { ROUTES } from '../../routes/constant.ts';
 import { getPlayerSlots, LATEST_MATCHES_PARAMS } from '../../utils/matchEntry.ts';
 import { TeamCard } from './components/team-card/TeamCard.tsx';
 import { useSubmitMatch } from './hooks/useSubmitMatch.tsx';
@@ -22,6 +23,7 @@ import {
     NewMatchCodeInput,
     NewMatchCodeRow,
     NewMatchForm,
+    NewMatchLiveLink,
     NewMatchLoginButton,
     NewMatchSubmitBar,
     NewMatchSubmitButton,
@@ -125,7 +127,10 @@ export const NewMatch = () => {
                 onFinishFailed={handleFinishFailed}
             >
                 <FlexFullWidth vertical gap="middle">
-                    <TitleWithoutMargin>Nouveau match</TitleWithoutMargin>
+                    <Flex vertical align="flex-start">
+                        <TitleWithoutMargin>Nouveau match</TitleWithoutMargin>
+                        <NewMatchLiveLink to={ROUTES.LIVE_MATCH}>Noter un match en direct</NewMatchLiveLink>
+                    </Flex>
                     <Form.Item name="teamSize" noStyle>
                         <TeamSizePicker disabled={isSubmitting} />
                     </Form.Item>

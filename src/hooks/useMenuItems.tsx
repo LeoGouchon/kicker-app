@@ -4,6 +4,7 @@ import {
     faHouse,
     faKey,
     faMedal,
+    faStopwatch,
     faTableList,
     faUserGroup,
     faUserPlus,
@@ -53,6 +54,13 @@ export const useGetMenuItemElements: () => MenuItem[] = () => {
             ROUTES.NEW_MATCH,
             <FontAwesomeIcon icon={faSquarePlus} />,
             () => navigate(ROUTES.NEW_MATCH),
+            false
+        ),
+        getItem(
+            'Match en direct',
+            ROUTES.LIVE_MATCH,
+            <FontAwesomeIcon icon={faStopwatch} />,
+            () => navigate(ROUTES.LIVE_MATCH),
             false
         ),
         getItem(

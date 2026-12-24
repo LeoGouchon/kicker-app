@@ -61,6 +61,9 @@ dans [../tech-debt.md](../tech-debt.md)).
 `NEW_MATCH` n'est pas enveloppée : la page est ouverte à tous et demande elle-même un code d'accès à un visiteur
 `anonymous`.
 
+`LIVE_MATCH` (`/live-match`) n'est pas enveloppée non plus : `LiveMatch` place elle-même `WithProtectionRoute` autour du choix
+des joueurs seulement. Une partie gardée sur l'appareil reste ainsi ouverte sans connexion, même après un rechargement.
+
 Rôles disponibles : `UserRole` dans `src/types/User.type.ts` (`ADMIN`, `MODERATOR`, `USER`). Les permissions du
 frontend sont **indicatives** : l'API vérifie les droits réels.
 
