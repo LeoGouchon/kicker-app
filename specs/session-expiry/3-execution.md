@@ -1,6 +1,6 @@
 # Journal d'exécution : garder la session pendant une coupure réseau
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -47,4 +47,17 @@
 
 ## Bilan
 
-À remplir quand toutes les tâches sont faites.
+- `src/auth/client.ts` est le seul endroit qui renouvelle la session (promesse partagée et verrou entre onglets) et qui
+  distingue un refus d'une panne.
+- `UserContext` garde la session pendant une panne et réessaie (5 à 60 s, retour du réseau ou de l'onglet). Un refus rend
+  anonyme sur place, avec une seule notification.
+- Les pages protégées affichent « Serveur injoignable, nouvel essai en cours » et « Réessayer » après 5 s.
+
+À regarder en priorité à la vérification :
+
+- **Navigateur** : critères 2, 5, 8 et 10, et deux onglets ouverts au moment du renouvellement. Rien n'a encore été essayé
+  dans un vrai navigateur, et le verrou est simulé dans les tests.
+- **Délai de 10 s** : `oidc-client-ts` l'arrête à la réception des en-têtes. Une réponse dont le corps ne finit jamais
+  d'arriver n'est pas limitée et garderait le verrou (lu dans la librairie, non reproduit).
+- **Notification** : elle reste affichée si l'utilisateur se reconnecte depuis un autre onglet, jusqu'à ce qu'il la ferme
+  (lu dans le code, non reproduit ; cas non prévu par le brief).
