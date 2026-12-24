@@ -75,7 +75,7 @@ export const canRecord = (match: KeptLiveMatch, now: number): boolean =>
     getActionsLimit(match.events.length) !== 'reached' &&
     getTimeLimit(getElapsedMs(match, now)) !== 'reached';
 
-const isInTeam = ({ teamSize, players }: KeptLiveMatch, team: TeamSide, playerId: string): boolean =>
+export const isInTeam = ({ teamSize, players }: KeptLiveMatch, team: TeamSide, playerId: string): boolean =>
     getPlayerSlots(teamSize).some((slot) => getSlotTeam(slot) === team && players[slot]?.id === playerId);
 
 const toEvent = (match: KeptLiveMatch, action: LiveMatchAction, elapsedMs: number): LiveMatchEvent | undefined => {
