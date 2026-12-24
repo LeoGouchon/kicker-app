@@ -16,6 +16,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 7** : faite. Commit `feat(live-match): add the full-screen game`. Vérification : lint, build, tests (1033 passés, 2 ignorés) ok.
 - **Tâche 8** : faite. Commit `feat(live-match): add the summary of the match`. Vérification : lint, build, tests (1077 passés, 2 ignorés) ok.
 - **Tâche 10** : faite. Commit `feat(live-match): remind of a match not saved yet`. Vérification : lint, build, tests (1077 passés, 2 ignorés) ok.
+- **Tâche 9** : faite. Commit `feat(live-match): send the match once and handle every answer`. Vérification : lint, build, tests (1124 passés, 2 ignorés) ok.
 
 ## Décisions
 
@@ -42,6 +43,11 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 8** : l'avertissement « peut-être déjà enregistré au nom du premier compte » vaut aussi pour `live-refused-after-unknown` ; le plan ne cite que `live-unknown`, mais le brief vise tout envoi sans réponse.
 - **Tâche 8** : le bilan est limité à 640 px de large, pour garder le nombre de buts près du nom ; alertes, score et colonnes sont partagés avec l'écran de jeu (`game-alert/`, `match-alerts/`, `game-score/`, `team-columns/`).
 - **Tâche 10** : si un autre onglet commence une partie alors qu'un bandeau de résultat est déjà affiché sur « Nouveau match », le rappel se place dessous et non dessus ; rien n'est recouvert, l'ordre redevient normal à la visite suivante.
+- **Tâche 9** : `useSendLiveMatch` rend `sendingId` au lieu de `isSending` ; une réponse tardive d'une ancienne partie ne bloque pas la nouvelle et ne libère pas son verrou.
+- **Tâche 9** : l'échec a une valeur de plus, `refused-after-unknown`, pour que le `message` affiché hors de la page conseille aussi de vérifier l'historique.
+- **Tâche 9** : partie abandonnée pendant l'envoi, puis échec → rien n'est affiché, car « La partie est gardée » serait faux.
+- **Tâche 9** : un succès dont le corps n'est pas un match (page d'un proxy, par exemple) compte comme « sans réponse claire » ; la partie est gardée et le renvoi donnera `409` si le match existe.
+- **Tâche 9** : quitter la page puis y revenir pendant l'envoi montre « Pas de réponse claire » et « Renvoyer » alors que la requête court encore ; un renvoi porte le même identifiant, donc sans doublon.
 
 ## Raccourcis
 

@@ -12,6 +12,7 @@ import { canUndo, getLiveScore, getMatchSummary, undoLastAction } from '../../..
 import type { KeptLiveMatch } from '../../../../utils/live-match/liveMatch.type.ts';
 import type { TeamSide } from '../../../../utils/matchEntry.ts';
 import { useTimeLimit } from '../../hooks/useTimeLimit.ts';
+import { LIVE_FAILURE_MESSAGES } from '../../LiveMatch.utils.tsx';
 import { GameAlert } from '../game-alert/GameAlert.tsx';
 import { GameHeader } from '../game-header/GameHeader.tsx';
 import { GameScore } from '../game-score/GameScore.style.tsx';
@@ -108,21 +109,13 @@ export const MatchSummary = ({ match, isSending, isSessionRefused, onSend }: Mat
             </TeamColumns>
             <MatchAlerts match={shownMatch}>
                 {!isSending && delivery === 'live-unknown' && (
-                    <GameAlert
-                        type="info"
-                        title="Pas de réponse claire du serveur. La partie est gardée sur cet appareil."
-                    />
+                    <GameAlert type="info" title={LIVE_FAILURE_MESSAGES.unknown} />
                 )}
-                {delivery === 'live-refused' && <GameAlert type="error" title="Le détail de la partie est refusé." />}
+                {delivery === 'live-refused' && <GameAlert type="error" title={LIVE_FAILURE_MESSAGES.refused} />}
                 {delivery === 'live-refused-after-unknown' && (
-                    <GameAlert
-                        type="error"
-                        title="Le détail de la partie est refusé. Un envoi précédent est peut-être enregistré : vérifiez l'historique, puis abandonnez la partie."
-                    />
+                    <GameAlert type="error" title={LIVE_FAILURE_MESSAGES['refused-after-unknown']} />
                 )}
-                {!isSending && isSessionRefused && (
-                    <GameAlert type="info" title="Reconnectez-vous, puis enregistrez le match." />
-                )}
+                {!isSending && isSessionRefused && <GameAlert type="info" title={LIVE_FAILURE_MESSAGES.unauthorized} />}
                 {canUndoGoal && timeLimit === 'reached' && (
                     <GameAlert
                         type="error"

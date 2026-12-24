@@ -1,24 +1,72 @@
 import { App, Result } from 'antd';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { DialogFooter } from '../../components/dialog-footer/DialogFooter.style.tsx';
+import { PageAlert } from '../../components/page-alert/PageAlert.tsx';
+import { SaveFeedback } from '../../components/save-feedback/SaveFeedback.tsx';
+import { getSaveOutcomeText } from '../../components/save-feedback/SaveFeedback.utils.tsx';
 import { WithProtectionRoute } from '../../components/withProtectionRoute/WithProtectionRoute.tsx';
+import { useUser } from '../../context/UserContext.tsx';
 import { keptLiveMatchStore } from '../../hooks/keptLiveMatchStore.ts';
 import { useKeptLiveMatch } from '../../hooks/useKeptLiveMatch.ts';
 import { getWinner } from '../../utils/live-match/liveMatch.ts';
+import type { KeptLiveMatch } from '../../utils/live-match/liveMatch.type.ts';
 import type { TeamSize } from '../../utils/matchEntry.ts';
 import { Composition } from './components/composition/Composition.tsx';
 import { MatchSummary } from './components/match-summary/MatchSummary.tsx';
 import { PlayScreen } from './components/play-screen/PlayScreen.tsx';
+import { type LiveSendResult, useSendLiveMatch } from './hooks/useSendLiveMatch.ts';
 import { LiveMatchAbandonButton } from './LiveMatch.style.tsx';
+import { LIVE_FAILURE_MESSAGES } from './LiveMatch.utils.tsx';
 
 export const LiveMatch = () => {
-    const { modal } = App.useApp();
+    const { message, modal } = App.useApp();
+    const { user } = useUser();
     const kept = useKeptLiveMatch();
     const [lastTeamSize, setLastTeamSize] = useState<TeamSize>(2);
+    const [saved, setSaved] = useState<Extract<LiveSendResult, { type: 'saved' }>>();
+    const [refusedId, setRefusedId] = useState<string>();
+    const [lastUser, setLastUser] = useState(user);
+    const { send, sendingId } = useSendLiveMatch();
+
+    const isDisplayed = useRef(false);
+    useEffect(() => {
+        isDisplayed.current = true;
+        return () => {
+            isDisplayed.current = false;
+        };
+    }, []);
 
     // Kept for the next choice of players, once this match has left the device
     if (kept.status === 'kept' && kept.match.teamSize !== lastTeamSize) setLastTeamSize(kept.match.teamSize);
+
+    // The banner is about the previous match
+    if (kept.status !== 'none' && saved) setSaved(undefined);
+
+    // The profile is loaded again each time the session is restored, even for the same account
+    if (user !== lastUser) {
+        setLastUser(user);
+        if (user) setRefusedId(undefined);
+    }
+
+    const handleSend = async (match: KeptLiveMatch) => {
+        setRefusedId(undefined);
+        const result = await send(match);
+        if (!result) return;
+
+        if (result.type === 'saved') {
+            // The banner left with the page, or would cover a newer match
+            if (isDisplayed.current && keptLiveMatchStore.get().status === 'none') setSaved(result);
+            else message[result.notice.type](getSaveOutcomeText(result.notice, result.labels));
+            return;
+        }
+
+        const { failure } = result;
+        if (!isDisplayed.current) {
+            const isRefused = failure === 'refused' || failure === 'refused-after-unknown';
+            message[isRefused ? 'error' : 'info'](LIVE_FAILURE_MESSAGES[failure]);
+        } else if (failure === 'unauthorized') setRefusedId(match.id);
+    };
 
     const handleAbandonUnreadable = () =>
         modal.confirm({
@@ -41,9 +89,20 @@ export const LiveMatch = () => {
     switch (kept.status) {
         case 'none':
             return (
-                <WithProtectionRoute>
-                    <Composition initialTeamSize={lastTeamSize} />
-                </WithProtectionRoute>
+                <>
+                    {saved && (
+                        <PageAlert>
+                            <SaveFeedback
+                                outcome={saved.notice}
+                                labels={saved.labels}
+                                onClose={() => setSaved(undefined)}
+                            />
+                        </PageAlert>
+                    )}
+                    <WithProtectionRoute>
+                        <Composition initialTeamSize={lastTeamSize} />
+                    </WithProtectionRoute>
+                </>
             );
         case 'unreadable':
             return (
@@ -66,9 +125,9 @@ export const LiveMatch = () => {
                 <MatchSummary
                     key={match.id}
                     match={match}
-                    isSending={false}
-                    isSessionRefused={false}
-                    onSend={() => undefined}
+                    isSending={sendingId === match.id}
+                    isSessionRefused={refusedId === match.id}
+                    onSend={() => void handleSend(match)}
                 />
             );
         }
