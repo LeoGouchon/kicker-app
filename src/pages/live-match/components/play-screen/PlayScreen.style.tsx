@@ -4,10 +4,9 @@ import { Button, Flex } from 'antd';
 const TOUCH_TARGET_SIZE = 44;
 
 export const PlayScreenWrapper = styled.div`
-    display: grid;
+    display: flex;
     flex: 1;
-    // The teams get the lower half, unless the warnings need more than the upper one
-    grid-template-rows: 1fr 1fr;
+    flex-direction: column;
     gap: var(--ant-margin-xs);
     width: 100%;
     max-width: 960px;
@@ -15,6 +14,11 @@ export const PlayScreenWrapper = styled.div`
     padding-bottom: env(safe-area-inset-bottom);
     // Two quick taps are two goals, not a zoom
     touch-action: manipulation;
+
+    // The room left is shared equally on top of what each part needs: the goal zones stay large on a small phone
+    & > * {
+        flex: 1 0 auto;
+    }
 `;
 
 export const PlayScreenResult = styled(Flex)`

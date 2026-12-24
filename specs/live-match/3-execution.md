@@ -61,7 +61,7 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Retour utilisateur** : les cases des joueurs étaient restées neutres alors que la maquette les montre en vert forêt ; le plan ne citait pas cette couleur. Elles lisent maintenant `--kicker-player-zone-*`, avec un contour jaune pendant le choix du fautif.
 - **Retour utilisateur** : revenir par le menu ou le lien de « Nouveau match » avec une partie gardée ouvre une modale (joueurs, score, « Abandonner » et « Continuer » côte à côte). « Reprendre » et recharger ne demandent rien. Échap et la croix ne perdent rien. Le brief est complété.
 - **Retour utilisateur** : sur l'accueil, la carte vert forêt devient « Commencer un match en direct », sur la même ligne que les deux autres actions, un tiers chacune ; « Enregistrer le résultat d'un match » (ancien « Enregistrer un nouveau match ») passe en fond clair.
-- **À vérifier** : à 360 × 640 px, l'écran de jeu dépasse de 2 px quand un nom tient sur deux lignes.
+- **Retour utilisateur** : cases des joueurs plus hautes, 96 px au moins (64 px une fois la limite atteinte, où elles sont inactives). La place libre est partagée entre le score et les équipes au lieu de deux moitiés égales : 115 px à 320 × 568, 133 px à 360 × 640 (83 avant), sans défilement.
 
 ## Raccourcis
 
@@ -78,7 +78,7 @@ Chaque commentaire `shortcut:` laissé dans le code : aucun.
 À regarder en priorité à la vérification :
 
 1. **Navigateur** : l'écran de jeu, la modale de reprise et l'accueil ont été vus à 360 × 640 px et 1280 × 800 px, avec une fausse partie et sans
-   session. Restent à voir : l'alerte de limite avec son bouton, le bilan avec des noms longs, le défilement du rappel, la composition.
+   session. Restent à voir : le bilan avec des noms longs, le défilement du rappel, la composition.
 2. **L'envoi avec les services locaux** : coupure après le départ de la requête puis renvoi (`409`), double appui, déroulé en
    base, session perdue en cours de partie, autre compte.
 3. **Le score seul** : API coupée après l'envoi, rechargement, deux onglets.

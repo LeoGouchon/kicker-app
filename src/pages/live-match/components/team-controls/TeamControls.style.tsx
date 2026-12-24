@@ -2,7 +2,9 @@ import styled from '@emotion/styled';
 import { Button, Flex } from 'antd';
 
 const TOUCH_TARGET_SIZE = 44;
-const PLAYER_ZONE_MIN_HEIGHT = 64;
+const PLAYER_ZONE_MIN_HEIGHT = 96;
+// No goal left to note: the room goes to the alert that says so
+const LOCKED_PLAYER_ZONE_MIN_HEIGHT = 64;
 const SWAP_BUTTON_WIDTH = 72;
 const PLAYER_ZONES_GAP = 8;
 // What the swap button covers of each zone
@@ -24,16 +26,19 @@ export const TeamControlsPlayers = styled.div`
 type TeamControlsPlayerButtonProps = {
     isMobile: boolean;
     isCulpritAsked: boolean;
+    isLocked: boolean;
     swapSide?: 'top' | 'bottom';
 };
 
+const STYLE_ONLY_PROPS = new Set<PropertyKey>(['isMobile', 'isCulpritAsked', 'isLocked', 'swapSide']);
+
 export const TeamControlsPlayerButton = styled(Button, {
-    shouldForwardProp: (prop) => prop !== 'isMobile' && prop !== 'isCulpritAsked' && prop !== 'swapSide',
+    shouldForwardProp: (prop) => !STYLE_ONLY_PROPS.has(prop),
 })<TeamControlsPlayerButtonProps>`
     && {
         width: 100%;
         height: auto;
-        min-height: ${PLAYER_ZONE_MIN_HEIGHT}px;
+        min-height: ${({ isLocked }) => (isLocked ? LOCKED_PLAYER_ZONE_MIN_HEIGHT : PLAYER_ZONE_MIN_HEIGHT)}px;
         padding: var(--ant-padding-xxs);
         ${({ swapSide }) => swapSide && `padding-${swapSide}: ${SWAP_OFFSET}px;`}
         font-size: ${({ isMobile }) => (isMobile ? 'var(--ant-font-size-lg)' : 'var(--ant-font-size-heading-3)')};

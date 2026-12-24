@@ -41,6 +41,7 @@ export const TeamControls = ({ match, team, isLocked, ownGoalTeam, onAction, onA
         <TeamControlsPlayerButton
             isMobile={isMobile}
             isCulpritAsked={isCulpritAsked}
+            isLocked={isLocked}
             swapSide={position && (position === 'Attaquant' ? 'bottom' : 'top')}
             disabled={isLocked || (!!ownGoalTeam && !isCulpritAsked)}
             aria-label={
