@@ -3,7 +3,8 @@ import axios from 'axios';
 import type { Match } from '../../types/Match.type.ts';
 import { formatMatchSummary } from '../../utils/matchEntry.ts';
 
-export type SaveFailureCause = 'code-refused' | 'rate-limited' | 'rejected' | 'no-response' | 'unknown';
+export type SaveFailureCause =
+    'code-refused' | 'rate-limited' | 'rejected' | 'no-response' | 'live-match-changed' | 'unknown';
 
 export type SaveOutcome = { type: 'success'; match: Match } | { type: 'error'; cause: SaveFailureCause };
 
@@ -16,6 +17,7 @@ export const SAVE_FAILURE_MESSAGES: Record<SaveFailureCause, string> = {
     rejected: 'Le match est refusé. Vérifiez les joueurs et le score.',
     'no-response':
         "Pas de réponse du serveur. Le match a peut-être été enregistré : vérifiez l'historique avant de réessayer.",
+    'live-match-changed': 'La partie a changé dans un autre onglet. Rechargez la page.',
     unknown: "Impossible d'enregistrer le match. Réessayez.",
 };
 

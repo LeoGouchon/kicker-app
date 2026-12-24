@@ -11,6 +11,7 @@ import { ROUTES } from '../../../../routes/constant.ts';
 import { canUndo, getLiveScore, getMatchSummary, undoLastAction } from '../../../../utils/live-match/liveMatch.ts';
 import type { KeptLiveMatch } from '../../../../utils/live-match/liveMatch.type.ts';
 import type { TeamSide } from '../../../../utils/matchEntry.ts';
+import { useFinishWithScoreOnly } from '../../hooks/useFinishWithScoreOnly.tsx';
 import { useTimeLimit } from '../../hooks/useTimeLimit.ts';
 import { LIVE_FAILURE_MESSAGES } from '../../LiveMatch.utils.tsx';
 import { GameAlert } from '../game-alert/GameAlert.tsx';
@@ -49,6 +50,7 @@ export const MatchSummary = ({ match, isSending, isSessionRefused, onSend }: Mat
     const isMobile = !useBreakpoint().md;
     const { authState } = useUser();
     const abandon = useAbandonLiveMatch();
+    const finishWithScoreOnly = useFinishWithScoreOnly();
     const timeLimit = useTimeLimit(match);
     const titleRef = useRef<HTMLHeadingElement>(null);
     const teamTitleId = useId();
@@ -136,6 +138,11 @@ export const MatchSummary = ({ match, isSending, isSessionRefused, onSend }: Mat
                 )}
                 {delivery === 'live-refused-after-unknown' && (
                     <MatchSummaryHistoryLink to={ROUTES.HISTORY}>Historique</MatchSummaryHistoryLink>
+                )}
+                {delivery === 'live-refused' && (
+                    <MatchSummaryButton type="primary" onClick={() => finishWithScoreOnly(match)}>
+                        Enregistrer uniquement le score final
+                    </MatchSummaryButton>
                 )}
                 {canUndoGoal && (
                     <MatchSummaryButton

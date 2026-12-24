@@ -17,6 +17,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 8** : faite. Commit `feat(live-match): add the summary of the match`. Vérification : lint, build, tests (1077 passés, 2 ignorés) ok.
 - **Tâche 10** : faite. Commit `feat(live-match): remind of a match not saved yet`. Vérification : lint, build, tests (1077 passés, 2 ignorés) ok.
 - **Tâche 9** : faite. Commit `feat(live-match): send the match once and handle every answer`. Vérification : lint, build, tests (1124 passés, 2 ignorés) ok.
+- **Tâche 11** : faite. Commit `feat(live-match): finish with the score alone`. Vérification : lint, build, tests (1163 passés, 2 ignorés) ok.
 
 ## Décisions
 
@@ -48,6 +49,12 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 9** : partie abandonnée pendant l'envoi, puis échec → rien n'est affiché, car « La partie est gardée » serait faux.
 - **Tâche 9** : un succès dont le corps n'est pas un match (page d'un proxy, par exemple) compte comme « sans réponse claire » ; la partie est gardée et le renvoi donnera `409` si le match existe.
 - **Tâche 9** : quitter la page puis y revenir pendant l'envoi montre « Pas de réponse claire » et « Renvoyer » alors que la requête court encore ; un renvoi porte le même identifiant, donc sans doublon.
+- **Tâche 11** : un joueur prérempli n'est retiré qu'après un rechargement réussi de la liste depuis l'ouverture, jamais pendant un envoi ni si la case a été remplie à la main.
+- **Tâche 11** : dans le rappel, « Abandonner la partie » est inactif pendant l'envoi du score seul ; et abandonner ne vide pas une saisie ordinaire en cours.
+- **Tâche 11** : un `200` qui n'est pas un match compte comme sans réponse, comme en tâche 9. Si la partie a changé et que la page est déjà quittée, aucun message, car rien n'est parti.
+- **Tâche 11** : l'assertion de `MatchSummary.test.tsx` sur `live-refused` compte maintenant le bouton du score seul, comme la tâche 8 du plan l'annonçait.
+- **Tâche 11** (limite connue) : deux onglets envoient le score seul en même temps ; si l'un reste sans réponse puis que l'autre reçoit un refus certain, la partie redevient reprenable, avec un risque de doublon. Le corriger demanderait un champ de plus dans la partie gardée ; cas très rare.
+- **Tâche 11** (limite connue) : un score choisi à la main (partie sans vainqueur) n'est pas gardé ; après un envoi sans réponse puis un rechargement, il faut le choisir de nouveau.
 
 ## Raccourcis
 

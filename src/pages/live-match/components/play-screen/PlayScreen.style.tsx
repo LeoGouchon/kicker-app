@@ -1,5 +1,7 @@
 import styled from '@emotion/styled';
-import { Flex } from 'antd';
+import { Button, Flex } from 'antd';
+
+const TOUCH_TARGET_SIZE = 44;
 
 export const PlayScreenWrapper = styled.div`
     display: grid;
@@ -24,5 +26,27 @@ export const PlayScreenQuestion = styled.strong`
     // Only focused by the page, to place the reader: it is not a control
     &:focus {
         outline: none;
+    }
+`;
+
+// Shown in the solid danger alert, where the colours and the focus ring of a default button would not stand out
+export const PlayScreenScoreOnlyButton = styled(Button)`
+    && {
+        height: auto;
+        min-height: ${TOUCH_TARGET_SIZE}px;
+        padding: 0 var(--ant-padding-xxs);
+        white-space: normal;
+    }
+
+    &&&:not(:disabled) {
+        border-color: var(--kicker-negative-on);
+        background-color: var(--kicker-negative);
+        color: var(--kicker-negative-on);
+        outline-color: var(--kicker-negative-on);
+    }
+
+    &&&:not(:disabled):is(:hover, :active) {
+        background-color: var(--kicker-negative-on);
+        color: var(--kicker-negative);
     }
 `;

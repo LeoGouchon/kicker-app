@@ -171,7 +171,11 @@ describe('MatchSummary', () => {
     it.each<[LiveMatchDelivery, string | undefined, string[]]>([
         ['none', undefined, ['Enregistrer', 'Annuler le dernier but']],
         ['live-unknown', UNKNOWN_TEXT, ['Renvoyer', 'Abandonner la partie']],
-        ['live-refused', REFUSED_TEXT, ['Annuler le dernier but', 'Abandonner la partie']],
+        [
+            'live-refused',
+            REFUSED_TEXT,
+            ['Enregistrer uniquement le score final', 'Annuler le dernier but', 'Abandonner la partie'],
+        ],
         ['live-refused-after-unknown', REFUSED_AFTER_UNKNOWN_TEXT, ['Abandonner la partie', 'Historique']],
     ])('offers the actions of a match whose delivery is %s', (delivery, text, actions) => {
         finish({ delivery });

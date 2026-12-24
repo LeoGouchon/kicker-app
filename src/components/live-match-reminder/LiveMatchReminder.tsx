@@ -15,9 +15,10 @@ const { useBreakpoint } = Grid;
 
 type LiveMatchReminderProps = {
     onAbandoned?: () => void;
+    isAbandonDisabled?: boolean;
 };
 
-export const LiveMatchReminder = ({ onAbandoned }: LiveMatchReminderProps) => {
+export const LiveMatchReminder = ({ onAbandoned, isAbandonDisabled = false }: LiveMatchReminderProps) => {
     const isMobile = !useBreakpoint().md;
     const { pathname } = useLocation();
     const kept = useKeptLiveMatch();
@@ -42,7 +43,11 @@ export const LiveMatchReminder = ({ onAbandoned }: LiveMatchReminderProps) => {
         }
         if (pathname === ROUTES.NEW_MATCH) {
             return (
-                <LiveMatchReminderButton type="link" onClick={() => abandon(match, onAbandoned)}>
+                <LiveMatchReminderButton
+                    type="link"
+                    disabled={isAbandonDisabled}
+                    onClick={() => abandon(match, onAbandoned)}
+                >
                     Abandonner la partie
                 </LiveMatchReminderButton>
             );

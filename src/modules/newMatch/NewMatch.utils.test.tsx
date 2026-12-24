@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { buildLiveMatch } from '../../test/buildLiveMatch.ts';
+import type { LiveMatchEvent } from '../../types/Match.type.ts';
+import type { TeamSide } from '../../utils/matchEntry.ts';
 import type { MatchFormValues } from './NewMatch.type.ts';
-import { getScoreError, toCreateMatchPayload } from './NewMatch.utils.tsx';
+import { getPrefilledValues, getScoreError, toCreateMatchPayload } from './NewMatch.utils.tsx';
 
 const buildValues = (overrides: Partial<MatchFormValues> = {}): MatchFormValues => ({
     teamSize: 2,
@@ -33,6 +36,36 @@ describe('getScoreError', () => {
     ])('returns the expected errors for %s - %s', (scoreA, scoreB, expectedA, expectedB) => {
         expect(getScoreError(scoreA, scoreB)).toBe(expectedA);
         expect(getScoreError(scoreB, scoreA)).toBe(expectedB);
+    });
+});
+
+describe('getPrefilledValues', () => {
+    const buildGoals = (team: TeamSide, count: number): LiveMatchEvent[] =>
+        Array.from({ length: count }, () => ({ type: 'GOAL', team, playerId: null, elapsedMs: 1_000 }));
+    const PLAYERS = { playerA1: 'a1', playerA2: 'a2', playerB1: 'b1', playerB2: 'b2' };
+
+    it('leaves the scores to choose at 6 - 4', () => {
+        const match = buildLiveMatch({ events: [...buildGoals('A', 6), ...buildGoals('B', 4)] });
+
+        expect(getPrefilledValues(match)).toStrictEqual({ teamSize: 2, ...PLAYERS });
+    });
+
+    it('fills the scores at 10 - 4', () => {
+        const match = buildLiveMatch({ events: [...buildGoals('B', 4), ...buildGoals('A', 10)] });
+
+        expect(getPrefilledValues(match)).toStrictEqual({ teamSize: 2, ...PLAYERS, scoreA: 10, scoreB: 4 });
+    });
+
+    it('fills only two players in 1 against 1', () => {
+        const match = buildLiveMatch({ teamSize: 1, events: buildGoals('B', 10) });
+
+        expect(getPrefilledValues(match)).toStrictEqual({
+            teamSize: 1,
+            playerA1: 'a1',
+            playerB1: 'b1',
+            scoreA: 0,
+            scoreB: 10,
+        });
     });
 });
 

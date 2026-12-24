@@ -15,6 +15,7 @@ import {
 } from '../../../../utils/live-match/liveMatch.ts';
 import type { KeptLiveMatch, LiveMatchAction } from '../../../../utils/live-match/liveMatch.type.ts';
 import type { TeamSide } from '../../../../utils/matchEntry.ts';
+import { useFinishWithScoreOnly } from '../../hooks/useFinishWithScoreOnly.tsx';
 import { useTimeLimit } from '../../hooks/useTimeLimit.ts';
 import { useWakeLock } from '../../hooks/useWakeLock.ts';
 import { GameAlert } from '../game-alert/GameAlert.tsx';
@@ -23,7 +24,12 @@ import { GameScore } from '../game-score/GameScore.style.tsx';
 import { MatchAlerts } from '../match-alerts/MatchAlerts.tsx';
 import { TeamColumns } from '../team-columns/TeamColumns.style.tsx';
 import { TeamControls } from '../team-controls/TeamControls.tsx';
-import { PlayScreenQuestion, PlayScreenResult, PlayScreenWrapper } from './PlayScreen.style.tsx';
+import {
+    PlayScreenQuestion,
+    PlayScreenResult,
+    PlayScreenScoreOnlyButton,
+    PlayScreenWrapper,
+} from './PlayScreen.style.tsx';
 
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -40,6 +46,7 @@ export const PlayScreen = ({ match }: PlayScreenProps) => {
     const isMobile = !useBreakpoint().md;
     const [askedTeam, setAskedTeam] = useState<TeamSide>();
     const scoreRef = useRef<HTMLDivElement>(null);
+    const finishWithScoreOnly = useFinishWithScoreOnly();
     const timeLimit = useTimeLimit(match);
     const actionsLimit = getActionsLimit(match.events.length);
 
@@ -107,6 +114,11 @@ export const PlayScreen = ({ match }: PlayScreenProps) => {
                                 timeLimit === 'reached'
                                     ? "2 heures de jeu, c'est le maximum."
                                     : "50 actions notées, c'est le maximum."
+                            }
+                            action={
+                                <PlayScreenScoreOnlyButton block onClick={() => finishWithScoreOnly(match)}>
+                                    Enregistrer uniquement le score final
+                                </PlayScreenScoreOnlyButton>
                             }
                         />
                     )}

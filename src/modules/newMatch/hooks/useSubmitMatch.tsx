@@ -2,8 +2,12 @@ import { useRef, useState } from 'react';
 
 import { getSaveFailureCause, type SaveOutcome } from '../../../components/save-feedback/SaveFeedback.utils.tsx';
 import { useUser } from '../../../context/UserContext.tsx';
+import { keptLiveMatchStore } from '../../../hooks/keptLiveMatchStore.ts';
 import { useCreateMatch, useCreatePublicMatch } from '../../../hooks/useApiEndPoint/useMatch.ts';
 import { useConfirmSimilarMatch } from '../../../hooks/useConfirmSimilarMatch.tsx';
+import { isCertainRefusal } from '../../../utils/apiError.ts';
+import { settleScoreSend, startScoreSend } from '../../../utils/live-match/keptLiveMatch.ts';
+import type { LiveMatchDelivery } from '../../../utils/live-match/liveMatch.type.ts';
 import type { MatchFormValues } from '../NewMatch.type.ts';
 import { toCreateMatchPayload } from '../NewMatch.utils.tsx';
 
@@ -13,7 +17,16 @@ type UseSubmitMatchResult = {
     isSubmitting: boolean;
 };
 
-export const useSubmitMatch = (labels: Map<string, string>): UseSubmitMatchResult => {
+// The delivery before this attempt, or undefined when the live match can no longer end this way
+const lockLiveMatch = (id: string): LiveMatchDelivery | undefined => {
+    // Read again: another tab may have sent or resumed the match meanwhile
+    const kept = keptLiveMatchStore.get();
+
+    return kept.status === 'kept' && keptLiveMatchStore.update(id, startScoreSend) ? kept.match.delivery : undefined;
+};
+
+// With scoreOnlyMatchId, the match ends the live match kept under this id
+export const useSubmitMatch = (labels: Map<string, string>, scoreOnlyMatchId?: string): UseSubmitMatchResult => {
     const { authState } = useUser();
     const confirmSimilarMatch = useConfirmSimilarMatch(labels);
     const { mutateAsync: createMatch } = useCreateMatch();
@@ -28,15 +41,32 @@ export const useSubmitMatch = (labels: Map<string, string>): UseSubmitMatchResul
 
         isLocked.current = true;
         setIsSubmitting(true);
+        let previousDelivery: LiveMatchDelivery | undefined;
         try {
             if (!(await confirmSimilarMatch(payload))) return undefined;
+
+            if (scoreOnlyMatchId) {
+                previousDelivery = lockLiveMatch(scoreOnlyMatchId);
+                if (!previousDelivery) return { type: 'error', cause: 'live-match-changed' };
+            }
 
             const match =
                 authState === 'authenticated'
                     ? await createMatch(payload)
                     : await createPublicMatch({ code: values.code ?? '', match: payload });
+            if (scoreOnlyMatchId) {
+                // A proxy can answer 200 with its own page: the live match is only erased on a clear answer
+                if (!match?.id) throw new Error('The response is not a match');
+                keptLiveMatchStore.clear(scoreOnlyMatchId);
+            }
             return { type: 'success', match };
         } catch (error) {
+            if (scoreOnlyMatchId && previousDelivery) {
+                const delivery = previousDelivery;
+                const isRefused = isCertainRefusal(error);
+                keptLiveMatchStore.update(scoreOnlyMatchId, (kept) => settleScoreSend(kept, delivery, isRefused));
+                if (!isRefused) return { type: 'error', cause: 'no-response' };
+            }
             return { type: 'error', cause: getSaveFailureCause(error, authState === 'anonymous') };
         } finally {
             isLocked.current = false;

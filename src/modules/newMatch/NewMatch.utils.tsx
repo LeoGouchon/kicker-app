@@ -1,4 +1,6 @@
 import type { CreateMatchPayload } from '../../types/Match.type.ts';
+import { getLiveScore, getWinner } from '../../utils/live-match/liveMatch.ts';
+import type { KeptLiveMatch } from '../../utils/live-match/liveMatch.type.ts';
 import { getPlayerSlots, WINNING_SCORE } from '../../utils/matchEntry.ts';
 import type { MatchFormValues } from './NewMatch.type.ts';
 
@@ -11,6 +13,17 @@ export const getScoreError = (score: number | undefined, otherScore: number | un
     if (score === WINNING_SCORE && otherScore === WINNING_SCORE) return 'Une seule équipe peut avoir 10';
     if (score !== WINNING_SCORE && otherScore !== WINNING_SCORE) return 'Un des deux scores doit être égal à 10';
     return undefined;
+};
+
+// Without a winner, the score noted so far would be refused: it is left to choose
+export const getPrefilledValues = ({ teamSize, players, events }: KeptLiveMatch): MatchFormValues => {
+    const score = getLiveScore(events);
+
+    return {
+        teamSize,
+        ...Object.fromEntries(getPlayerSlots(teamSize).map((slot) => [slot, players[slot]?.id])),
+        ...(getWinner(events) && { scoreA: score.A, scoreB: score.B }),
+    };
 };
 
 export const toCreateMatchPayload = (values: MatchFormValues): CreateMatchPayload | undefined => {

@@ -6,7 +6,9 @@ import { useNavigate } from 'react-router-dom';
 
 import { useAbandonLiveMatch } from '../../../../hooks/useAbandonLiveMatch.tsx';
 import { ROUTES } from '../../../../routes/constant.ts';
+import { canFinishWithScoreOnly } from '../../../../utils/live-match/liveMatch.ts';
 import type { KeptLiveMatch } from '../../../../utils/live-match/liveMatch.type.ts';
+import { useFinishWithScoreOnly } from '../../hooks/useFinishWithScoreOnly.tsx';
 import { GameHeaderMenuLabel, GameHeaderQuitButton, GameHeaderWrapper } from './GameHeader.style.tsx';
 
 type GameHeaderProps = {
@@ -15,20 +17,34 @@ type GameHeaderProps = {
     children?: ReactNode;
 };
 
+const openDialog =
+    (open: () => void): MenuProps['onClick'] =>
+    ({ domEvent }) => {
+        // Otherwise the same Enter press also clicks the button that the dialog focuses, and closes it
+        domEvent.preventDefault();
+        open();
+    };
+
 export const GameHeader = ({ match, isMenuDisabled = false, children }: GameHeaderProps) => {
     const navigate = useNavigate();
     const abandon = useAbandonLiveMatch();
+    const finishWithScoreOnly = useFinishWithScoreOnly();
 
     const menuItems: MenuProps['items'] = [
+        ...(canFinishWithScoreOnly(match)
+            ? [
+                  {
+                      key: 'score-only',
+                      label: <GameHeaderMenuLabel>Enregistrer uniquement le score final</GameHeaderMenuLabel>,
+                      onClick: openDialog(() => finishWithScoreOnly(match)),
+                  },
+              ]
+            : []),
         {
             key: 'abandon',
             danger: true,
             label: <GameHeaderMenuLabel>Abandonner la partie</GameHeaderMenuLabel>,
-            onClick: ({ domEvent }) => {
-                // Otherwise the same Enter press also clicks the button that the dialog focuses, and closes it
-                domEvent.preventDefault();
-                abandon(match);
-            },
+            onClick: openDialog(() => abandon(match)),
         },
     ];
 

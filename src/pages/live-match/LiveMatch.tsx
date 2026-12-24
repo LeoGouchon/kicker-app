@@ -14,6 +14,7 @@ import type { KeptLiveMatch } from '../../utils/live-match/liveMatch.type.ts';
 import type { TeamSize } from '../../utils/matchEntry.ts';
 import { Composition } from './components/composition/Composition.tsx';
 import { MatchSummary } from './components/match-summary/MatchSummary.tsx';
+import { PendingScore } from './components/pending-score/PendingScore.tsx';
 import { PlayScreen } from './components/play-screen/PlayScreen.tsx';
 import { type LiveSendResult, useSendLiveMatch } from './hooks/useSendLiveMatch.ts';
 import { LiveMatchAbandonButton } from './LiveMatch.style.tsx';
@@ -119,6 +120,8 @@ export const LiveMatch = () => {
         case 'kept': {
             const { match } = kept;
 
+            // First: once the score alone was sent, neither a goal nor the live match may follow
+            if (match.delivery === 'score-unknown') return <PendingScore key={match.id} match={match} />;
             if (!getWinner(match.events)) return <PlayScreen key={match.id} match={match} />;
 
             return (
