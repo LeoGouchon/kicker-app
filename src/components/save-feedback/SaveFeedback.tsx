@@ -3,13 +3,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Grid } from 'antd';
 
 import { ROUTES } from '../../routes/constant.ts';
-import {
-    SaveFeedbackAlert,
-    SaveFeedbackHistoryLink,
-    SaveFeedbackMarquee,
-    SaveFeedbackMarqueeText,
-    SaveFeedbackMarqueeTrack,
-} from './SaveFeedback.style.tsx';
+import { MarqueeText } from '../marquee-text/MarqueeText.tsx';
+import { SaveFeedbackAlert, SaveFeedbackHistoryLink } from './SaveFeedback.style.tsx';
 import { getSaveOutcomeText, type SaveNotice } from './SaveFeedback.utils.tsx';
 
 const { useBreakpoint } = Grid;
@@ -32,18 +27,7 @@ export const SaveFeedback = ({ outcome, labels, onClose }: SaveFeedbackProps) =>
             isMobile={isMobile}
             type={outcome.type}
             showIcon={!isMobile}
-            title={
-                isSuccess && isMobile ? (
-                    <SaveFeedbackMarquee>
-                        <SaveFeedbackMarqueeTrack>
-                            <SaveFeedbackMarqueeText>{text}</SaveFeedbackMarqueeText>
-                            <SaveFeedbackMarqueeText aria-hidden="true">{text}</SaveFeedbackMarqueeText>
-                        </SaveFeedbackMarqueeTrack>
-                    </SaveFeedbackMarquee>
-                ) : (
-                    text
-                )
-            }
+            title={isSuccess && isMobile ? <MarqueeText>{text}</MarqueeText> : text}
             action={hasHistoryLink && <SaveFeedbackHistoryLink to={ROUTES.HISTORY}>Historique</SaveFeedbackHistoryLink>}
             closable={{ 'aria-label': 'Fermer', closeIcon: <FontAwesomeIcon icon={faXmark} />, onClose }}
         />

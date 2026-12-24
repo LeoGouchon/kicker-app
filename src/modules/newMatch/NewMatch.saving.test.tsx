@@ -8,6 +8,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import type { AuthState } from '../../auth/types.ts';
 import { SAVE_FAILURE_MESSAGES } from '../../components/save-feedback/SaveFeedback.utils.tsx';
 import { UserContext } from '../../context/UserContext.tsx';
+import { keptLiveMatchStore } from '../../hooks/keptLiveMatchStore.ts';
+import { buildLiveMatch } from '../../test/buildLiveMatch.ts';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import {
     answerGet,
@@ -188,6 +190,24 @@ describe('NewMatch saving', () => {
                 )
             );
         });
+    });
+
+    it('leaves the kept match alone when another match is saved', async () => {
+        const match = buildLiveMatch({
+            events: [{ type: 'GOAL', team: 'A', playerId: 'a1', elapsedMs: 1_000 }],
+        });
+        keptLiveMatchStore.start(match);
+        const { user } = renderPage('anonymous');
+        await fillDuel();
+        await pasteCode(user, CODE);
+
+        await save(user);
+
+        await screen.findAllByText(SAVED_TEXT);
+        const [reminder, feedback] = screen.getAllByRole('alert');
+        expect(reminder).toHaveTextContent('Match en direct non enregistré, 1 - 0');
+        expect(feedback).toHaveTextContent(SAVED_TEXT);
+        expect(keptLiveMatchStore.get()).toMatchObject({ status: 'kept', match });
     });
 
     it('locks the entry while saving, then gives it back after a failure', async () => {

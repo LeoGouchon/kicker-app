@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { FlexFullWidth } from '../../App.style.tsx';
 import { login } from '../../auth/client.ts';
+import { LiveMatchReminder } from '../../components/live-match-reminder/LiveMatchReminder.tsx';
 import { PageAlert } from '../../components/page-alert/PageAlert.tsx';
 import { PlayerPanel } from '../../components/player-panel/PlayerPanel.tsx';
 import { buildPlayerChoices } from '../../components/player-panel/PlayerPanel.utils.tsx';
@@ -109,6 +110,7 @@ export const NewMatch = () => {
 
     return (
         <>
+            <LiveMatchReminder />
             {outcome && (
                 <PageAlert>
                     <SaveFeedback outcome={outcome} labels={labels} onClose={() => setOutcome(undefined)} />

@@ -15,6 +15,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 6** : faite. Commit `feat(live-match): add the page and the choice of players`. Vérification : lint, build, tests (986 passés, 2 ignorés) ok.
 - **Tâche 7** : faite. Commit `feat(live-match): add the full-screen game`. Vérification : lint, build, tests (1033 passés, 2 ignorés) ok.
 - **Tâche 8** : faite. Commit `feat(live-match): add the summary of the match`. Vérification : lint, build, tests (1077 passés, 2 ignorés) ok.
+- **Tâche 10** : faite. Commit `feat(live-match): remind of a match not saved yet`. Vérification : lint, build, tests (1077 passés, 2 ignorés) ok.
 
 ## Décisions
 
@@ -40,6 +41,7 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 8** : pendant l'envoi, le bilan garde l'état d'avant la requête ; le store est déjà en `live-unknown`, ce qui afficherait trop tôt « Pas de réponse claire ».
 - **Tâche 8** : l'avertissement « peut-être déjà enregistré au nom du premier compte » vaut aussi pour `live-refused-after-unknown` ; le plan ne cite que `live-unknown`, mais le brief vise tout envoi sans réponse.
 - **Tâche 8** : le bilan est limité à 640 px de large, pour garder le nombre de buts près du nom ; alertes, score et colonnes sont partagés avec l'écran de jeu (`game-alert/`, `match-alerts/`, `game-score/`, `team-columns/`).
+- **Tâche 10** : si un autre onglet commence une partie alors qu'un bandeau de résultat est déjà affiché sur « Nouveau match », le rappel se place dessous et non dessus ; rien n'est recouvert, l'ordre redevient normal à la visite suivante.
 
 ## Raccourcis
 

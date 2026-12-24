@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { FlexFullWidth } from '../../App.style.tsx';
+import { LiveMatchReminder } from '../../components/live-match-reminder/LiveMatchReminder.tsx';
 import { TitleWithoutMargin } from '../../components/typography/Typography.style.tsx';
 import { UserContext } from '../../context/UserContext.tsx';
 import { type Route, ROUTES } from '../../routes/constant.ts';
@@ -25,6 +26,7 @@ export const Dashboard = () => {
 
     return (
         <FlexFullWidth vertical gap="large">
+            <LiveMatchReminder />
             <TitleWithoutMargin>{user ? `Bonjour ${user.player?.firstname}` : 'Tableau de bord'}</TitleWithoutMargin>
             <DashboardGridContainer>
                 <DashboardGrid>
