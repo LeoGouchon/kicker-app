@@ -58,6 +58,10 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 11** (limite connue) : un score choisi à la main (partie sans vainqueur) n'est pas gardé ; après un envoi sans réponse puis un rechargement, il faut le choisir de nouveau.
 - **Tâche 12** : le parcours au clavier a révélé que le focus se perdait après l'enregistrement ; il va maintenant sur le titre « Match en direct ». Le même défaut après un abandon confirmé est inscrit en dette, à confirmer en navigateur.
 - **Tâche 12** : `overview.md` et `testing.md` sont aussi mis à jour (store de la partie, dossier `pages/`, setup des tests), car ils n'étaient plus vrais.
+- **Retour utilisateur** : les cases des joueurs étaient restées neutres alors que la maquette les montre en vert forêt ; le plan ne citait pas cette couleur. Elles lisent maintenant `--kicker-player-zone-*`, avec un contour jaune pendant le choix du fautif.
+- **Retour utilisateur** : revenir par le menu ou le lien de « Nouveau match » avec une partie gardée ouvre une modale (joueurs, score, « Abandonner » et « Continuer » côte à côte). « Reprendre » et recharger ne demandent rien. Échap et la croix ne perdent rien. Le brief est complété.
+- **Retour utilisateur** : sur l'accueil, la carte vert forêt devient « Commencer un match en direct », sur la même ligne que les deux autres actions, un tiers chacune ; « Enregistrer le résultat d'un match » (ancien « Enregistrer un nouveau match ») passe en fond clair.
+- **À vérifier** : à 360 × 640 px, l'écran de jeu dépasse de 2 px quand un nom tient sur deux lignes.
 
 ## Raccourcis
 
@@ -73,8 +77,8 @@ Chaque commentaire `shortcut:` laissé dans le code : aucun.
 
 À regarder en priorité à la vérification :
 
-1. **Rien n'a été vu en navigateur** : l'écran de jeu à 360 × 640 px (alerte de limite avec son bouton comprise), le bilan avec des noms
-   longs, le défilement du rappel, les deux thèmes.
+1. **Navigateur** : l'écran de jeu, la modale de reprise et l'accueil ont été vus à 360 × 640 px et 1280 × 800 px, avec une fausse partie et sans
+   session. Restent à voir : l'alerte de limite avec son bouton, le bilan avec des noms longs, le défilement du rappel, la composition.
 2. **L'envoi avec les services locaux** : coupure après le départ de la requête puis renvoi (`409`), double appui, déroulé en
    base, session perdue en cours de partie, autre compte.
 3. **Le score seul** : API coupée après l'envoi, rechargement, deux onglets.
