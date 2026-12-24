@@ -1,9 +1,16 @@
 import { Flex, Form, Typography } from 'antd';
 import { useId } from 'react';
 
-import type { MatchFormValues, PlayerSlotName, TeamSide, TeamSize } from '../../NewMatch.type.ts';
-import { getPlayerSlots, getScoreError, getSlotTeam } from '../../NewMatch.utils.tsx';
-import { PlayerSlot } from '../player-slot/PlayerSlot.tsx';
+import { PlayerSlot } from '../../../../components/player-slot/PlayerSlot.tsx';
+import {
+    getPlayerSlots,
+    getSlotTeam,
+    type PlayerSlotName,
+    type TeamSide,
+    type TeamSize,
+} from '../../../../utils/matchEntry.ts';
+import type { MatchFormValues } from '../../NewMatch.type.ts';
+import { getScoreError } from '../../NewMatch.utils.tsx';
 import { ScorePicker } from '../score-picker/ScorePicker.tsx';
 import { TeamCardPlayerFormItem, TeamCardTitle, TeamCardWrapper } from './TeamCard.style.tsx';
 

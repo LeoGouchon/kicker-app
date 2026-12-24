@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '../../../../test/renderWithProviders.tsx';
+import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import { PlayerSlot } from './PlayerSlot.tsx';
 
 const labels = new Map([['lea', 'Léa M']]);
@@ -31,6 +31,14 @@ describe('PlayerSlot', () => {
 
         expect(screen.getAllByRole('button')).toHaveLength(1);
         expect(screen.getByRole('button', { name: 'Équipe B, joueur 2 : à choisir' })).toHaveTextContent('+ Joueur 2');
+    });
+
+    it('uses the given slot name', () => {
+        renderWithProviders(<PlayerSlot team="A" position={1} slotName="Attaquant" labels={labels} onOpen={vi.fn()} />);
+
+        expect(screen.getByRole('button', { name: 'Équipe A, attaquant : à choisir' })).toHaveTextContent(
+            '+ Attaquant'
+        );
     });
 
     it('removes the player without opening the panel, then focuses the emptied slot', async () => {

@@ -1,10 +1,15 @@
 import { Empty, Flex, Grid, Result, Skeleton, Tag } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 
-import { useGetMatches } from '../../../../hooks/useApiEndPoint/useMatch.ts';
-import { useGetAllPlayers } from '../../../../hooks/useApiEndPoint/usePlayer.ts';
-import type { PlacedPlayers, PlayerSlotName } from '../../NewMatch.type.ts';
-import { getPlayerSlots, getSlotTeam, LATEST_MATCHES_PARAMS } from '../../NewMatch.utils.tsx';
+import { useGetMatches } from '../../hooks/useApiEndPoint/useMatch.ts';
+import { useGetAllPlayers } from '../../hooks/useApiEndPoint/usePlayer.ts';
+import {
+    getPlayerSlots,
+    getSlotTeam,
+    LATEST_MATCHES_PARAMS,
+    type PlacedPlayers,
+    type PlayerSlotName,
+} from '../../utils/matchEntry.ts';
 import {
     PlayerPanelContentWrapper,
     PlayerPanelDrawer,
@@ -145,19 +150,28 @@ const PlayerPanelContent = ({ title, players, matches, placedPlayers, onSelect }
 type PlayerPanelProps = {
     isOpen: boolean;
     slot: PlayerSlotName;
+    slotName?: string;
     placedPlayers: PlacedPlayers;
     onSelect: (playerId: string) => void;
     onClose: () => void;
     onClosed: () => void;
 };
 
-export const PlayerPanel = ({ isOpen, slot, placedPlayers, onSelect, onClose, onClosed }: PlayerPanelProps) => {
+export const PlayerPanel = ({
+    isOpen,
+    slot,
+    slotName = `Joueur ${slot.endsWith('1') ? 1 : 2}`,
+    placedPlayers,
+    onSelect,
+    onClose,
+    onClosed,
+}: PlayerPanelProps) => {
     const isMobile = !useBreakpoint().md;
     const [closingsCount, setClosingsCount] = useState(0);
     // Read here rather than in the content, so they load before the panel is first opened
     const players = useGetAllPlayers();
     const matches = useGetMatches(LATEST_MATCHES_PARAMS);
-    const title = `Équipe ${getSlotTeam(slot)}, joueur ${slot.endsWith('1') ? 1 : 2}`;
+    const title = `Équipe ${getSlotTeam(slot)}, ${slotName.toLowerCase()}`;
 
     const handleOpenChange = (isVisible: boolean) => {
         if (isVisible) return;

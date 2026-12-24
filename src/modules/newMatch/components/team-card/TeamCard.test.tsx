@@ -4,7 +4,7 @@ import { Form } from 'antd';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '../../../../test/renderWithProviders.tsx';
-import type { TeamSide } from '../../NewMatch.type.ts';
+import type { TeamSide } from '../../../../utils/matchEntry.ts';
 import { TeamCard } from './TeamCard.tsx';
 
 const renderTeamCards = () =>

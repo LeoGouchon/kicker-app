@@ -1,8 +1,8 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '../../../../test/renderWithProviders.tsx';
-import type { Match } from '../../../../types/Match.type.ts';
+import { renderWithProviders } from '../../test/renderWithProviders.tsx';
+import type { Match } from '../../types/Match.type.ts';
 import { SaveFeedback } from './SaveFeedback.tsx';
 import type { SaveOutcome } from './SaveFeedback.utils.tsx';
 

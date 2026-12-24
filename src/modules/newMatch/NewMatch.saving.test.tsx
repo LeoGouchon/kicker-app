@@ -6,9 +6,9 @@ import { StrictMode, useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthState } from '../../auth/types.ts';
+import { SAVE_FAILURE_MESSAGES } from '../../components/save-feedback/SaveFeedback.utils.tsx';
 import { UserContext } from '../../context/UserContext.tsx';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
-import { SAVE_FAILURE_MESSAGES } from './components/save-feedback/SaveFeedback.utils.tsx';
 import {
     answerGet,
     choosePlayers,

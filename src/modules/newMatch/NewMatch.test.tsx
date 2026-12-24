@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { UserContext } from '../../context/UserContext.tsx';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
+import type { TeamSide } from '../../utils/matchEntry.ts';
 import {
     answerGet,
     chooseDuelPlayers,
@@ -18,7 +19,6 @@ import {
     WARM_UP_TIMEOUT,
 } from './NewMatch.testHelpers.ts';
 import { NewMatch } from './NewMatch.tsx';
-import type { TeamSide } from './NewMatch.type.ts';
 
 const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Match } from '../../../../types/Match.type.ts';
-import type { Player, PlayerMatchContext } from '../../../../types/Player.type.ts';
+import type { Match } from '../../types/Match.type.ts';
+import type { Player, PlayerMatchContext } from '../../types/Player.type.ts';
 import { buildPlayerChoices, filterPlayerChoices } from './PlayerPanel.utils.tsx';
 
 const buildPlayer = (id: string, firstname: string, lastname: string): Player & PlayerMatchContext => ({

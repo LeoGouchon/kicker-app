@@ -2,12 +2,13 @@ import { App, Flex, Typography } from 'antd';
 import { useRef, useState } from 'react';
 
 import { formatTimeSince } from '../../../components/matchLine/MatchLine.utils.tsx';
+import { getSaveFailureCause, type SaveOutcome } from '../../../components/save-feedback/SaveFeedback.utils.tsx';
 import { useUser } from '../../../context/UserContext.tsx';
 import { useCreateMatch, useCreatePublicMatch, useFetchLatestMatches } from '../../../hooks/useApiEndPoint/useMatch.ts';
 import type { Match } from '../../../types/Match.type.ts';
-import { getSaveFailureCause, type SaveOutcome } from '../components/save-feedback/SaveFeedback.utils.tsx';
+import { findSimilarMatch, formatMatchSummary } from '../../../utils/matchEntry.ts';
 import type { MatchFormValues } from '../NewMatch.type.ts';
-import { findSimilarMatch, formatMatchSummary, toCreateMatchPayload } from '../NewMatch.utils.tsx';
+import { toCreateMatchPayload } from '../NewMatch.utils.tsx';
 import { SubmitMatchDialogFooter } from './useSubmitMatch.style.tsx';
 
 const { Text } = Typography;

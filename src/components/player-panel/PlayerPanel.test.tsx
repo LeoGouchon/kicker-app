@@ -4,14 +4,14 @@ import { AxiosError } from 'axios';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '../../../../test/renderWithProviders.tsx';
-import type { Player } from '../../../../types/Player.type.ts';
-import type { PlacedPlayers, PlayerSlotName } from '../../NewMatch.type.ts';
+import { renderWithProviders } from '../../test/renderWithProviders.tsx';
+import type { Player } from '../../types/Player.type.ts';
+import type { PlacedPlayers, PlayerSlotName } from '../../utils/matchEntry.ts';
 import { PlayerPanel } from './PlayerPanel.tsx';
 
 const get = vi.hoisted(() => vi.fn<(url: string, config?: { params: { page: number } }) => Promise<unknown>>());
 
-vi.mock('../../../../utils/api.ts', () => ({ api: { get } }));
+vi.mock('../../utils/api.ts', () => ({ api: { get } }));
 
 const buildPlayer = (id: string, firstname: string, lastname: string): Player => ({ id, firstname, lastname });
 
@@ -70,6 +70,15 @@ describe('PlayerPanel', () => {
         expect(get).toHaveBeenCalledWith('/kicker/matches?page=0&size=5&dateOrder=descend', {
             timeout: 5000,
         });
+    });
+
+    it('uses the given slot name', async () => {
+        renderWithProviders(
+            <PlayerPanel isOpen slot="playerA1" slotName="Attaquant" placedPlayers={{}} {...callbacks} />
+        );
+
+        expect(await screen.findByRole('dialog', { name: 'Équipe A, attaquant' })).toBeInTheDocument();
+        expect(screen.getByRole('group', { name: 'Équipe A, attaquant' })).toBeInTheDocument();
     });
 
     it('waits for the latest matches before showing the players', async () => {

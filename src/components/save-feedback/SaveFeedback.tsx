@@ -2,7 +2,7 @@ import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Grid } from 'antd';
 
-import { ROUTES } from '../../../../routes/constant.ts';
+import { ROUTES } from '../../routes/constant.ts';
 import {
     SaveFeedbackAlert,
     SaveFeedbackHistoryLink,

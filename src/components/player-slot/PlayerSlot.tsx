@@ -2,7 +2,7 @@ import { faCircleXmark } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useRef } from 'react';
 
-import type { TeamSide } from '../../NewMatch.type.ts';
+import type { TeamSide } from '../../utils/matchEntry.ts';
 import {
     PlayerSlotMainButton,
     PlayerSlotName,
@@ -13,6 +13,7 @@ import {
 type PlayerSlotProps = {
     team: TeamSide;
     position: 1 | 2;
+    slotName?: string;
     labels: Map<string, string>;
     onOpen: () => void;
     id?: string;
@@ -25,6 +26,7 @@ type PlayerSlotProps = {
 export const PlayerSlot = ({
     team,
     position,
+    slotName = `Joueur ${position}`,
     labels,
     onOpen,
     id,
@@ -34,7 +36,6 @@ export const PlayerSlot = ({
     'aria-invalid': ariaInvalid,
 }: PlayerSlotProps) => {
     const mainButtonRef = useRef<HTMLButtonElement>(null);
-    const slotName = `Joueur ${position}`;
     // A placed player without a label must still show as placed
     const playerName = value && (labels.get(value) ?? slotName);
 
@@ -52,7 +53,7 @@ export const PlayerSlot = ({
                 hasPlayer={!!playerName}
                 type={playerName ? 'default' : 'dashed'}
                 danger={!!ariaInvalid}
-                aria-label={`Équipe ${team}, joueur ${position} : ${playerName || 'à choisir'}`}
+                aria-label={`Équipe ${team}, ${slotName.toLowerCase()} : ${playerName || 'à choisir'}`}
                 aria-describedby={ariaDescribedBy}
                 aria-invalid={ariaInvalid}
                 onClick={onOpen}

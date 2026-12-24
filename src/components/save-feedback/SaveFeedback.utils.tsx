@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-import type { Match } from '../../../../types/Match.type.ts';
-import { formatMatchSummary } from '../../NewMatch.utils.tsx';
+import type { Match } from '../../types/Match.type.ts';
+import { formatMatchSummary } from '../../utils/matchEntry.ts';
 
 export type SaveFailureCause = 'code-refused' | 'rate-limited' | 'rejected' | 'no-response' | 'unknown';
 

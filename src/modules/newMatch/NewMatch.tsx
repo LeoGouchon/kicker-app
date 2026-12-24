@@ -4,14 +4,20 @@ import { useEffect, useRef, useState } from 'react';
 import { FlexFullWidth } from '../../App.style.tsx';
 import { login } from '../../auth/client.ts';
 import { PageAlert } from '../../components/page-alert/PageAlert.tsx';
+import { PlayerPanel } from '../../components/player-panel/PlayerPanel.tsx';
+import { buildPlayerChoices } from '../../components/player-panel/PlayerPanel.utils.tsx';
+import { SaveFeedback } from '../../components/save-feedback/SaveFeedback.tsx';
+import { getSaveOutcomeText, type SaveOutcome } from '../../components/save-feedback/SaveFeedback.utils.tsx';
 import { TitleWithoutMargin } from '../../components/typography/Typography.style.tsx';
 import { useUser } from '../../context/UserContext.tsx';
 import { useGetMatches } from '../../hooks/useApiEndPoint/useMatch.ts';
 import { useGetAllPlayers } from '../../hooks/useApiEndPoint/usePlayer.ts';
-import { PlayerPanel } from './components/player-panel/PlayerPanel.tsx';
-import { buildPlayerChoices } from './components/player-panel/PlayerPanel.utils.tsx';
-import { SaveFeedback } from './components/save-feedback/SaveFeedback.tsx';
-import { getSaveOutcomeText, type SaveOutcome } from './components/save-feedback/SaveFeedback.utils.tsx';
+import {
+    getNextEmptySlot,
+    getPlayerSlots,
+    LATEST_MATCHES_PARAMS,
+    type PlayerSlotName,
+} from '../../utils/matchEntry.ts';
 import { TeamCard } from './components/team-card/TeamCard.tsx';
 import { useSubmitMatch } from './hooks/useSubmitMatch.tsx';
 import {
@@ -25,8 +31,7 @@ import {
     NewMatchTeams,
     NewMatchTeamSizeSegmented,
 } from './NewMatch.style.tsx';
-import type { MatchFormValues, PlayerSlotName } from './NewMatch.type.ts';
-import { getNextEmptySlot, getPlayerSlots, LATEST_MATCHES_PARAMS } from './NewMatch.utils.tsx';
+import type { MatchFormValues } from './NewMatch.type.ts';
 
 const { useBreakpoint } = Grid;
 

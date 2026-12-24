@@ -1,7 +1,7 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { describe, expect, it } from 'vitest';
 
-import type { Match } from '../../../../types/Match.type.ts';
+import type { Match } from '../../types/Match.type.ts';
 import {
     getSaveFailureCause,
     getSaveOutcomeText,

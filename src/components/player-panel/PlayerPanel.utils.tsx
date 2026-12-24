@@ -1,7 +1,7 @@
-import type { Match } from '../../../../types/Match.type.ts';
-import type { Player } from '../../../../types/Player.type.ts';
-import { normalizeText } from '../../../../utils/normalizeText.ts';
-import { getPlayerLabels, LATEST_MATCHES_COUNT } from '../../NewMatch.utils.tsx';
+import type { Match } from '../../types/Match.type.ts';
+import type { Player } from '../../types/Player.type.ts';
+import { getPlayerLabels, LATEST_MATCHES_COUNT } from '../../utils/matchEntry.ts';
+import { normalizeText } from '../../utils/normalizeText.ts';
 
 export type PlayerChoice = { id: string; label: string; searchText: string };
 
