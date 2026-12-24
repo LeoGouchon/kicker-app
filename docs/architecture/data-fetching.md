@@ -8,7 +8,7 @@ Comment un composant obtient ou modifie des données de l'API : client axios, in
 - `src/utils/api.ts` : ré-export de `api`, le point d'import pour tous les hooks.
 - `src/main.tsx` : `new QueryClient()` (options par défaut).
 - `src/hooks/useApiEndPoint/use<Resource>.ts` : un fichier de hooks par ressource (`useMatch`, `usePlayer`,
-  `useStats`, `useKickerMatchAccessCode`…). Les nouveaux hooks vont dans `src/hooks/api/` (`usePlayerAchievement`).
+  `useStats`, `useKickerMatchAccessCode`…). Les nouveaux hooks vont dans `src/hooks/api/` (`usePlayerAchievement`, `useMe`).
 - `src/types/<Name>.type.ts` : types des réponses et payloads.
 
 ## Client HTTP
@@ -18,9 +18,10 @@ Une seule instance axios, `realApi`, avec `baseURL: import.meta.env.VITE_API_URL
 - **Requête** : ajoute `Authorization: Bearer <access_token>` si un utilisateur OIDC valide est stocké. L'en-tête
   n'est pas ajouté pour les URL de l'identity server ni avec l'option `skipAuth`.
 - **Réponse 401** :
-    - un seul retry, après `refreshAccessToken()` ;
-    - ce refresh est partagé : des 401 simultanés attendent le même `signinSilent()` ;
-    - si le refresh échoue, `logout()` redirige vers l'identity server.
+    - un seul retry, après `refreshSession()` (`src/auth/client.ts`) ;
+    - ce renouvellement est partagé : des 401 simultanés attendent le même `signinSilent()` ;
+    - si le renouvellement échoue, la requête échoue avec son 401 d'origine, sans redirection. Sur une **panne**, la
+      session est gardée. Sur un **refus**, `refreshSession()` a déjà mis fin à la session (voir [auth.md](auth.md)).
     - L'option `skipAuthRefresh: true` désactive ce comportement, par exemple pour la création de match publique
       (`useCreatePublicMatch`) ou la lecture des succès d'un joueur (`useGetPlayerAchievements`). Cette lecture ne
       fait en plus aucune nouvelle tentative sur `401` / `404` (`isMissingResourceError`, `src/utils/apiError.ts`).
@@ -56,13 +57,14 @@ export const api = import.meta.env.VITE_MOCK_API === 'true' ? mockApi : realApi;
       `timeout` de 5 s. `useSubmitMatch` enregistre le match même si cette vérification échoue.
 - **Hooks** : `useGet<X>` (lecture), `useCreate<X>` / `useDelete<X>` / `useRevoke<X>` (mutations), plus
   `useGetInfiniteMatches` (`useInfiniteQuery`).
-- **Query keys** : quatre fabriques, préfixées par le nom de la ressource en kebab-case :
+- **Query keys** : cinq fabriques, préfixées par le nom de la ressource en kebab-case :
     - `statsKeys` (`useStats.ts`) : `['stats']`, puis `global`, `seasons`, `player` et `duo` ;
     - `matchKeys` (`useMatch.ts`) : `['matches']`, suivi des paramètres positionnels (`[...matchKeys.all, page, size, …]`), et
       `duplicateCheck` pour la recherche d'un match similaire avant un enregistrement ;
     - `playerKeys` (`usePlayer.ts`) : `['players']`, puis `fullList`, la liste complète réunie page par page
       (`useGetAllPlayers`) ;
-    - `playerAchievementKeys` (`usePlayerAchievement.ts`) : `['player-achievements', playerId]`.
+    - `playerAchievementKeys` (`usePlayerAchievement.ts`) : `['player-achievements', playerId]` ;
+    - `meKeys` (`useMe.ts`) : `['me']`, le profil chargé par `UserContext` (`useFetchMe`).
 
     Les autres hooks gardent des tableaux inline ; `useKickerMatchAccessCode.ts` partage une constante
     (`['admin', 'kicker-match-codes']`). La convention cible est décrite dans

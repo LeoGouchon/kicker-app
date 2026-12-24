@@ -55,7 +55,14 @@ const MatchList = () => <p>{useGetMatches({ page: 0, size: 10 }).isSuccess ? 'li
 
 const renderTrial = (authState: AuthState = 'authenticated', otherContent?: ReactNode) =>
     renderWithProviders(
-        <UserContext.Provider value={{ authState, setUser: () => undefined, clearSession: () => undefined }}>
+        <UserContext.Provider
+            value={{
+                authState,
+                setUser: () => undefined,
+                clearSession: () => undefined,
+                retrySession: () => undefined,
+            }}
+        >
             <Trial />
             {otherContent}
         </UserContext.Provider>

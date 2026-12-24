@@ -28,7 +28,12 @@ vi.mock('../../auth/client.ts', () => ({ login: vi.fn(), logout: vi.fn() }));
 const renderPage = () =>
     renderWithProviders(
         <UserContext.Provider
-            value={{ authState: 'authenticated', setUser: () => undefined, clearSession: () => undefined }}
+            value={{
+                authState: 'authenticated',
+                setUser: () => undefined,
+                clearSession: () => undefined,
+                retrySession: () => undefined,
+            }}
         >
             <ConfigProvider theme={NO_MOTION}>
                 <NewMatch />

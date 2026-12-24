@@ -1,20 +1,37 @@
 import { Button, Result, Spin } from 'antd';
-import { type JSX, useContext } from 'react';
+import type { JSX } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { login } from '../../auth/client.ts';
-import { UserContext } from '../../context/UserContext.tsx';
+import { useUser } from '../../context/UserContext.tsx';
+import { useDelayedFlag } from '../../hooks/useDelayedFlag.ts';
 import { isModeratorOrAdmin } from '../../utils/roles.ts';
 
-export const WithProtectionRoute = ({
-    isAdminRestricted = false,
-    children,
-}: {
+const UNREACHABLE_DELAY_MS = 5000;
+
+type WithProtectionRouteProps = {
     isAdminRestricted?: boolean;
     children: JSX.Element;
-}) => {
-    const { user, authState } = useContext(UserContext);
+};
+
+export const WithProtectionRoute = ({ isAdminRestricted = false, children }: WithProtectionRouteProps) => {
+    const { user, authState, retrySession } = useUser();
     const location = useLocation();
+    const isUnreachable = useDelayedFlag(authState === 'initializing', UNREACHABLE_DELAY_MS);
+
+    if (isUnreachable) {
+        return (
+            <Result
+                status="error"
+                title="Serveur injoignable, nouvel essai en cours"
+                extra={
+                    <Button type="primary" onClick={retrySession}>
+                        Réessayer
+                    </Button>
+                }
+            />
+        );
+    }
 
     if (authState === 'initializing') {
         return <Spin description="Vérification de la connexion…" />;

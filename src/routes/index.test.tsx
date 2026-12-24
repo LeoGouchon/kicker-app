@@ -17,7 +17,12 @@ const Routes = () => useRoutes(routes);
 const renderAnonymously = (route: string) =>
     renderWithProviders(
         <UserContext.Provider
-            value={{ authState: 'anonymous', setUser: () => undefined, clearSession: () => undefined }}
+            value={{
+                authState: 'anonymous',
+                setUser: () => undefined,
+                clearSession: () => undefined,
+                retrySession: () => undefined,
+            }}
         >
             <Routes />
         </UserContext.Provider>,

@@ -1,6 +1,6 @@
 # 0002. Authentification OIDC avec `oidc-client-ts`
 
-- **Statut** : Accepté
+- **Statut** : Accepté, remplacé en partie par [0010](0010-echec-du-renouvellement-de-session.md) (échec du renouvellement)
 - **Date** : 2026-08-21 (PR #25, formalisé le 2026-11-11)
 
 ## Contexte

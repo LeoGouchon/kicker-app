@@ -1,7 +1,7 @@
 import { AxiosError, AxiosHeaders, type InternalAxiosRequestConfig } from 'axios';
 import { describe, expect, it } from 'vitest';
 
-import { isMissingResourceError, isTimeoutError } from './apiError.ts';
+import { isMissingResourceError, isTimeoutError, isUnauthorizedError } from './apiError.ts';
 
 const config: InternalAxiosRequestConfig = { headers: new AxiosHeaders() };
 
@@ -40,5 +40,17 @@ describe('isTimeoutError', () => {
         ['null', null, false],
     ])('returns the expected value for %s', (_, error, expected) => {
         expect(isTimeoutError(error)).toBe(expected);
+    });
+});
+
+describe('isUnauthorizedError', () => {
+    it.each<[string, unknown, boolean]>([
+        ['a 401 response', buildHttpError(401), true],
+        ['a 404 response', buildHttpError(404), false],
+        ['a 500 response', buildHttpError(500), false],
+        ['a network error without response', networkError, false],
+        ['null', null, false],
+    ])('returns the expected value for %s', (_, error, expected) => {
+        expect(isUnauthorizedError(error)).toBe(expected);
     });
 });

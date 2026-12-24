@@ -47,12 +47,13 @@ export const ROUTES = { HISTORY: '/history', KICKER_MATCH_CODES: '/admin/kicker-
 
 `WithProtectionRoute` enveloppe l'élément d'une route privée :
 
-| `authState` (UserContext)                          | Rendu                                                                       |
-| -------------------------------------------------- | --------------------------------------------------------------------------- |
-| `initializing`                                     | `Spin` « Vérification de la connexion… »                                    |
-| `anonymous` ou pas d'utilisateur                   | `Result` « Connexion requise » avec un bouton qui appelle `login(returnTo)` |
-| `authenticated` + `isAdminRestricted` sans le rôle | `Result` 403                                                                |
-| sinon                                              | la page                                                                     |
+| `authState` (UserContext)                          | Rendu                                                                                                    |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `initializing`, moins de 5 s                       | `Spin` « Vérification de la connexion… »                                                                 |
+| `initializing`, après 5 s                          | `Result` « Serveur injoignable, nouvel essai en cours » avec « Réessayer », qui appelle `retrySession()` |
+| `anonymous` ou pas d'utilisateur                   | `Result` « Connexion requise » avec un bouton qui appelle `login(returnTo)`                              |
+| `authenticated` + `isAdminRestricted` sans le rôle | `Result` 403                                                                                             |
+| sinon                                              | la page                                                                                                  |
 
 `isAdminRestricted` vérifie **`isModeratorOrAdmin`** : les modérateurs y ont accès (voir l'incohérence avec le menu
 dans [../tech-debt.md](../tech-debt.md)).

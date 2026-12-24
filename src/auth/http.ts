@@ -1,7 +1,7 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 import { mockApi } from '../utils/mockApi.ts';
-import { getAccessToken, logout, refreshSession } from './client.ts';
+import { getAccessToken, refreshSession } from './client.ts';
 import { identityConfig } from './config.ts';
 
 declare module 'axios' {
@@ -15,18 +15,6 @@ declare module 'axios' {
 const realApi = axios.create({
     baseURL: import.meta.env.VITE_API_URL,
 });
-
-let refreshPromise: Promise<string> | undefined;
-
-export const refreshAccessToken = async (): Promise<string> => {
-    refreshPromise ??= refreshSession()
-        .then((user) => user.access_token)
-        .finally(() => {
-            refreshPromise = undefined;
-        });
-
-    return refreshPromise;
-};
 
 realApi.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
     if (!config.skipAuth && !config.url?.startsWith(identityConfig.issuer)) {
@@ -46,14 +34,12 @@ realApi.interceptors.response.use(undefined, async (error: AxiosError) => {
     }
 
     request._authRetry = true;
-    try {
-        const token = await refreshAccessToken();
-        request.headers.Authorization = `Bearer ${token}`;
-        return realApi(request);
-    } catch {
-        await logout().catch(() => undefined);
-        throw error;
-    }
+    // Refused or not, the renewal deals with the session itself: the caller only sees its own 401
+    const renewed = await refreshSession().catch(() => undefined);
+    if (!renewed) throw error;
+
+    request.headers.Authorization = `Bearer ${renewed.access_token}`;
+    return realApi(request);
 });
 
 export const api = import.meta.env.VITE_MOCK_API === 'true' ? mockApi : realApi;

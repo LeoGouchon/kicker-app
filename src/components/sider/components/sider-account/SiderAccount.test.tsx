@@ -19,7 +19,15 @@ const renderAccount = (
     { user, isCollapsed = false }: { user?: UserType; isCollapsed?: boolean }
 ) =>
     renderWithProviders(
-        <UserContext.Provider value={{ user, authState, setUser: () => undefined, clearSession: () => undefined }}>
+        <UserContext.Provider
+            value={{
+                user,
+                authState,
+                setUser: () => undefined,
+                clearSession: () => undefined,
+                retrySession: () => undefined,
+            }}
+        >
             <SiderAccount isCollapsed={isCollapsed} />
         </UserContext.Provider>
     );

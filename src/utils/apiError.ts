@@ -7,3 +7,6 @@ export const isMissingResourceError = (error: unknown): boolean =>
 
 export const isTimeoutError = (error: unknown): boolean =>
     axios.isAxiosError(error) && error.code === AxiosError.ECONNABORTED;
+
+export const isUnauthorizedError = (error: unknown): boolean =>
+    axios.isAxiosError(error) && error.response?.status === 401;

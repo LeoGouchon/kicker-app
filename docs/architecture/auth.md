@@ -6,11 +6,15 @@ fichier décrit le flux, la session côté front et les rôles.
 ## Fichiers clés
 
 - `src/auth/config.ts` : `identityConfig`, construit depuis les variables `VITE_IDENTITY_*` (erreur si absente).
-- `src/auth/client.ts` : `UserManager` OIDC, `login`, `logout`, callbacks, refresh, révocation.
-- `src/auth/http.ts` : bearer sur les appels API, refresh coordonné, un seul retry après 401.
+- `src/auth/client.ts` : `UserManager` OIDC, `login`, `logout`, callbacks, renouvellement, fin de session sur refus,
+  révocation.
+- `src/auth/renewal.ts` : règles pures du renouvellement (refus ou panne, échéance, espacement des essais).
+- `src/auth/retryTimer.ts` : programme, annule et espace les nouveaux essais.
+- `src/auth/http.ts` : bearer sur les appels API, un renouvellement et un seul retry après 401.
 - `src/auth/returnTo.ts` : n'accepte comme URL de retour qu'un chemin interne (`/…`, pas `//…`).
 - `src/auth/types.ts` : `AuthState = 'initializing' | 'authenticated' | 'anonymous' | 'error'`.
-- `src/context/UserContext.tsx` : utilisateur applicatif (`/me`) et état d'authentification.
+- `src/context/UserContext.tsx` : utilisateur applicatif (`/me`), état d'authentification et nouveaux essais.
+- `src/hooks/api/useMe.ts` : `GET /me`.
 - `src/AppContent.tsx` et `src/modules/auth/*CallbackPage.tsx` : traitement des retours de l'identity server.
 
 ## Flux de connexion
@@ -33,10 +37,20 @@ composant deux fois en développement.
   onglets et après réouverture du navigateur. Les autres onglets sont synchronisés via l'événement `storage`.
 - **Tokens** : seul l'`access_token` est envoyé à l'API (`Authorization: Bearer`). L'`id_token` n'est jamais envoyé
   à Hubscore.
-- **Renouvellement** : silencieux et automatique 60 s avant expiration via le refresh token. Sa rotation est gérée
-  par la librairie.
-- **Échec du renouvellement** : sur `accessTokenExpired` ou un refresh en échec après un 401, la session est
-  nettoyée et l'utilisateur est redirigé vers le logout de l'identity server.
+- **Renouvellement** : silencieux, 60 s avant expiration, toujours par `refreshSession()`. L'app le lance elle-même
+  (`automaticSilentRenew: false`) ; la librairie échange le jeton. Le refresh token est à usage unique : les appels d'un
+  onglet partagent une promesse, et un verrou `navigator.locks` ne laisse qu'un onglet renouveler à la fois. L'onglet
+  qui attendait reprend la session déjà renouvelée.
+- **Panne** (réseau, délai dépassé, 5xx, réponse illisible) : la session et l'affichage ne changent pas, même si
+  le jeton expire. `UserContext` réessaie après 5, 10, 20, 40 puis 60 s, sans abandon, et dès le retour du réseau ou de
+  l'onglet. Délais : 10 s par requête, 30 s pour un renouvellement entier, car celui de la librairie s'arrête aux
+  en-têtes de la réponse.
+- **Refus** (400 du renouvellement, ou 401 de `GET /me` avec un jeton neuf) : `endRefusedSession()` efface la session et
+  prévient les autres onglets par la clé `localStorage` `kicker.session-refused`. L'utilisateur devient `anonymous` à la
+  même adresse, sans redirection. S'il était connecté, une notification l'en informe une fois ; elle se ferme
+  quand il est de nouveau connecté.
+
+Pourquoi : [../decisions/0010-echec-du-renouvellement-de-session.md](../decisions/0010-echec-du-renouvellement-de-session.md).
 
 ## Déconnexion
 
@@ -53,13 +67,15 @@ Au retour (`?state=…` sans `code`), `AppContent` appelle `handleLogoutCallback
 
 ## `UserContext`
 
-- **Valeur** : `{ user?: UserType, authState, setUser, clearSession }`, consommée par le hook `useUser()`.
-- **Au montage** : `loadCurrentProfile()` récupère l'utilisateur OIDC, le rafraîchit s'il a expiré, puis appelle
-  `api.get('/me')`.
+- **Valeur** : `{ user?: UserType, authState, setUser, clearSession, retrySession }`, consommée par le hook `useUser()`.
+- **`syncSession()`** : récupère l'utilisateur OIDC, renouvelle la session si elle arrive à échéance, puis charge
+  `GET /me`. Appelée au montage, à l'échéance du jeton, sur `userLoaded`, quand un autre onglet change la session et par
+  `retrySession()`. Les événements d'échéance sont ignorés tant qu'un essai est programmé.
+- **Panne à l'ouverture** : `authState` reste `initializing` jusqu'à ce qu'un essai aboutisse.
 - **Retour de connexion** : sur `/?code=…`, `authState` reste `initializing` jusqu'à la fin de l'échange du code
   (promesse partagée de `handleCallback()`). « Se connecter » n'apparaît donc pas entre-temps. Si l'échange échoue, le
   visiteur est `anonymous`.
-- **Appels simultanés** : ils partagent la même promesse (`currentProfilePromise`).
+- **Appels simultanés** : ils partagent la même promesse (`syncPromise`).
 
 ## Rôles et permissions
 
