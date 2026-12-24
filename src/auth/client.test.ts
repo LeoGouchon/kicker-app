@@ -127,9 +127,9 @@ describe('refreshSession', () => {
 
     it('keeps the session when the body of the answer never ends', async () => {
         vi.useFakeTimers();
-        answerToken.mockResolvedValue(
-            new Response(new ReadableStream(), { status: 200, headers: { 'Content-Type': 'application/json' } })
-        );
+        const endlessResponse = jsonResponse(200, renewedTokens);
+        vi.spyOn(endlessResponse, 'text').mockReturnValue(new Promise(() => undefined));
+        answerToken.mockResolvedValue(endlessResponse);
         const onSettled = vi.fn();
 
         const failure = refreshSession().catch((error: unknown) => error);
