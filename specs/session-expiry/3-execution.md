@@ -15,6 +15,8 @@
   42 ok, lint 0 erreur, build exit 0, `npm test` → seuls les 2 échecs attendus de la tâche 1.
 - **Tâche 3** : faite. Commit `fix(auth): end the session only when the server refuses it`. Vérification :
   `client.test.ts` 12 ok, lint 0 erreur, build exit 0, `npm test` → seuls les 2 échecs attendus de la tâche 1.
+- **Tâche 4** : faite. Commit `fix(auth): stop logging out after a failed renewal on a 401`. Vérification : `http.test.ts`
+  4 ok (test de la tâche 1 compris), lint 0 erreur, build exit 0, `npm test` → seul l'échec attendu de `UserContext`.
 
 ## Décisions
 

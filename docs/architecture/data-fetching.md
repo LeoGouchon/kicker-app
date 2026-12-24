@@ -18,9 +18,10 @@ Une seule instance axios, `realApi`, avec `baseURL: import.meta.env.VITE_API_URL
 - **Requête** : ajoute `Authorization: Bearer <access_token>` si un utilisateur OIDC valide est stocké. L'en-tête
   n'est pas ajouté pour les URL de l'identity server ni avec l'option `skipAuth`.
 - **Réponse 401** :
-    - un seul retry, après `refreshAccessToken()` ;
-    - ce refresh est partagé : des 401 simultanés attendent le même `signinSilent()` ;
-    - si le refresh échoue, `logout()` redirige vers l'identity server.
+    - un seul retry, après `refreshSession()` (`src/auth/client.ts`) ;
+    - ce renouvellement est partagé : des 401 simultanés attendent le même `signinSilent()` ;
+    - si le renouvellement échoue, la requête échoue avec son 401 d'origine, sans redirection. Sur une **panne**, la
+      session est gardée. Sur un **refus**, `refreshSession()` a déjà mis fin à la session (voir [auth.md](auth.md)).
     - L'option `skipAuthRefresh: true` désactive ce comportement, par exemple pour la création de match publique
       (`useCreatePublicMatch`) ou la lecture des succès d'un joueur (`useGetPlayerAchievements`). Cette lecture ne
       fait en plus aucune nouvelle tentative sur `401` / `404` (`isMissingResourceError`, `src/utils/apiError.ts`).

@@ -1,1 +1,1 @@
-export { api, refreshAccessToken } from '../auth/http.ts';
+export { api } from '../auth/http.ts';
