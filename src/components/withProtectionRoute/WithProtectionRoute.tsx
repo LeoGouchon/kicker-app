@@ -4,10 +4,8 @@ import { useLocation } from 'react-router-dom';
 
 import { login } from '../../auth/client.ts';
 import { useUser } from '../../context/UserContext.tsx';
-import { useDelayedFlag } from '../../hooks/useDelayedFlag.ts';
+import { useServerUnreachable } from '../../hooks/useServerUnreachable.ts';
 import { isModeratorOrAdmin } from '../../utils/roles.ts';
-
-const UNREACHABLE_DELAY_MS = 5000;
 
 type WithProtectionRouteProps = {
     isAdminRestricted?: boolean;
@@ -17,7 +15,7 @@ type WithProtectionRouteProps = {
 export const WithProtectionRoute = ({ isAdminRestricted = false, children }: WithProtectionRouteProps) => {
     const { user, authState, retrySession } = useUser();
     const location = useLocation();
-    const isUnreachable = useDelayedFlag(authState === 'initializing', UNREACHABLE_DELAY_MS);
+    const isUnreachable = useServerUnreachable();
 
     if (isUnreachable) {
         return (

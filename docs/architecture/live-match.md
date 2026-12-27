@@ -92,6 +92,8 @@ comme une absence de réponse.
 - **Transition interdite** : `startLiveSend` et `startScoreSend` rendent `undefined`, et rien ne part.
 - **Renvoi** : à la main seulement, avec le même `id`. La recherche d'un match similaire n'a lieu que depuis `none`.
 - Pendant la requête, le bilan montre l'état d'avant l'envoi, sinon « Pas de réponse claire » s'afficherait trop tôt.
+- **Serveur injoignable** : tant que la session se vérifie, le bouton d'envoi est en chargement. Au bout de 5 s, le bilan l'explique, avec le même
+  délai et le même texte que `WithProtectionRoute` (`useServerUnreachable`).
 
 ## Le store : onglets et repli en mémoire
 

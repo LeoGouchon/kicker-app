@@ -29,6 +29,7 @@ const TIME_TEXT = 'Les 2 heures sont passées : si vous annulez le dernier but, 
 const OTHER_ACCOUNT_TEXT = 'Partie commencée avec un autre compte. Le match sera enregistré au nom du compte connecté.';
 const OTHER_ACCOUNT_MAYBE_SAVED_TEXT =
     'Partie commencée avec un autre compte. Le match est peut-être déjà enregistré au nom du premier compte.';
+const UNREACHABLE_TEXT = 'Serveur injoignable, nouvel essai en cours';
 const VOLATILE_TEXT = 'La partie ne peut pas être gardée sur cet appareil : ne rechargez pas la page.';
 
 const goal = (team: 'A' | 'B', playerId: string | null, elapsedMs: number): LiveMatchEvent => ({
@@ -294,6 +295,29 @@ describe('MatchSummary', () => {
 
             expect(onSend).not.toHaveBeenCalled();
             expect(login).not.toHaveBeenCalled();
+        });
+
+        it('says that the server is unreachable when the session takes too long', () => {
+            vi.useFakeTimers();
+            renderSummary({}, 'initializing');
+
+            act(() => vi.advanceTimersByTime(4_999));
+            expect(screen.queryByText(UNREACHABLE_TEXT)).not.toBeInTheDocument();
+
+            act(() => vi.advanceTimersByTime(1));
+            expect(screen.getByText(UNREACHABLE_TEXT)).toBeInTheDocument();
+        });
+
+        it.each<[string, SummaryState]>([
+            ['nothing can be sent', { delivery: 'live-refused' }],
+            ['the user is asked to sign in again', { isSessionRefused: true }],
+        ])('does not mention the server when %s', (_, state) => {
+            vi.useFakeTimers();
+            renderSummary(state, 'initializing');
+
+            act(() => vi.advanceTimersByTime(5_000));
+
+            expect(screen.queryByText(UNREACHABLE_TEXT)).not.toBeInTheDocument();
         });
     });
 

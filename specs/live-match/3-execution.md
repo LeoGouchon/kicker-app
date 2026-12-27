@@ -33,6 +33,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 24** : faite. Commit `fix(new-match): keep the replacement question open on a double Enter`. Vérification : lint, build, tests (1222 passés, 2 ignorés) ok ; navigateur, à 360 px : double puis triple Entrée, la fenêtre reste ouverte ; Tab mène aux deux boutons ; Échap ferme et rend le focus à « Enregistrer ».
 - **Tâche 25** : faite. Commit `fix(live-match): keep the cross off the title of the resume dialog`. Vérification : lint, build, tests (1222 passés, 2 ignorés) ok ; navigateur à 360, 412 et 1280 px : aucun des deux titres ne passe sous la croix.
 - **Tâche 26** : faite. Commit `fix(live-match): ignore a double tap that opens the game`. Vérification : lint, build, tests (1225 passés, 2 ignorés) ok ; navigateur, à 360 × 640 et 1280 × 800 : double appui sur « Coup d'envoi » (un puis deux joueurs par équipe), « Annuler le dernier but » (à gauche, au centre, à droite) et « Reprendre », aucun but noté ; un but noté ensuite compte.
+- **Tâche 27** : faite. Commit `fix(live-match): say that the server is unreachable on the summary`. Vérification : lint, build, tests (1228 passés, 2 ignorés) ok ; navigateur, hubscore en pause, bilan rechargé : rien au début, l'alerte ensuite (sans défilement à 360 × 640 et 1280 × 800), puis elle disparaît et « Enregistrer » répond quand hubscore repart.
 
 ## Décisions
 
@@ -107,6 +108,7 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 25** : « Ce match remplace-t-il la partie en direct ? » avait le même défaut à 412 px (titre jusqu'à 373 px, croix dès 360 px). Le style est donc partagé, dans `src/components/dialog-title/`, au lieu de `src/hooks/useOpenLiveMatch.style.tsx`.
 - **Tâches 26 à 28** : faites dans la conversation et non par un sous-agent chacune, comme les tâches 13 à 25.
 - **Tâche 26** : la garde couvre toute action des deux colonnes, donc aussi l'échange des postes et « Contre son camp », que le second appui atteignait à 360 px.
+- **Tâche 27** : l'alerte n'a pas de bouton « Réessayer », contrairement à `WithProtectionRoute` ; les nouveaux essais sont automatiques, et le bilan a déjà ses propres boutons.
 
 ## Raccourcis
 

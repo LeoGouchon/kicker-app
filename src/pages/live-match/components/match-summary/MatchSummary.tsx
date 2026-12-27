@@ -7,6 +7,7 @@ import { login } from '../../../../auth/client.ts';
 import { useUser } from '../../../../context/UserContext.tsx';
 import { keptLiveMatchStore } from '../../../../hooks/keptLiveMatchStore.ts';
 import { useAbandonLiveMatch } from '../../../../hooks/useAbandonLiveMatch.tsx';
+import { useServerUnreachable } from '../../../../hooks/useServerUnreachable.ts';
 import { ROUTES } from '../../../../routes/constant.ts';
 import { canUndo, getLiveScore, getMatchSummary, undoLastAction } from '../../../../utils/live-match/liveMatch.ts';
 import type { KeptLiveMatch } from '../../../../utils/live-match/liveMatch.type.ts';
@@ -53,6 +54,7 @@ export const MatchSummary = ({ match, isSending, isSessionRefused, onSend }: Mat
     const abandon = useAbandonLiveMatch();
     const finishWithScoreOnly = useFinishWithScoreOnly();
     const timeLimit = useTimeLimit(match);
+    const isUnreachable = useServerUnreachable();
     const titleRef = useRef<HTMLHeadingElement>(null);
     const ignoreDoubleTap = useIgnoreDoubleTap();
     const teamTitleId = useId();
@@ -118,6 +120,9 @@ export const MatchSummary = ({ match, isSending, isSessionRefused, onSend }: Mat
                 {delivery === 'live-refused' && <GameAlert type="error" title={LIVE_FAILURE_MESSAGES.refused} />}
                 {delivery === 'live-refused-after-unknown' && (
                     <GameAlert type="error" title={LIVE_FAILURE_MESSAGES['refused-after-unknown']} />
+                )}
+                {canSend && !isSending && !isSessionRefused && isUnreachable && (
+                    <GameAlert type="error" title="Serveur injoignable, nouvel essai en cours" />
                 )}
                 {!isSending && isSessionRefused && <GameAlert type="info" title={LIVE_FAILURE_MESSAGES.unauthorized} />}
                 {canUndoGoal && timeLimit === 'reached' && (
