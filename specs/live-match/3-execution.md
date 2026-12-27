@@ -30,6 +30,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 21** : faite. Commit `fix(auth): stay signed out when a renewal ends during the logout`. Vérification : lint, build, tests (1218 passés, 2 ignorés) ok.
 - **Tâche 22** : faite. Commit `refactor(player-panel): read the phone breakpoint from antd`. Vérification : lint, build, tests (1218 passés, 2 ignorés) ok.
 - **Tâche 23** : faite. Commit `fix(live-match): ignore a double tap on the tenth goal`. Vérification : lint, build, tests (`npm test` tel quel : 1222 passés, 2 ignorés) ok ; navigateur : double appui sur les quatre cases, à 360 × 640 et 1280 × 800, un puis deux buteurs, rien ne part et le dixième but reste.
+- **Tâche 24** : faite. Commit `fix(new-match): keep the replacement question open on a double Enter`. Vérification : lint, build, tests (1222 passés, 2 ignorés) ok ; navigateur, à 360 px : double puis triple Entrée, la fenêtre reste ouverte ; Tab mène aux deux boutons ; Échap ferme et rend le focus à « Enregistrer ».
 
 ## Décisions
 
@@ -98,6 +99,9 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâches 23 à 25** : faites dans la conversation et non par un sous-agent chacune, comme les tâches 13 à 22.
 - **Tâche 23** : la garde est posée une seule fois, sur le groupe des boutons du bas (`onClickCapture`), et non dans chaque bouton ; un bouton ajouté plus tard est donc protégé aussi. Le lien « Historique » l'est également.
 - **Tâche 23** : un test de plus que le plan, pour « Se connecter » sans connexion ; c'est le troisième bouton que le plan cite.
+- **Tâche 24** : le texte de la fenêtre devient un composant, `components/replacement-question/`, que le plan ne prévoyait pas. Il prend le focus dans un minuteur, comme les boutons d'antd : la fenêtre doit d'abord retenir l'élément qui avait le focus, pour le lui rendre à la fermeture.
+- **Tâche 24** : vérifiée dans le navigateur sans compte, avec un code d'accès factice et sans rien envoyer. La session `admin` avait été refusée au renouvellement, pendant une série de rechargements ; pas reproduit ni cherché plus loin.
+- **Tâche 24** : la suite tourne en trois parts simultanées (7 workers au total), en UTC, après lint et build.
 
 ## Raccourcis
 

@@ -420,14 +420,13 @@ describe('NewMatch with the score of a live match', () => {
 
             await user.keyboard('{Enter}');
             const question = await screen.findByRole('dialog', { name: QUESTION });
-            // antd focuses its button in a timer, once the dialog is open
-            await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
-            within(question)
-                .getAllByRole('button')
-                .forEach((button) => expect(button).not.toHaveFocus());
+            const text = within(question).getByText(/^Les joueurs ne sont plus/);
+            // Not a button. In a browser antd would focus the cross, which jsdom does not show
+            await waitFor(() => expect(text).toHaveFocus());
             await user.keyboard('{Enter}');
 
-            // Still waiting for an answer: not even the search for a similar match
+            // Still open and waiting for an answer: not even the search for a similar match
+            expect(text).toHaveFocus();
             expect(getScore('A', 10)).toBeDisabled();
             expect(get).not.toHaveBeenCalled();
             expect(post).not.toHaveBeenCalled();
