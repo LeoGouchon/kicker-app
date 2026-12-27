@@ -1,6 +1,7 @@
 import { App, Button } from 'antd';
 
 import { DialogFooter } from '../../../components/dialog-footer/DialogFooter.style.tsx';
+import { DialogTitle } from '../../../components/dialog-title/DialogTitle.style.tsx';
 import { ReplacementQuestion } from '../components/replacement-question/ReplacementQuestion.tsx';
 
 /** Asks whether a match between other players replaces the live match. Resolves to undefined when the question is closed. */
@@ -10,7 +11,7 @@ export const useAskReplacesLiveMatch = (): (() => Promise<boolean | undefined>) 
     return () =>
         new Promise((resolve) => {
             const dialog = modal.confirm({
-                title: 'Ce match remplace-t-il la partie en direct ?',
+                title: <DialogTitle>Ce match remplace-t-il la partie en direct ?</DialogTitle>,
                 content: <ReplacementQuestion />,
                 closable: true,
                 // Not the buttons of antd. It always focuses one: pressing Enter twice in the form would also answer the

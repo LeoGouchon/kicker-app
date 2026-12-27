@@ -2,6 +2,7 @@ import { App, Button, Flex } from 'antd';
 import { useNavigate } from 'react-router-dom';
 
 import { DialogFooter } from '../components/dialog-footer/DialogFooter.style.tsx';
+import { DialogTitle } from '../components/dialog-title/DialogTitle.style.tsx';
 import { LiveMatchLoss } from '../components/live-match-loss/LiveMatchLoss.tsx';
 import { LiveMatchRecap } from '../components/live-match-recap/LiveMatchRecap.tsx';
 import { ROUTES } from '../routes/constant.ts';
@@ -28,7 +29,7 @@ export const useOpenLiveMatch = (): ((draft?: MatchDraft) => void) => {
         const { match } = kept;
 
         const dialog = modal.confirm({
-            title: 'Reprendre la partie en cours ?',
+            title: <DialogTitle>Reprendre la partie en cours ?</DialogTitle>,
             content: (
                 <Flex vertical gap="middle">
                     <LiveMatchRecap match={match} />
