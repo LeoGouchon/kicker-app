@@ -1,6 +1,6 @@
 # Journal d'exécution : Match en direct
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -108,15 +108,17 @@ Chaque commentaire `shortcut:` laissé dans le code : aucun.
 - **Taille** : environ 3 000 lignes ajoutées hors tests, contre 1 500 à 2 000 estimées au plan.
 - **Corrections après la première vérification** (tâches 13 à 16) : les quatre constats de [4-verification.md](4-verification.md) sont
   corrigés, chacun avec un test qui échouait avant.
+- **Corrections après la deuxième vérification** (tâches 17 à 22) : les six problèmes A à F sont corrigés. A à E ont chacun un test qui
+  échouait avant ; F (media queries) est un changement de style, sans test.
 
-À regarder en priorité à la nouvelle vérification :
+À regarder en priorité à la prochaine vérification :
 
-1. **La fenêtre « Ce match remplace-t-il la partie en direct ? »** : jamais vue en navigateur. Regarder les deux thèmes, 360 px, le clavier
-   (aucun bouton n'a le focus à l'ouverture) et l'enchaînement avec celle du match similaire.
-2. **« Coup d'envoi » en chargement** quand les noms tardent, et « Joueur introuvable » sur la case, avec une API lente puis coupée.
-3. **Les onglets « Score final » et « En direct »** : sans connexion, puis après un enregistrement et un vrai rechargement.
-4. **Le focus** après un abandon confirmé : défaut confirmé, resté en dette.
-5. **Tests intermittents** : lancer `npm test` seul, sans autre commande lourde à côté.
-    - `TeamCard.test.tsx` a dépassé un délai une fois, machine très chargée ; la charge est la cause probable.
-    - La préparation de `NewMatch.test.tsx` et `NewMatch.saving.test.tsx` avait échoué dans deux suites complètes, le panneau des joueurs étant
-      encore ouvert après 4 s. Jamais reproduit seul, cause inconnue.
+1. **La fenêtre « Ce match remplace-t-il la partie en direct ? »** : ses deux boutons ont changé. Double Entrée depuis « Enregistrer », puis
+   Tab, Entrée et Échap, dans les deux thèmes.
+2. **Score en attente** : après « C'est un autre match » enregistré, la saisie reprend les joueurs et le score de la partie, sous le bandeau de
+   succès. Le renvoyer doit effacer la partie.
+3. **Abandon confirmé après « Retour »** : on reste sur la page où l'on est. Le focus après un abandon confirmé reste en dette.
+4. **Panneau des joueurs** autour de 768 px : le texte « Équipe A · joueur 1 » est petit en dessous, normal au-dessus.
+5. **Tests** : l'échec intermittent de `NewMatch.saving.test.tsx` et `NewMatch.test.tsx` avait pour cause le problème A, corrigé en tâche 17.
+   Lancer `npm test` sans autre commande lourde à côté : une machine surchargée peut encore faire dépasser un délai.
+6. **Jamais refaits en navigateur** : deux onglets ouverts, l'historique après un enregistrement, et la tâche 21 (prouvée par test seulement).
