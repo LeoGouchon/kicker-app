@@ -556,3 +556,86 @@ s'appliquent. Chaque tâche commence par le test qui échoue.
 - [ ] **Étape 1** : test : `stays empty after a reload once the match is saved`, page ouverte par l'onglet « Score final ».
 - [ ] **Étape 2** : dans `emptyEntry`, retirer le brouillon de l'état du routeur, comme `Composition` au coup d'envoi.
 - [ ] **Étape 3** : vérifier, puis commit `fix(new-match): forget the chosen players once the match is saved`.
+
+## Corrections après la deuxième vérification
+
+Problèmes trouvés à la deuxième phase Vérifier ([4-verification.md](4-verification.md)). Les contraintes globales s'appliquent. Chaque
+tâche de code commence par le test qui échoue.
+
+### Tâche 17 : placer les joueurs d'après le formulaire, pas la valeur observée
+
+`npm test` échoue par intermittence dans la préparation de `NewMatch.saving.test.tsx` et `NewMatch.test.tsx`. Cause prouvée : antd transmet
+`Form.useWatch` en différé (`MessageChannel`). Si le message arrive après l'appui sur le premier joueur, `selectPlayer` se croit encore en 2 contre 2,
+place le second joueur en `playerA2` et laisse le panneau ouvert.
+
+**Fichiers** : modifier `src/hooks/usePlayerPlacement.ts`, `N/NewMatch.tsx`, `P/components/composition/Composition.tsx` ; créer
+`src/hooks/usePlayerPlacement.test.ts`.
+
+**Interfaces** : `usePlayerPlacement(form, onChanged?)`, sans paramètre `teamSize` ; `getFieldsValue` rend
+`PlacedPlayers & { teamSize: TeamSize }`, et `selectPlayer` y lit la taille.
+
+- [ ] **Étape 1** : tests : `moves to the other team when the form has just switched to 1 vs 1` et `closes the panel after the second player of a 1 vs 1`
+      (formulaire simulé, taille changée sans nouveau rendu) ; dans `NewMatch.test.tsx`, `places both players of a 1 vs 1 when the watched values are late`
+      (`MessageChannel` remplacé par une version retardée de 300 ms).
+- [ ] **Étape 2** : lire `teamSize` dans `form.getFieldsValue()` et retirer le paramètre chez les deux appelants.
+- [ ] **Étape 3** : vérifier, avec `npm test` lancé **trois fois** de suite sans échec, puis commit
+      `fix(new-match): place players from the form, not from late values`.
+
+### Tâche 18 : aucun bouton n'a le focus dans « Ce match remplace-t-il la partie en direct ? »
+
+`focusable: { autoFocusButton: null }` est sans effet dans antd 6.7.2, qui retombe sur le bouton principal : un double appui sur Entrée répond « C'est un autre
+match ». La décision « Tâche 13 : aucun bouton n'a le focus » du journal était donc fausse.
+
+**Fichiers** : modifier `N/hooks/useAskReplacesLiveMatch.tsx`, `N/NewMatch.scoreOnly.test.tsx`.
+
+- [ ] **Étape 1** : test : `does not answer the question when Enter is pressed twice` (aucun bouton n'a le focus, rien n'est envoyé).
+- [ ] **Étape 2** : remplacer `<OkBtn />` par un `Button type="primary"` qui résout `false` puis ferme la fenêtre, comme son voisin ; retirer
+      `focusable`, `okText` et `onOk`.
+- [ ] **Étape 3** : vérifier, puis commit `fix(live-match): leave the replacement question unanswered on a double Enter`.
+
+### Tâche 19 : garder le score en attente après l'enregistrement d'un autre match
+
+En `score-unknown`, après « C'est un autre match », la saisie se vide et le rappel ne propose plus que « Abandonner la partie ». Le brief demande de
+pouvoir renvoyer le score seul.
+
+**Fichiers** : modifier `N/NewMatch.tsx`, `N/NewMatch.scoreOnly.test.tsx`, `docs/architecture/live-match.md`.
+
+- [ ] **Étape 1** : tests : `brings the pending score back once another match is saved` (joueurs de la partie remis, bandeau de succès affiché) ;
+      `empties the entry once the match has replaced the live match`.
+- [ ] **Étape 2** : après un succès, si la partie préremplie est toujours gardée avec `isScoreOnly`, remettre `getPrefilledValues`, comme le fait un
+      rechargement ; sinon vider la saisie, comme aujourd'hui.
+- [ ] **Étape 3** : le décrire dans `live-match.md`. Vérifier, puis commit
+      `fix(new-match): bring the pending score back after another match`.
+
+### Tâche 20 : ne pas changer de page quand l'abandon est confirmé après « Retour »
+
+La fenêtre d'abandon reste ouverte après « Retour ». La confirmer appelle `emptyEntry`, qui navigue vers « Nouveau match » depuis n'importe quelle page.
+
+**Fichiers** : modifier `N/NewMatch.tsx`, `N/NewMatch.scoreOnly.test.tsx`.
+
+- [ ] **Étape 1** : test : `stays on the current page when the loss is confirmed after leaving`.
+- [ ] **Étape 2** : dans `handleAbandoned`, ne rien faire si la page n'est plus affichée (`isDisplayed`).
+- [ ] **Étape 3** : vérifier, puis commit `fix(new-match): stay on the page when a late abandon is confirmed`.
+
+### Tâche 21 : pas de session rouverte juste après « Déconnexion »
+
+`logout` efface la session, puis attend le serveur jusqu'à 3 s. Un renouvellement déjà parti peut se terminer pendant cette attente et enregistrer un nouvel
+utilisateur. Trouvé à la lecture, pas reproduit.
+
+**Fichiers** : modifier `src/auth/client.ts`, `src/auth/client.test.ts`.
+
+- [ ] **Étape 1** : test : `stays signed out when a renewal ends during the logout`.
+- [ ] **Étape 2** : effacer de nouveau la session après le `Promise.allSettled`.
+- [ ] **Étape 3** : vérifier, puis commit `fix(auth): stay signed out when a renewal ends during the logout`.
+
+### Tâche 22 : media queries
+
+Choix de l'utilisateur : corriger le seuil de 767 px, documenter celui de 359 px.
+
+**Fichiers** : modifier `src/components/player-panel/components/player-panel-steps/PlayerPanelSteps.tsx`, `.style.tsx`,
+`docs/conventions/styling.md`, `docs/architecture/styling.md`.
+
+- [ ] **Étape 1** : remplacer `@media (max-width: 767px)` de `PlayerPanelStepLabel` par une prop filtrée `isMobile`, lue avec `useBreakpoint`.
+- [ ] **Étape 2** : dans `conventions/styling.md`, écrire l'exception : `@media (max-width: 359px)` est permis pour les plus petits téléphones, car antd n'a
+      pas de seuil sous `sm`. Corriger « Il n'y a pas de media queries » dans `architecture/styling.md`.
+- [ ] **Étape 3** : vérifier, puis commit `refactor(player-panel): read the phone breakpoint from antd`.
