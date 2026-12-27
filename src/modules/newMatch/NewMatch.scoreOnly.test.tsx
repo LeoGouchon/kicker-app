@@ -466,6 +466,36 @@ describe('NewMatch with the score of a live match', () => {
             expect(post).toHaveBeenCalledExactlyOnceWith('/kicker/matches', OTHER_PAYLOAD, { timeout: 30_000 });
         });
 
+        it('empties the entry once the match has replaced the live match', async () => {
+            const { user } = open({ delivery: 'score-unknown' });
+            await saveOtherPlayers(user);
+
+            await user.click(screen.getByRole('button', { name: 'Remplacer la partie' }));
+
+            expect((await screen.findAllByText(SAVED_TEXT))[0]).toBeInTheDocument();
+            expect(keptLiveMatchStore.get().status).toBe('none');
+            expectEmptyEntry();
+        });
+
+        it('brings the pending score back once another match is saved', async () => {
+            const { user } = open({ delivery: 'score-unknown' });
+            await saveOtherPlayers(user);
+
+            await user.click(screen.getByRole('button', { name: "C'est un autre match" }));
+
+            expect((await screen.findAllByText(SAVED_TEXT))[0]).toBeInTheDocument();
+            expect(getKept()).toEqual({ ...DUEL, delivery: 'score-unknown' });
+            expect(getSlot('A', 1, 'Léa M')).toBeInTheDocument();
+            expect(getSlot('B', 1, 'Tom B')).toBeInTheDocument();
+            expect(getScore('A', 10)).toBeChecked();
+            expect(getScore('B', 4)).toBeChecked();
+
+            // It still ends the live match
+            await save(user);
+            await waitFor(() => expect(keptLiveMatchStore.get().status).toBe('none'));
+            expect(post).toHaveBeenLastCalledWith('/kicker/matches', PAYLOAD, { timeout: 30_000 });
+        });
+
         it.each<[string, (user: User) => Promise<void>]>([
             ['Escape', (user) => user.keyboard('{Escape}')],
             ['the cross', (user) => user.click(screen.getByRole('button', { name: 'Close' }))],

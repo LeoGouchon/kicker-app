@@ -120,11 +120,12 @@ export const NewMatch = () => {
         if (firstField) form.scrollToField(firstField, { focus: true, block: 'center' });
     };
 
-    const emptyEntry = () => {
+    // With a live match, the entry goes back to its score, as after a reload
+    const restartEntry = (match?: KeptLiveMatch) => {
         form.resetFields([...getPlayerSlots(2), 'scoreA', 'scoreB']);
         // The reset alone would bring the players of the live match back
-        form.setFieldsValue(EMPTY_ENTRY);
-        setScoreOnlyMatch(undefined);
+        form.setFieldsValue({ ...EMPTY_ENTRY, ...(match && getPrefilledValues(match)) });
+        setScoreOnlyMatch(match);
         // Otherwise a reload would bring back the players chosen on the other tab
         void navigate(ROUTES.NEW_MATCH, { replace: true, state: null });
     };
@@ -133,7 +134,7 @@ export const NewMatch = () => {
         // An ordinary entry has nothing to do with the abandoned match
         if (!scoreOnlyMatch) return;
         setOutcome(undefined);
-        emptyEntry();
+        restartEntry();
     };
 
     const getDraft = (): MatchDraft => {
@@ -156,8 +157,11 @@ export const NewMatch = () => {
         }
 
         setOutcome(newOutcome);
-        if (newOutcome.type === 'success') emptyEntry();
-        else if (newOutcome.cause === 'code-refused') {
+        if (newOutcome.type === 'success') {
+            // Still kept when another match was saved: its score is yet to be sent
+            const pendingMatch = readScoreOnlyMatch();
+            restartEntry(pendingMatch?.id === scoreOnlyMatch?.id ? pendingMatch : undefined);
+        } else if (newOutcome.cause === 'code-refused') {
             form.setFields([{ name: 'code', errors: ["Code d'accès non accepté"] }]);
         }
     };
