@@ -639,3 +639,52 @@ Choix de l'utilisateur : corriger le seuil de 767 px, documenter celui de 359 px
 - [ ] **Étape 2** : dans `conventions/styling.md`, écrire l'exception : `@media (max-width: 359px)` est permis pour les plus petits téléphones, car antd n'a
       pas de seuil sous `sm`. Corriger « Il n'y a pas de media queries » dans `architecture/styling.md`.
 - [ ] **Étape 3** : vérifier, puis commit `refactor(player-panel): read the phone breakpoint from antd`.
+
+## Corrections après la troisième vérification
+
+Problèmes G, H et I de [4-verification.md](4-verification.md) ; l'utilisateur a choisi de corriger les trois. Les contraintes globales s'appliquent.
+Chaque tâche commence par le test qui échoue, sauf la tâche 25, qui est un changement de style.
+
+### Tâche 23 : un double appui sur le dixième but ne touche pas les boutons du bilan
+
+Le bilan remplace l'écran de jeu dès le premier appui. Le second appui tombe, au même endroit, sur « Enregistrer » (le match part sans que le bilan ait
+été lu), « Annuler le dernier but » (le dixième but disparaît sans message) ou « Se connecter » (la page est quittée).
+
+**Fichiers** : modifier `P/components/match-summary/MatchSummary.tsx`, `MatchSummary.test.tsx`, `P/LiveMatch.test.tsx`,
+`docs/architecture/live-match.md`.
+
+- **Règle** : pendant les 500 ms qui suivent l'affichage du bilan, un appui sur ses boutons du bas ne fait rien. Les boutons gardent leur aspect : ni
+  grisés, ni en chargement, pour ne pas clignoter.
+- **Mesure** : `performance.now()`, lu dans un effet au montage puis dans le clic. Pas `Date.now()`, qui peut reculer, ni un double-clic détecté par
+  `event.detail`, que tous les téléphones ne donnent pas.
+- **Q17 du brief** (« aucun toucher ignoré ») vise les buts et ne change pas : au dixième but, plus rien ne se note.
+
+- [ ] **Étape 1** : tests : `sends nothing when the tenth goal is pressed twice` et `keeps the tenth goal when it is pressed twice` (second appui immédiat
+      sur « Enregistrer », puis sur « Annuler le dernier but ») ; `sends the match once the summary has been there for a while`.
+- [ ] **Étape 2** : la garde. Les tests qui appuient sur un bouton du bilan dès son affichage doivent d'abord laisser passer ce délai, par une seule
+      aide dans `LiveMatch.testHelpers.tsx`, sans attente réelle de 500 ms par test.
+- [ ] **Étape 3** : le décrire dans `live-match.md`. Vérifier, et refaire le double appui dans le navigateur, en 360 × 640 avec un puis deux buteurs, et
+      en 1280 × 800. Puis commit `fix(live-match): ignore a double tap on the tenth goal`.
+
+### Tâche 24 : un double Entrée laisse la question de remplacement ouverte
+
+Dans un vrai navigateur, antd met le focus sur le premier élément qui peut le recevoir : la croix. Le second Entrée ferme donc la fenêtre, et l'utilisateur
+ne voit rien se passer. jsdom ne place pas ce focus, d'où un test qui passait.
+
+**Fichiers** : modifier `N/hooks/useAskReplacesLiveMatch.tsx`, `N/NewMatch.scoreOnly.test.tsx`.
+
+- [ ] **Étape 1** : dans `does not answer the question when Enter is pressed twice`, vérifier en plus que le texte de la question a le focus et que la
+      fenêtre est encore ouverte après le second Entrée.
+- [ ] **Étape 2** : donner le focus au texte de la fenêtre à son ouverture (`tabIndex={-1}`), comme au titre du bilan. Tab mène ensuite aux boutons.
+- [ ] **Étape 3** : vérifier, et refaire le double Entrée, Tab puis Échap **dans le navigateur** : le test seul ne suffit pas ici. Puis commit
+      `fix(new-match): keep the replacement question open on a double Enter`.
+
+### Tâche 25 : la croix ne recouvre plus le titre de « Reprendre la partie en cours ? »
+
+À 360 px, le titre finit à 320 px et la croix commence à 316 px.
+
+**Fichiers** : modifier `src/hooks/useOpenLiveMatch.tsx` ; créer `src/hooks/useOpenLiveMatch.style.tsx`.
+
+- [ ] **Étape 1** : réserver la place de la croix à droite du titre, avec un token d'antd ; le titre passe à la ligne s'il le faut. Contrôler aussi, à
+      360 px, « Ce match remplace-t-il la partie en direct ? », l'autre fenêtre avec une croix.
+- [ ] **Étape 2** : vérifier, avec une capture à 360 px, puis commit `fix(live-match): keep the cross off the title of the resume dialog`.
