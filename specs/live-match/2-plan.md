@@ -688,3 +688,55 @@ ne voit rien se passer. jsdom ne place pas ce focus, d'où un test qui passait.
 - [ ] **Étape 1** : réserver la place de la croix à droite du titre, avec un token d'antd ; le titre passe à la ligne s'il le faut. Contrôler aussi, à
       360 px, « Ce match remplace-t-il la partie en direct ? », l'autre fenêtre avec une croix.
 - [ ] **Étape 2** : vérifier, avec une capture à 360 px, puis commit `fix(live-match): keep the cross off the title of the resume dialog`.
+
+## Corrections après la quatrième vérification
+
+Constats J, K et L de [4-verification.md](4-verification.md) ; l'utilisateur a choisi de corriger les trois. Les contraintes globales s'appliquent.
+Chaque tâche commence par le test qui échoue.
+
+### Tâche 26 : un double appui juste avant l'écran de jeu ne note pas de but
+
+L'écran de jeu remplace la page dès le premier appui sur « Coup d'envoi », « Annuler le dernier but » ou « Reprendre ». Le second appui tombe, au même
+endroit, sur une case : un but est noté sans que personne n'ait marqué.
+
+**Fichiers** : créer `P/hooks/useIgnoreDoubleTap.ts` ; modifier `P/components/match-summary/MatchSummary.tsx`, `P/components/play-screen/PlayScreen.tsx`,
+`P/LiveMatch.testHelpers.tsx`, `P/LiveMatch.test.tsx`, `PlayScreen.test.tsx` et les tests qui utilisent l'aide, `docs/architecture/live-match.md`.
+
+- **Règle** : la garde de 500 ms de la tâche 23 devient un hook de la page. Elle est posée une fois sur les deux colonnes de l'écran de jeu
+  (`onClickCapture` sur `TeamColumns`) et reste où elle est dans le bilan. « Quitter », « Annuler » et le menu répondent tout de suite.
+- **Q17 du brief** (« aucun toucher ignoré ») ne change pas : la garde ne court qu'à l'affichage de l'écran, où personne ne marque. Deux touchers
+  rapprochés en cours de jeu restent deux buts.
+
+- [ ] **Étape 1** : tests dans `LiveMatch.test.tsx` : `starts at 0 - 0 when the kick-off is pressed twice` et `only undoes the tenth goal when the button is
+  pressed twice` (second appui immédiat sur une case) ; `counts a goal once the game has been there for a while`.
+- [ ] **Étape 2** : le hook, et son usage aux deux endroits. `skipSummaryDelay` devient `skipDoubleTapDelay` ; les tests qui notent un but dès
+      l'affichage l'appellent d'abord.
+- [ ] **Étape 3** : `live-match.md`. Vérifier, refaire dans le navigateur les départs du constat J et « Reprendre », puis commit
+      `fix(live-match): ignore a double tap that opens the game`.
+
+### Tâche 27 : le bilan dit que le serveur est injoignable
+
+Tant que la session se vérifie, « Enregistrer » est en chargement. Pendant une panne, cela dure sans un mot.
+
+**Fichiers** : créer `src/hooks/useServerUnreachable.ts` ; modifier `src/components/withProtectionRoute/WithProtectionRoute.tsx`,
+`P/components/match-summary/MatchSummary.tsx`, `MatchSummary.test.tsx`, `docs/architecture/live-match.md`, `docs/tech-debt.md`.
+
+- **Règle** : quand la session se vérifie depuis 5 s et que le bouton d'envoi est affiché, le bilan montre l'alerte « Serveur injoignable, nouvel essai en
+  cours ». Elle disparaît dès que le serveur répond. Le délai est celui de `WithProtectionRoute`, partagé par le hook.
+- **Hors périmètre** : « Nouveau match » a le même défaut, antérieur à la branche ; l'inscrire en dette.
+
+- [ ] **Étape 1** : test `says that the server is unreachable when the session takes too long` : rien avant 5 s, l'alerte après.
+- [ ] **Étape 2** : le hook et l'alerte ; `WithProtectionRoute` garde son comportement et ses tests.
+- [ ] **Étape 3** : doc et dette. Vérifier, refaire la panne dans le navigateur (backend en pause, puis relancé), puis commit
+      `fix(live-match): say that the server is unreachable on the summary`.
+
+### Tâche 28 : un double Entrée n'efface pas une partie illisible
+
+antd met le focus sur « Abandonner » à l'ouverture de la fenêtre ; le second Entrée confirme.
+
+**Fichiers** : modifier `P/LiveMatch.tsx`, `P/LiveMatch.test.tsx`.
+
+- [ ] **Étape 1** : test `keeps an unreadable match when Enter is pressed twice`.
+- [ ] **Étape 2** : `focusable: { autoFocusButton: 'cancel' }`, comme dans `useAbandonLiveMatch`.
+- [ ] **Étape 3** : vérifier, refaire le double Entrée dans le navigateur, puis commit
+      `fix(live-match): keep an unreadable match on a double Enter`.
