@@ -63,7 +63,8 @@ Les règles à suivre (nommage, interdiction du style inline, couleurs) sont dan
 
 ## Responsive
 
-- Il n'y a pas de media queries. Les composants lisent le breakpoint antd :
+- Les composants lisent le breakpoint antd, sans media query de largeur sauf `@media (max-width: 359px)`, pour les plus
+  petits téléphones :
     ```ts
     const screens = useBreakpoint();
     const isMobile = !screens.md;

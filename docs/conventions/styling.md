@@ -137,7 +137,8 @@ export const MatchCardScore = styled(Typography.Text, {
 
 - Le breakpoint vient d'antd : `const { useBreakpoint } = Grid;` puis `const isMobile = !useBreakpoint().md;`.
 - Pour adapter le style, passer `isMobile` en prop filtrée (voir ci-dessus).
-- Pas de media query codée en dur avec des pixels.
+- Pas de media query codée en dur avec des pixels. Seule exception : `@media (max-width: 359px)`, pour les plus petits
+  téléphones, car antd n'a pas de seuil sous `sm`. Exemple : `TeamCard.style.tsx`.
 - Vérifier chaque écran sous `md` (mobile) et au-dessus.
 
 ## Animations

@@ -195,11 +195,15 @@ export const PlayerPanelStepRemoveButton = styled(Button, {
     }
 `;
 
-export const PlayerPanelStepLabel = styled.span`
+type PlayerPanelStepLabelProps = {
+    isMobile: boolean;
+};
+
+export const PlayerPanelStepLabel = styled('span', {
+    shouldForwardProp: (prop) => prop !== 'isMobile',
+})<PlayerPanelStepLabelProps>`
     // Leaves the width of a phone to the name
-    @media (max-width: 767px) {
-        font-size: var(--ant-font-size-sm);
-    }
+    font-size: ${({ isMobile }) => (isMobile ? 'var(--ant-font-size-sm)' : 'inherit')};
 `;
 
 export const PlayerPanelStepSeparator = styled.span`

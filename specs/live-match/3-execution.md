@@ -28,6 +28,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 19** : faite. Commit `fix(new-match): bring the pending score back after another match`. Vérification : lint, build, tests (1216 passés, 2 ignorés) ok.
 - **Tâche 20** : faite. Commit `fix(new-match): stay on the page when a late abandon is confirmed`. Vérification : lint, build, tests (1217 passés, 2 ignorés) ok.
 - **Tâche 21** : faite. Commit `fix(auth): stay signed out when a renewal ends during the logout`. Vérification : lint, build, tests (1218 passés, 2 ignorés) ok.
+- **Tâche 22** : faite. Commit `refactor(player-panel): read the phone breakpoint from antd`. Vérification : lint, build, tests (1218 passés, 2 ignorés) ok.
 
 ## Décisions
 
