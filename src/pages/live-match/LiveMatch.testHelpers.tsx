@@ -1,7 +1,7 @@
 import { configure, fireEvent, screen, waitFor } from '@testing-library/react';
 import { ConfigProvider, type ThemeConfig } from 'antd';
 import type { ReactElement } from 'react';
-import { expect } from 'vitest';
+import { expect, vi } from 'vitest';
 
 import type { AuthState } from '../../auth/types.ts';
 import { UserContext } from '../../context/UserContext.tsx';
@@ -36,6 +36,15 @@ export const WARM_UP_TIMEOUT = 30_000;
 
 // Same cause: 1 s by default is too short for one step. Below testTimeout, to keep a clear error
 configure({ asyncUtilTimeout: 4_000 });
+
+const readClock = performance.now.bind(performance);
+let skippedMs = 0;
+
+// The buttons of the summary ignore a press too close to its display: moves the clock past that, without waiting
+export const skipSummaryDelay = () => {
+    skippedMs += 500;
+    vi.spyOn(performance, 'now').mockImplementation(() => readClock() + skippedMs);
+};
 
 export const renderWithAccount = (ui: ReactElement, authState: AuthState = 'authenticated') =>
     renderWithProviders(

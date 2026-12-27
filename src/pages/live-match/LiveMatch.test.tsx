@@ -3,10 +3,12 @@ import type { UserEvent } from '@testing-library/user-event';
 import { Link, useLocation } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { login } from '../../auth/client.ts';
+import type { AuthState } from '../../auth/types.ts';
 import { keptLiveMatchStore } from '../../hooks/keptLiveMatchStore.ts';
 import { ROUTES } from '../../routes/constant.ts';
 import { buildLiveMatch } from '../../test/buildLiveMatch.ts';
-import type { CreateLiveMatchPayload } from '../../types/Match.type.ts';
+import type { CreateLiveMatchPayload, LiveMatchEvent } from '../../types/Match.type.ts';
 import type { TeamSide } from '../../utils/matchEntry.ts';
 import {
     answerGet,
@@ -15,6 +17,7 @@ import {
     getSlot,
     renderLiveMatch,
     renderWithAccount,
+    skipSummaryDelay,
     STORAGE_KEY,
     WARM_UP_TIMEOUT,
 } from './LiveMatch.testHelpers.tsx';
@@ -162,6 +165,80 @@ describe('LiveMatch', () => {
         });
     });
 
+    describe('when the tenth goal is pressed twice', () => {
+        const buildGoals = (team: TeamSide, playerId: string, count: number): LiveMatchEvent[] =>
+            Array.from({ length: count }, () => ({ type: 'GOAL', team, playerId, elapsedMs: 1_000 }));
+
+        const scoreTenthGoal = async (authState?: AuthState) => {
+            keptLiveMatchStore.start(
+                buildLiveMatch({
+                    startedAt: Date.now() - 60_000,
+                    events: [...buildGoals('B', 'b1', 5), ...buildGoals('A', 'a1', 9)],
+                })
+            );
+            const { user } = renderLiveMatch(authState);
+            // However slow the test is, the second press comes at once
+            vi.spyOn(performance, 'now').mockReturnValue(performance.now());
+            await user.click(getGoal('A1'));
+
+            return user;
+        };
+
+        const expectUntouchedSummary = () => {
+            expect(screen.getByText('Bilan de la partie')).toBeInTheDocument();
+            expect(screen.getByText('10 - 5')).toBeInTheDocument();
+            expect(keptLiveMatchStore.get()).toMatchObject({ match: { delivery: 'none' } });
+        };
+
+        beforeEach(() => {
+            get.mockClear();
+            post.mockReset().mockImplementation(answerPost);
+            vi.mocked(login).mockClear();
+        });
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        it('sends nothing when the tenth goal is pressed twice', async () => {
+            const user = await scoreTenthGoal();
+
+            await user.click(screen.getByText('Enregistrer'));
+
+            expectUntouchedSummary();
+            // Not even the search for a similar match
+            expect(get).not.toHaveBeenCalled();
+            expect(post).not.toHaveBeenCalled();
+        });
+
+        it('keeps the tenth goal when it is pressed twice', async () => {
+            const user = await scoreTenthGoal();
+
+            await user.click(screen.getByText('Annuler le dernier but'));
+
+            expectUntouchedSummary();
+        });
+
+        it('stays on the page when the tenth goal is pressed twice signed out', async () => {
+            const user = await scoreTenthGoal('anonymous');
+
+            await user.click(screen.getByText('Se connecter'));
+
+            expectUntouchedSummary();
+            expect(login).not.toHaveBeenCalled();
+        });
+
+        it('sends the match once the summary has been there for a while', async () => {
+            const user = await scoreTenthGoal();
+
+            skipSummaryDelay();
+            await user.click(screen.getByText('Enregistrer'));
+
+            expect(await findBanner('Enregistré - A1 / A2 10-5 B1 / B2')).toBeInTheDocument();
+            expect(post).toHaveBeenCalledOnce();
+        });
+    });
+
     describe('from the choice of players to the saved match', () => {
         // The first entry of a file builds the styles of antd, slow enough to weigh on the first match
         beforeAll(async () => {
@@ -232,6 +309,7 @@ describe('LiveMatch', () => {
             ]);
             expect(post).not.toHaveBeenCalled();
 
+            skipSummaryDelay();
             await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
             expect(await findBanner('Enregistré - Léa M / Max D 10-3 Tom B / Ana R')).toBeInTheDocument();
@@ -289,6 +367,7 @@ describe('LiveMatch', () => {
             }
 
             expect(screen.getByText('1 - 10')).toBeInTheDocument();
+            skipSummaryDelay();
             await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
             expect(await findBanner('Enregistré - Léa M 1-10 Tom B')).toBeInTheDocument();
@@ -358,6 +437,7 @@ describe('LiveMatch', () => {
             expect(await screen.findByText('Bilan de la partie')).toHaveFocus();
 
             await tabTo(user, () => screen.getByRole('button', { name: 'Enregistrer' }));
+            skipSummaryDelay();
             await user.keyboard('{Enter}');
 
             expect(await findBanner('Enregistré - Léa M / Max D 10-0 Tom B / Ana R')).toBeInTheDocument();

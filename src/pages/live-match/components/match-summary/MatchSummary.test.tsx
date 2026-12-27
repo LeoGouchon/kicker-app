@@ -9,7 +9,7 @@ import { ROUTES } from '../../../../routes/constant.ts';
 import { buildLiveMatch } from '../../../../test/buildLiveMatch.ts';
 import type { LiveMatchEvent } from '../../../../types/Match.type.ts';
 import type { KeptLiveMatch, LiveMatchDelivery } from '../../../../utils/live-match/liveMatch.type.ts';
-import { answerGet, renderLiveMatch, renderWithAccount } from '../../LiveMatch.testHelpers.tsx';
+import { answerGet, renderLiveMatch, renderWithAccount, skipSummaryDelay } from '../../LiveMatch.testHelpers.tsx';
 import { MatchSummary } from './MatchSummary.tsx';
 
 const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
@@ -56,8 +56,10 @@ const buildWonMatch = (overrides: Partial<KeptLiveMatch> = {}) =>
 
 const finish = (overrides?: Partial<KeptLiveMatch>, authState?: AuthState) => {
     keptLiveMatchStore.start(buildWonMatch(overrides));
+    const page = renderLiveMatch(authState);
+    skipSummaryDelay();
 
-    return renderLiveMatch(authState);
+    return page;
 };
 
 type SummaryState = {
@@ -75,6 +77,13 @@ const buildSummary = ({ delivery = 'none', isSending = false, isSessionRefused =
         onSend={onSend ?? (() => undefined)}
     />
 );
+
+const renderSummary = (state: SummaryState = {}, authState?: AuthState) => {
+    const page = renderWithAccount(buildSummary(state), authState);
+    skipSummaryDelay();
+
+    return page;
+};
 
 const renderChangingSummary = () => {
     let setState: (state: SummaryState) => void;
@@ -150,7 +159,7 @@ describe('MatchSummary', () => {
 
     it('sends nothing by itself', async () => {
         const onSend = vi.fn();
-        const { user } = renderWithAccount(buildSummary({ onSend }));
+        const { user } = renderSummary({ onSend });
         expect(onSend).not.toHaveBeenCalled();
         expect(post).not.toHaveBeenCalled();
 
@@ -214,7 +223,7 @@ describe('MatchSummary', () => {
     describe('while sending', () => {
         it('only lets the user quit', async () => {
             const onSend = vi.fn();
-            const { user } = renderWithAccount(buildSummary({ isSending: true, onSend }));
+            const { user } = renderSummary({ isSending: true, onSend });
 
             expect(getButton('Quitter')).toBeEnabled();
             expect(getButton('Autres actions')).toBeDisabled();
@@ -224,7 +233,7 @@ describe('MatchSummary', () => {
         });
 
         it('disables the abandon of a match sent again', () => {
-            renderWithAccount(buildSummary({ delivery: 'live-unknown', isSending: true }));
+            renderSummary({ delivery: 'live-unknown', isSending: true });
 
             expect(getButton('Abandonner la partie')).toBeDisabled();
         });
@@ -268,7 +277,7 @@ describe('MatchSummary', () => {
 
         it('asks to sign in again once the session is refused', async () => {
             const onSend = vi.fn();
-            const { user } = renderWithAccount(buildSummary({ isSessionRefused: true, onSend }));
+            const { user } = renderSummary({ isSessionRefused: true, onSend });
             expect(screen.getByText(SESSION_TEXT)).toBeInTheDocument();
 
             await user.click(getButton('Se connecter'));
@@ -279,7 +288,7 @@ describe('MatchSummary', () => {
 
         it('waits while the session loads', async () => {
             const onSend = vi.fn();
-            const { user } = renderWithAccount(buildSummary({ onSend }), 'initializing');
+            const { user } = renderSummary({ onSend }, 'initializing');
 
             await user.click(getButton(/Enregistrer/));
 

@@ -29,6 +29,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 20** : faite. Commit `fix(new-match): stay on the page when a late abandon is confirmed`. Vérification : lint, build, tests (1217 passés, 2 ignorés) ok.
 - **Tâche 21** : faite. Commit `fix(auth): stay signed out when a renewal ends during the logout`. Vérification : lint, build, tests (1218 passés, 2 ignorés) ok.
 - **Tâche 22** : faite. Commit `refactor(player-panel): read the phone breakpoint from antd`. Vérification : lint, build, tests (1218 passés, 2 ignorés) ok.
+- **Tâche 23** : faite. Commit `fix(live-match): ignore a double tap on the tenth goal`. Vérification : lint, build, tests (`npm test` tel quel : 1222 passés, 2 ignorés) ok ; navigateur : double appui sur les quatre cases, à 360 × 640 et 1280 × 800, un puis deux buteurs, rien ne part et le dixième but reste.
 
 ## Décisions
 
@@ -94,6 +95,9 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâches 18 à 22** : la suite tourne en deux parts simultanées (7 workers au total) : pool rapide `vmThreads`, et pool par défaut pour `AppContent.test.tsx` et `currentSeason.test.ts` ; lint et build passent avant, pas en même temps que les tests.
 - **Tâche 19** : la saisie reprend le score de la partie dans tous les cas où elle est encore gardée avec `isScoreOnly`, donc aussi avant tout envoi du score seul ; c'est ce que fait un rechargement.
 - **Tâche 21** : un renouvellement encore en cours à la fin de `logout` n'est pas attendu ; `AccountMenu` recharge la page aussitôt, ce qui l'interrompt dans cet onglet.
+- **Tâches 23 à 25** : faites dans la conversation et non par un sous-agent chacune, comme les tâches 13 à 22.
+- **Tâche 23** : la garde est posée une seule fois, sur le groupe des boutons du bas (`onClickCapture`), et non dans chaque bouton ; un bouton ajouté plus tard est donc protégé aussi. Le lien « Historique » l'est également.
+- **Tâche 23** : un test de plus que le plan, pour « Se connecter » sans connexion ; c'est le troisième bouton que le plan cite.
 
 ## Raccourcis
 

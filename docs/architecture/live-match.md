@@ -52,6 +52,10 @@ rappel ne s'affiche pas, faute de score lisible.
 | sans vainqueur                  | `PlayScreen`                                        |
 | avec un vainqueur               | `MatchSummary` : bilan et envoi                     |
 
+Le bilan remplace l'écran de jeu dès le dixième but. Pendant 500 ms, ses boutons du bas ignorent donc les appuis, sans changer d'aspect : le
+second appui d'un double appui tomberait sinon sur « Enregistrer » ou « Annuler le dernier but ». Dans un test, `skipSummaryDelay`
+(`LiveMatch.testHelpers.tsx`) passe ce délai.
+
 ## L'état de l'envoi
 
 `delivery` est une seule valeur, pour que les cas impossibles ne puissent pas s'écrire :
