@@ -40,10 +40,15 @@ configure({ asyncUtilTimeout: 4_000 });
 const readClock = performance.now.bind(performance);
 let skippedMs = 0;
 
-// The buttons of the summary ignore a press too close to its display: moves the clock past that, without waiting
-export const skipSummaryDelay = () => {
+// The game and the summary ignore a press too close to their display: moves the clock past that, without waiting
+export const skipDoubleTapDelay = () => {
     skippedMs += 500;
     vi.spyOn(performance, 'now').mockImplementation(() => readClock() + skippedMs);
+};
+
+// However slow the test is, the next press comes at once
+export const freezeClock = () => {
+    vi.spyOn(performance, 'now').mockReturnValue(performance.now());
 };
 
 export const renderWithAccount = (ui: ReactElement, authState: AuthState = 'authenticated') =>

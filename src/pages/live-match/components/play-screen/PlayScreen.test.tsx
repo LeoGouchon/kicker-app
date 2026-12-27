@@ -5,7 +5,7 @@ import { keptLiveMatchStore } from '../../../../hooks/keptLiveMatchStore.ts';
 import { buildLiveMatch } from '../../../../test/buildLiveMatch.ts';
 import type { LiveMatchEvent } from '../../../../types/Match.type.ts';
 import type { KeptLiveMatch } from '../../../../utils/live-match/liveMatch.type.ts';
-import { answerGet, renderLiveMatch } from '../../LiveMatch.testHelpers.tsx';
+import { answerGet, renderLiveMatch, skipDoubleTapDelay } from '../../LiveMatch.testHelpers.tsx';
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 
@@ -40,8 +40,10 @@ const play = (
     authState?: Parameters<typeof renderLiveMatch>[0]
 ): ReturnType<typeof renderLiveMatch> => {
     keptLiveMatchStore.start(buildLiveMatch({ players: PLAYERS, ...overrides }));
+    const page = renderLiveMatch(authState);
+    skipDoubleTapDelay();
 
-    return renderLiveMatch(authState);
+    return page;
 };
 
 const setMinute = (minute: number) => vi.setSystemTime(KICK_OFF + minute * MINUTE_MS);
@@ -185,6 +187,7 @@ describe('PlayScreen', () => {
         // The device clock went back meanwhile
         setMinute(5);
         const { user: nextUser } = renderLiveMatch();
+        skipDoubleTapDelay();
 
         expect(screen.getByText('1 - 0')).toBeInTheDocument();
         expect(screen.getByText('But de Max D (10’)')).toBeInTheDocument();

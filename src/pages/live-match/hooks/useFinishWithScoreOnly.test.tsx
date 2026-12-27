@@ -8,7 +8,7 @@ import { buildLiveMatch } from '../../../test/buildLiveMatch.ts';
 import type { LiveMatchEvent } from '../../../types/Match.type.ts';
 import { startLiveSend } from '../../../utils/live-match/keptLiveMatch.ts';
 import type { KeptLiveMatch, LiveMatchDelivery } from '../../../utils/live-match/liveMatch.type.ts';
-import { answerGet, renderWithAccount, skipSummaryDelay } from '../LiveMatch.testHelpers.tsx';
+import { answerGet, renderWithAccount, skipDoubleTapDelay } from '../LiveMatch.testHelpers.tsx';
 import { LiveMatch } from '../LiveMatch.tsx';
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
@@ -39,7 +39,7 @@ const open = (overrides: Partial<KeptLiveMatch> = {}) => {
             <CurrentLocation />
         </>
     );
-    skipSummaryDelay();
+    skipDoubleTapDelay();
 
     return { match, ...page };
 };

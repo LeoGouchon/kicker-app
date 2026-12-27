@@ -16,6 +16,7 @@ import {
 import type { KeptLiveMatch, LiveMatchAction } from '../../../../utils/live-match/liveMatch.type.ts';
 import type { TeamSide } from '../../../../utils/matchEntry.ts';
 import { useFinishWithScoreOnly } from '../../hooks/useFinishWithScoreOnly.tsx';
+import { useIgnoreDoubleTap } from '../../hooks/useIgnoreDoubleTap.ts';
 import { useTimeLimit } from '../../hooks/useTimeLimit.ts';
 import { useWakeLock } from '../../hooks/useWakeLock.ts';
 import { GameAlert } from '../game-alert/GameAlert.tsx';
@@ -47,6 +48,7 @@ export const PlayScreen = ({ match }: PlayScreenProps) => {
     const [askedTeam, setAskedTeam] = useState<TeamSide>();
     const scoreRef = useRef<HTMLDivElement>(null);
     const finishWithScoreOnly = useFinishWithScoreOnly();
+    const ignoreDoubleTap = useIgnoreDoubleTap();
     const timeLimit = useTimeLimit(match);
     const actionsLimit = getActionsLimit(match.events.length);
 
@@ -136,7 +138,7 @@ export const PlayScreen = ({ match }: PlayScreenProps) => {
                     )}
                 </MatchAlerts>
             </Flex>
-            <TeamColumns isMobile={isMobile}>
+            <TeamColumns isMobile={isMobile} onClickCapture={ignoreDoubleTap}>
                 {TEAMS.map((team) => (
                     <TeamControls
                         key={team}

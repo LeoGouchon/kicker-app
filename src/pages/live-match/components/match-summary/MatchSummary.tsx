@@ -1,7 +1,7 @@
 import { faFutbol } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Flex, Grid } from 'antd';
-import { type MouseEvent, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { login } from '../../../../auth/client.ts';
 import { useUser } from '../../../../context/UserContext.tsx';
@@ -12,6 +12,7 @@ import { canUndo, getLiveScore, getMatchSummary, undoLastAction } from '../../..
 import type { KeptLiveMatch } from '../../../../utils/live-match/liveMatch.type.ts';
 import type { TeamSide } from '../../../../utils/matchEntry.ts';
 import { useFinishWithScoreOnly } from '../../hooks/useFinishWithScoreOnly.tsx';
+import { useIgnoreDoubleTap } from '../../hooks/useIgnoreDoubleTap.ts';
 import { useTimeLimit } from '../../hooks/useTimeLimit.ts';
 import { LIVE_FAILURE_MESSAGES } from '../../LiveMatch.utils.tsx';
 import { GameAlert } from '../game-alert/GameAlert.tsx';
@@ -36,8 +37,6 @@ const { useBreakpoint } = Grid;
 
 const TEAMS: TeamSide[] = ['A', 'B'];
 
-const DOUBLE_TAP_MS = 500;
-
 const getCountName = (count: number, isOwnGoal: boolean): string =>
     `${count} ${count > 1 ? 'buts' : 'but'}${isOwnGoal ? ' contre son camp' : ''}`;
 
@@ -55,7 +54,7 @@ export const MatchSummary = ({ match, isSending, isSessionRefused, onSend }: Mat
     const finishWithScoreOnly = useFinishWithScoreOnly();
     const timeLimit = useTimeLimit(match);
     const titleRef = useRef<HTMLHeadingElement>(null);
-    const shownAtRef = useRef(0);
+    const ignoreDoubleTap = useIgnoreDoubleTap();
     const teamTitleId = useId();
     const [delivery, setDelivery] = useState(match.delivery);
 
@@ -70,7 +69,6 @@ export const MatchSummary = ({ match, isSending, isSessionRefused, onSend }: Mat
     const isLoginNeeded = !isSending && (authState === 'anonymous' || isSessionRefused);
 
     useEffect(() => {
-        shownAtRef.current = performance.now();
         titleRef.current?.focus();
     }, []);
 
@@ -78,14 +76,6 @@ export const MatchSummary = ({ match, isSending, isSessionRefused, onSend }: Mat
         // The answer may have removed the pressed button
         if (document.activeElement === document.body) titleRef.current?.focus();
     }, [delivery]);
-
-    // The second tap of a double tap on the tenth goal lands on these buttons, before the summary could be read
-    const ignoreDoubleTap = (event: MouseEvent) => {
-        if (performance.now() - shownAtRef.current >= DOUBLE_TAP_MS) return;
-
-        event.preventDefault();
-        event.stopPropagation();
-    };
 
     return (
         <MatchSummaryWrapper vertical gap="middle">

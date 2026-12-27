@@ -13,11 +13,12 @@ import type { TeamSide } from '../../utils/matchEntry.ts';
 import {
     answerGet,
     choosePlayers,
+    freezeClock,
     getKickOff,
     getSlot,
     renderLiveMatch,
     renderWithAccount,
-    skipSummaryDelay,
+    skipDoubleTapDelay,
     STORAGE_KEY,
     WARM_UP_TIMEOUT,
 } from './LiveMatch.testHelpers.tsx';
@@ -165,7 +166,7 @@ describe('LiveMatch', () => {
         });
     });
 
-    describe('when the tenth goal is pressed twice', () => {
+    describe('when a press that changes the screen comes twice', () => {
         const buildGoals = (team: TeamSide, playerId: string, count: number): LiveMatchEvent[] =>
             Array.from({ length: count }, () => ({ type: 'GOAL', team, playerId, elapsedMs: 1_000 }));
 
@@ -177,8 +178,8 @@ describe('LiveMatch', () => {
                 })
             );
             const { user } = renderLiveMatch(authState);
-            // However slow the test is, the second press comes at once
-            vi.spyOn(performance, 'now').mockReturnValue(performance.now());
+            skipDoubleTapDelay();
+            freezeClock();
             await user.click(getGoal('A1'));
 
             return user;
@@ -231,11 +232,35 @@ describe('LiveMatch', () => {
         it('sends the match once the summary has been there for a while', async () => {
             const user = await scoreTenthGoal();
 
-            skipSummaryDelay();
+            skipDoubleTapDelay();
             await user.click(screen.getByText('Enregistrer'));
 
             expect(await findBanner('Enregistré - A1 / A2 10-5 B1 / B2')).toBeInTheDocument();
             expect(post).toHaveBeenCalledOnce();
+        });
+
+        it('only undoes the tenth goal when the button is pressed twice', async () => {
+            const user = await scoreTenthGoal();
+            skipDoubleTapDelay();
+            freezeClock();
+            await user.click(screen.getByText('Annuler le dernier but'));
+
+            await user.click(getGoal('A2'));
+
+            expect(screen.getByText('9 - 5')).toBeInTheDocument();
+        });
+
+        it('counts a goal once the game has been there for a while', async () => {
+            keptLiveMatchStore.start(buildLiveMatch({ startedAt: Date.now() - 60_000 }));
+            const { user } = renderLiveMatch();
+            freezeClock();
+            await user.click(getGoal('A1'));
+            expect(screen.getByText('0 - 0')).toBeInTheDocument();
+
+            skipDoubleTapDelay();
+            await user.click(getGoal('A1'));
+
+            expect(screen.getByText('1 - 0')).toBeInTheDocument();
         });
     });
 
@@ -260,11 +285,26 @@ describe('LiveMatch', () => {
             vi.restoreAllMocks();
         });
 
+        it('starts at 0 - 0 when the kick-off is pressed twice', async () => {
+            const { user } = renderLiveMatch();
+            await user.click(screen.getByText('1 contre 1'));
+            await choosePlayers(getSlot('A', 'joueur 1'), ['Léa M', 'Tom B']);
+            freezeClock();
+            await user.click(getKickOff());
+            await screen.findByText('0 - 0');
+
+            await user.click(getGoal('Léa M'));
+            await user.click(screen.getByLabelText('But sans buteur, équipe A'));
+
+            expect(screen.getByText('0 - 0')).toBeInTheDocument();
+        });
+
         it('plays and saves a whole 2 vs 2', async () => {
             const { user } = renderLiveMatch();
             await choosePlayers(getSlot('A', 'attaquant'), ['Léa M', 'Max D', 'Tom B', 'Ana R']);
             await user.click(getKickOff());
             expect(await screen.findByText('0 - 0')).toBeInTheDocument();
+            skipDoubleTapDelay();
 
             setSecond(1);
             await user.click(getGoal('Léa M'));
@@ -309,7 +349,7 @@ describe('LiveMatch', () => {
             ]);
             expect(post).not.toHaveBeenCalled();
 
-            skipSummaryDelay();
+            skipDoubleTapDelay();
             await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
             expect(await findBanner('Enregistré - Léa M / Max D 10-3 Tom B / Ana R')).toBeInTheDocument();
@@ -354,6 +394,7 @@ describe('LiveMatch', () => {
             await user.click(getKickOff());
             await screen.findByText('0 - 0');
             expect(screen.queryByLabelText(/Échanger les postes/)).not.toBeInTheDocument();
+            skipDoubleTapDelay();
 
             setSecond(1);
             await user.click(getGoal('Léa M'));
@@ -367,7 +408,7 @@ describe('LiveMatch', () => {
             }
 
             expect(screen.getByText('1 - 10')).toBeInTheDocument();
-            skipSummaryDelay();
+            skipDoubleTapDelay();
             await user.click(screen.getByRole('button', { name: 'Enregistrer' }));
 
             expect(await findBanner('Enregistré - Léa M 1-10 Tom B')).toBeInTheDocument();
@@ -412,6 +453,7 @@ describe('LiveMatch', () => {
             await waitFor(() => expect(screen.getByRole('button', { name: "Coup d'envoi" })).toHaveFocus());
             await user.keyboard('{Enter}');
             expect(await screen.findByText('0 - 0')).toHaveFocus();
+            skipDoubleTapDelay();
 
             await tabTo(user, () => screen.getByLabelText('Échanger les postes, équipe A'));
             await user.keyboard(' ');
@@ -437,7 +479,7 @@ describe('LiveMatch', () => {
             expect(await screen.findByText('Bilan de la partie')).toHaveFocus();
 
             await tabTo(user, () => screen.getByRole('button', { name: 'Enregistrer' }));
-            skipSummaryDelay();
+            skipDoubleTapDelay();
             await user.keyboard('{Enter}');
 
             expect(await findBanner('Enregistré - Léa M / Max D 10-0 Tom B / Ana R')).toBeInTheDocument();

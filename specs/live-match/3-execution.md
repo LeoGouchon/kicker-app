@@ -32,6 +32,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 23** : faite. Commit `fix(live-match): ignore a double tap on the tenth goal`. Vérification : lint, build, tests (`npm test` tel quel : 1222 passés, 2 ignorés) ok ; navigateur : double appui sur les quatre cases, à 360 × 640 et 1280 × 800, un puis deux buteurs, rien ne part et le dixième but reste.
 - **Tâche 24** : faite. Commit `fix(new-match): keep the replacement question open on a double Enter`. Vérification : lint, build, tests (1222 passés, 2 ignorés) ok ; navigateur, à 360 px : double puis triple Entrée, la fenêtre reste ouverte ; Tab mène aux deux boutons ; Échap ferme et rend le focus à « Enregistrer ».
 - **Tâche 25** : faite. Commit `fix(live-match): keep the cross off the title of the resume dialog`. Vérification : lint, build, tests (1222 passés, 2 ignorés) ok ; navigateur à 360, 412 et 1280 px : aucun des deux titres ne passe sous la croix.
+- **Tâche 26** : faite. Commit `fix(live-match): ignore a double tap that opens the game`. Vérification : lint, build, tests (1225 passés, 2 ignorés) ok ; navigateur, à 360 × 640 et 1280 × 800 : double appui sur « Coup d'envoi » (un puis deux joueurs par équipe), « Annuler le dernier but » (à gauche, au centre, à droite) et « Reprendre », aucun but noté ; un but noté ensuite compte.
 
 ## Décisions
 
@@ -104,6 +105,8 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 24** : vérifiée dans le navigateur sans compte, avec un code d'accès factice et sans rien envoyer. La session `admin` avait été refusée au renouvellement, pendant une série de rechargements ; pas reproduit ni cherché plus loin.
 - **Tâche 24** : la suite tourne en trois parts simultanées (7 workers au total), en UTC, après lint et build.
 - **Tâche 25** : « Ce match remplace-t-il la partie en direct ? » avait le même défaut à 412 px (titre jusqu'à 373 px, croix dès 360 px). Le style est donc partagé, dans `src/components/dialog-title/`, au lieu de `src/hooks/useOpenLiveMatch.style.tsx`.
+- **Tâches 26 à 28** : faites dans la conversation et non par un sous-agent chacune, comme les tâches 13 à 25.
+- **Tâche 26** : la garde couvre toute action des deux colonnes, donc aussi l'échange des postes et « Contre son camp », que le second appui atteignait à 360 px.
 
 ## Raccourcis
 

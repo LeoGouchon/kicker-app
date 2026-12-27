@@ -18,7 +18,7 @@ import type { LiveMatchEvent } from '../../../types/Match.type.ts';
 import type { UserType } from '../../../types/User.type.ts';
 import { startLiveSend } from '../../../utils/live-match/keptLiveMatch.ts';
 import type { KeptLiveMatch, LiveMatchDelivery } from '../../../utils/live-match/liveMatch.type.ts';
-import { answerGet, SIGNED_IN_USER, skipSummaryDelay, STORAGE_KEY } from '../LiveMatch.testHelpers.tsx';
+import { answerGet, SIGNED_IN_USER, skipDoubleTapDelay, STORAGE_KEY } from '../LiveMatch.testHelpers.tsx';
 import { LiveMatch } from '../LiveMatch.tsx';
 import { LIVE_FAILURE_MESSAGES } from '../LiveMatch.utils.tsx';
 
@@ -103,7 +103,7 @@ const Page = () => {
 const renderFinished = (overrides: Partial<KeptLiveMatch> = {}) => {
     keptLiveMatchStore.start({ ...MATCH, ...overrides });
     const page = renderWithProviders(<Page />);
-    skipSummaryDelay();
+    skipDoubleTapDelay();
 
     return page;
 };
@@ -113,7 +113,7 @@ const startNewerMatch = () => {
         keptLiveMatchStore.clear();
         keptLiveMatchStore.start(NEWER_MATCH);
     });
-    skipSummaryDelay();
+    skipDoubleTapDelay();
 };
 
 const getButton = (name: string | RegExp) => screen.getByRole('button', { name });
@@ -404,7 +404,7 @@ describe('useSendLiveMatch', () => {
                 <Page />
             </StrictMode>
         );
-        skipSummaryDelay();
+        skipDoubleTapDelay();
 
         await save(user);
 

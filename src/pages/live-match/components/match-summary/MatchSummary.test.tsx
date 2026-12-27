@@ -9,7 +9,7 @@ import { ROUTES } from '../../../../routes/constant.ts';
 import { buildLiveMatch } from '../../../../test/buildLiveMatch.ts';
 import type { LiveMatchEvent } from '../../../../types/Match.type.ts';
 import type { KeptLiveMatch, LiveMatchDelivery } from '../../../../utils/live-match/liveMatch.type.ts';
-import { answerGet, renderLiveMatch, renderWithAccount, skipSummaryDelay } from '../../LiveMatch.testHelpers.tsx';
+import { answerGet, renderLiveMatch, renderWithAccount, skipDoubleTapDelay } from '../../LiveMatch.testHelpers.tsx';
 import { MatchSummary } from './MatchSummary.tsx';
 
 const { get, post } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
@@ -57,7 +57,7 @@ const buildWonMatch = (overrides: Partial<KeptLiveMatch> = {}) =>
 const finish = (overrides?: Partial<KeptLiveMatch>, authState?: AuthState) => {
     keptLiveMatchStore.start(buildWonMatch(overrides));
     const page = renderLiveMatch(authState);
-    skipSummaryDelay();
+    skipDoubleTapDelay();
 
     return page;
 };
@@ -80,7 +80,7 @@ const buildSummary = ({ delivery = 'none', isSending = false, isSessionRefused =
 
 const renderSummary = (state: SummaryState = {}, authState?: AuthState) => {
     const page = renderWithAccount(buildSummary(state), authState);
-    skipSummaryDelay();
+    skipDoubleTapDelay();
 
     return page;
 };
