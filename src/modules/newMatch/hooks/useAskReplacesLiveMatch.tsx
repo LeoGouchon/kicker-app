@@ -18,12 +18,10 @@ export const useAskReplacesLiveMatch = (): (() => Promise<boolean | undefined>) 
                         le match enregistré. Sinon, elle reste gardée sur cet appareil.
                     </Text>
                 ),
-                okText: "C'est un autre match",
                 closable: true,
-                // Otherwise pressing Enter twice in the form would also answer the question
-                focusable: { autoFocusButton: null },
-                // Not the cancel button: Escape and the cross also trigger it, and they must not send anything
-                footer: (_, { OkBtn }) => (
+                // Not the buttons of antd. It always focuses one: pressing Enter twice in the form would also answer the
+                // question. And Escape and the cross trigger its cancel button: they must not send anything
+                footer: () => (
                     <DialogFooter wrap gap="small" justify="end">
                         <Button
                             danger
@@ -34,10 +32,17 @@ export const useAskReplacesLiveMatch = (): (() => Promise<boolean | undefined>) 
                         >
                             Remplacer la partie
                         </Button>
-                        <OkBtn />
+                        <Button
+                            type="primary"
+                            onClick={() => {
+                                resolve(false);
+                                dialog.destroy();
+                            }}
+                        >
+                            C'est un autre match
+                        </Button>
                     </DialogFooter>
                 ),
-                onOk: () => resolve(false),
                 onCancel: () => resolve(undefined),
             });
         });

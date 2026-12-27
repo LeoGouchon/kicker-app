@@ -24,6 +24,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 15** : faite. Commit `fix(live-match): wait for the player names before the kick-off`. Vérification : lint, build, tests (1209 passés, 2 ignorés) ok.
 - **Tâche 16** : faite. Commit `fix(new-match): forget the chosen players once the match is saved`. Vérification : lint, build, tests (`npm test` tel quel : 1210 passés, 2 ignorés) ok.
 - **Tâche 17** : faite. Commit `fix(new-match): place players from the form, not from late values`. Vérification : lint, build, tests (`npm test` trois fois de suite : 1213 passés, 2 ignorés) ok.
+- **Tâche 18** : faite. Commit `fix(live-match): leave the replacement question unanswered on a double Enter`. Vérification : lint, build, tests (1214 passés, 2 ignorés) ok.
 
 ## Décisions
 
@@ -85,6 +86,8 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâches 17 à 22** : faites dans la conversation et non par un sous-agent chacune, comme les tâches 13 à 16.
 - **Tâche 17** : les trois `npm test` sont lancés l'un après l'autre, chacun en deux parts simultanées (`--shard`, 7 workers au total, comme par défaut) ; même configuration, mêmes tests.
 - **Tâche 17** : `handlePanelClosed`, dans les deux pages, lit aussi la taille dans le formulaire ; il choisit le champ qui reçoit le focus et avait le même retard.
+- **Tâche 18** : corrige la décision « Tâche 13 : aucun bouton n'a le focus », qui était fausse ; antd remplace `autoFocusButton: null` par le bouton principal.
+- **Tâches 18 à 22** : la suite tourne en deux parts simultanées (7 workers au total) : pool rapide `vmThreads`, et pool par défaut pour `AppContent.test.tsx` et `currentSeason.test.ts` ; lint et build passent avant, pas en même temps que les tests.
 
 ## Raccourcis
 

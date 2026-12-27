@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { act, cleanup, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import { useState } from 'react';
@@ -409,6 +409,28 @@ describe('NewMatch with the score of a live match', () => {
 
             expect(await screen.findAllByRole('dialog', { name: QUESTION })).toHaveLength(1);
             // Not even the search for a similar match
+            expect(get).not.toHaveBeenCalled();
+            expect(post).not.toHaveBeenCalled();
+            expect(getKept()).toEqual(DUEL);
+        });
+
+        it('does not answer the question when Enter is pressed twice', async () => {
+            const { user } = open();
+            await replaceTomByAna(user);
+            get.mockClear();
+            act(() => screen.getByRole('button', { name: 'Enregistrer' }).focus());
+
+            await user.keyboard('{Enter}');
+            const question = await screen.findByRole('dialog', { name: QUESTION });
+            // antd focuses its button in a timer, once the dialog is open
+            await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+            within(question)
+                .getAllByRole('button')
+                .forEach((button) => expect(button).not.toHaveFocus());
+            await user.keyboard('{Enter}');
+
+            // Still waiting for an answer: not even the search for a similar match
+            expect(getScore('A', 10)).toBeDisabled();
             expect(get).not.toHaveBeenCalled();
             expect(post).not.toHaveBeenCalled();
             expect(getKept()).toEqual(DUEL);
