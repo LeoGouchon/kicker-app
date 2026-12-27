@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { UserContext } from '../../context/UserContext.tsx';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
@@ -40,6 +40,19 @@ const renderPage = () =>
             </ConfigProvider>
         </UserContext.Provider>
     );
+
+// antd sends the watched values of a form through a MessageChannel, sometimes after the next gesture
+const delayWatchedValues = () => {
+    const { MessageChannel } = globalThis;
+    onTestFinished(() => void vi.stubGlobal('MessageChannel', MessageChannel));
+    vi.stubGlobal(
+        'MessageChannel',
+        class {
+            port1: { onmessage?: () => void } = {};
+            port2 = { postMessage: () => setTimeout(() => this.port1.onmessage?.(), 300) };
+        }
+    );
+};
 
 describe('NewMatch entry', () => {
     // The first entry of a file builds the styles of antd, slow enough to weigh on the first tests
@@ -117,6 +130,17 @@ describe('NewMatch entry', () => {
 
             expect(getSlot('A', 1, 'Léa M')).toBeInTheDocument();
             expect(getSlot('A', 2)).toBeInTheDocument();
+        });
+
+        it('places both players of a 1 vs 1 when the watched values are late', async () => {
+            delayWatchedValues();
+            renderPage();
+
+            await chooseDuelPlayers();
+
+            await waitForClosedPanel();
+            expect(getSlot('A', 1, 'Léa M')).toBeInTheDocument();
+            expect(getSlot('B', 1, 'Tom B')).toBeInTheDocument();
         });
 
         it('moves the panel from slot to slot, then closes it and focuses the score of team A', async () => {

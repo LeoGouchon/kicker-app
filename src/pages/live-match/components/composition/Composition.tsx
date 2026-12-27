@@ -119,14 +119,11 @@ export const Composition = ({ initialTeamSize, draftRef }: CompositionProps) => 
         return !!playerId && !labels.has(playerId);
     });
 
-    const { activeSlot, isPanelOpen, openSlot, selectPlayer, removePlayer, closePanel } = usePlayerPlacement(
-        form,
-        teamSize
-    );
+    const { activeSlot, isPanelOpen, openSlot, selectPlayer, removePlayer, closePanel } = usePlayerPlacement(form);
 
     const handlePanelClosed = () => {
         const currentValues = form.getFieldsValue();
-        const hasEveryPlayer = getPlayerSlots(teamSize).every((slot) => currentValues[slot]);
+        const hasEveryPlayer = getPlayerSlots(currentValues.teamSize).every((slot) => currentValues[slot]);
 
         if (hasEveryPlayer) kickOffButtonRef.current?.focus();
         else form.focusField(activeSlot);

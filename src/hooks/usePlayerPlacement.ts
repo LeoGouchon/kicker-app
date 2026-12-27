@@ -1,15 +1,9 @@
 import { useState } from 'react';
 
-import {
-    getNextEmptySlot,
-    getPlayerSlots,
-    type PlacedPlayers,
-    type PlayerSlotName,
-    type TeamSize,
-} from '../utils/matchEntry.ts';
+import { getNextEmptySlot, getPlayerSlots, type MatchDraft, type PlayerSlotName } from '../utils/matchEntry.ts';
 
 type PlacementForm = {
-    getFieldsValue: () => PlacedPlayers;
+    getFieldsValue: () => MatchDraft;
     setFieldValue: (slot: PlayerSlotName, playerId: string | undefined) => void;
 };
 
@@ -22,11 +16,7 @@ type UsePlayerPlacementResult = {
     closePanel: () => void;
 };
 
-export const usePlayerPlacement = (
-    form: PlacementForm,
-    teamSize: TeamSize,
-    onChanged?: () => void
-): UsePlayerPlacementResult => {
+export const usePlayerPlacement = (form: PlacementForm, onChanged?: () => void): UsePlayerPlacementResult => {
     const [activeSlot, setActiveSlot] = useState<PlayerSlotName>('playerA1');
     const [isPanelOpen, setIsPanelOpen] = useState(false);
 
@@ -38,8 +28,10 @@ export const usePlayerPlacement = (
     const closePanel = () => setIsPanelOpen(false);
 
     const selectPlayer = (playerId: string) => {
-        // Not the watched values, which lag behind the form: a fast second tap would place the same player twice
+        // Not the watched values, which lag behind the form: a fast tap would place the same player twice, or in a slot
+        // that a switch to 1 vs 1 has just removed
         const currentValues = form.getFieldsValue();
+        const { teamSize } = currentValues;
         if (getPlayerSlots(teamSize).some((slot) => currentValues[slot] === playerId)) return;
 
         form.setFieldValue(activeSlot, playerId);

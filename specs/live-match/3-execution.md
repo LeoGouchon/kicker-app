@@ -23,6 +23,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 14** : faite. Commit `fix(live-match): keep the chosen players when signed out`. Vérification : lint, build, tests (1205 passés, 2 ignorés) ok.
 - **Tâche 15** : faite. Commit `fix(live-match): wait for the player names before the kick-off`. Vérification : lint, build, tests (1209 passés, 2 ignorés) ok.
 - **Tâche 16** : faite. Commit `fix(new-match): forget the chosen players once the match is saved`. Vérification : lint, build, tests (`npm test` tel quel : 1210 passés, 2 ignorés) ok.
+- **Tâche 17** : faite. Commit `fix(new-match): place players from the form, not from late values`. Vérification : lint, build, tests (`npm test` trois fois de suite : 1213 passés, 2 ignorés) ok.
 
 ## Décisions
 
@@ -81,6 +82,9 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 15** : « Joueur introuvable » apparaît à l'appui sur « Coup d'envoi », comme « Veuillez choisir un joueur », et non dès l'échec de la liste.
 - **Tâche 16** : une suite lancée en trois parts simultanées, avec lint et build, a dépassé le délai de deux tests (`NewMatch.scoreOnly.test.tsx`, `TeamCard.test.tsx`) ; la même suite lancée seule passe. Cause probable : machine surchargée.
 - **Retour utilisateur** : `NewMatch.scoreOnly.test.tsx` prépare les styles d'antd dans un `beforeAll`, comme les fichiers voisins ; son premier test ne porte plus ce coût, qui l'avait mené à la limite des 15 s.
+- **Tâches 17 à 22** : faites dans la conversation et non par un sous-agent chacune, comme les tâches 13 à 16.
+- **Tâche 17** : les trois `npm test` sont lancés l'un après l'autre, chacun en deux parts simultanées (`--shard`, 7 workers au total, comme par défaut) ; même configuration, mêmes tests.
+- **Tâche 17** : `handlePanelClosed`, dans les deux pages, lit aussi la taille dans le formulaire ; il choisit le champ qui reçoit le focus et avait le même retard.
 
 ## Raccourcis
 

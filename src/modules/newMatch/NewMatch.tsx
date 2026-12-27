@@ -96,15 +96,13 @@ export const NewMatch = () => {
     const dismissOutcome = (type: SaveOutcome['type']) =>
         setOutcome((current) => (current?.type === type ? undefined : current));
 
-    const { activeSlot, isPanelOpen, openSlot, selectPlayer, removePlayer, closePanel } = usePlayerPlacement(
-        form,
-        teamSize,
-        () => dismissOutcome('success')
+    const { activeSlot, isPanelOpen, openSlot, selectPlayer, removePlayer, closePanel } = usePlayerPlacement(form, () =>
+        dismissOutcome('success')
     );
 
     const handlePanelClosed = () => {
         const currentValues = form.getFieldsValue();
-        const hasEveryPlayer = getPlayerSlots(teamSize).every((slot) => currentValues[slot]);
+        const hasEveryPlayer = getPlayerSlots(currentValues.teamSize).every((slot) => currentValues[slot]);
         const isOnlyScoreBMissing = currentValues.scoreA !== undefined && currentValues.scoreB === undefined;
 
         if (hasEveryPlayer) form.focusField(isOnlyScoreBMissing ? 'scoreB' : 'scoreA');
