@@ -131,8 +131,9 @@ export const NewMatch = () => {
     };
 
     const handleAbandoned = () => {
-        // An ordinary entry has nothing to do with the abandoned match
-        if (!scoreOnlyMatch) return;
+        // The dialog outlives the page: once it is left, emptying the entry would bring the user back to it.
+        // And an ordinary entry has nothing to do with the abandoned match
+        if (!isDisplayed.current || !scoreOnlyMatch) return;
         setOutcome(undefined);
         restartEntry();
     };

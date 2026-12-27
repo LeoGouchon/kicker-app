@@ -3,7 +3,7 @@ import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import { useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AuthState } from '../../auth/types.ts';
@@ -77,8 +77,8 @@ let leavePage: () => void;
 
 const Page = ({ authState }: { authState: AuthState }) => {
     const { pathname, search, state } = useLocation();
-    const [isLeft, setIsLeft] = useState(false);
-    leavePage = () => setIsLeft(true);
+    const navigate = useNavigate();
+    leavePage = () => void navigate(ROUTES.HOME);
 
     return (
         <UserContext.Provider
@@ -90,9 +90,7 @@ const Page = ({ authState }: { authState: AuthState }) => {
             }}
         >
             <output>{JSON.stringify({ pathname, search, state })}</output>
-            <ConfigProvider theme={NO_MOTION}>
-                {!isLeft && pathname === ROUTES.NEW_MATCH && <NewMatch />}
-            </ConfigProvider>
+            <ConfigProvider theme={NO_MOTION}>{pathname === ROUTES.NEW_MATCH && <NewMatch />}</ConfigProvider>
         </UserContext.Provider>
     );
 };
@@ -551,6 +549,20 @@ describe('NewMatch with the score of a live match', () => {
 
             expect(keptLiveMatchStore.get().status).toBe('none');
             expectEmptyEntry();
+        });
+
+        it('stays on the current page when the loss is confirmed after leaving', async () => {
+            const { user } = open({ delivery: 'score-unknown' });
+            await user.click(screen.getByRole('button', { name: ABANDON }));
+            const confirm = await screen.findByRole('button', { name: 'Abandonner' });
+
+            act(() => leavePage());
+            await user.click(confirm);
+
+            expect(keptLiveMatchStore.get().status).toBe('none');
+            expect(screen.getByText(/pathname/)).toHaveTextContent(
+                JSON.stringify({ pathname: ROUTES.HOME, search: '', state: null })
+            );
         });
 
         it('leaves alone an ordinary entry started before', async () => {

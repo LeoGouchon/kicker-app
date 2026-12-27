@@ -26,6 +26,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 17** : faite. Commit `fix(new-match): place players from the form, not from late values`. Vérification : lint, build, tests (`npm test` trois fois de suite : 1213 passés, 2 ignorés) ok.
 - **Tâche 18** : faite. Commit `fix(live-match): leave the replacement question unanswered on a double Enter`. Vérification : lint, build, tests (1214 passés, 2 ignorés) ok.
 - **Tâche 19** : faite. Commit `fix(new-match): bring the pending score back after another match`. Vérification : lint, build, tests (1216 passés, 2 ignorés) ok.
+- **Tâche 20** : faite. Commit `fix(new-match): stay on the page when a late abandon is confirmed`. Vérification : lint, build, tests (1217 passés, 2 ignorés) ok.
 
 ## Décisions
 
