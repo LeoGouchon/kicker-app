@@ -1,6 +1,6 @@
 # Journal d'exécution : Match en direct
 
-- **Statut** : en cours (cycle des statuts : `specs/README.md`)
+- **Statut** : à valider (cycle des statuts : `specs/README.md`)
 - **Plan** : [2-plan.md](2-plan.md)
 
 ## Tâches
@@ -128,15 +128,13 @@ Chaque commentaire `shortcut:` laissé dans le code : aucun.
   échouait avant ; F (media queries) est un changement de style, sans test.
 - **Corrections après la troisième vérification** (tâches 23 à 25) : les problèmes G, H et I sont corrigés, et revus dans le navigateur. G et H
   ont chacun un test qui échouait avant ; I est un changement de style, sans test.
+- **Corrections après la quatrième vérification** (tâches 26 à 28) : les constats J, K et L sont corrigés, chacun avec un test qui échouait
+  avant, et revus dans le navigateur. Le double appui sur le dixième but et la page protégée pendant une panne, dont le code est maintenant
+  partagé, y ont été refaits aussi.
 
 À regarder en priorité à la prochaine vérification :
 
-1. **Envoi après une reconnexion** : se déconnecter pendant une partie, noter un but, se reconnecter, enregistrer. Toujours pas refait en
-   navigateur.
-2. **Double appui sur le dixième but** : revu sur les quatre cases, à 360 × 640 et 1280 × 800, avec un puis deux buteurs. Pas sur un vrai téléphone.
-3. **Double appui sur « Annuler le dernier but »** : on revient au jeu, et le second appui peut tomber sur la case d'un joueur, donc noter un but.
-   Vu une fois, sans effet, à 360 px. Le brief veut qu'aucun toucher ne soit ignoré pendant le jeu (Q17) ; rien n'est changé.
-4. **Les deux fenêtres des tâches 24 et 25** : vues en thème sombre seulement.
-5. **Session refusée** pendant une série de rechargements (décision de la tâche 24) : à surveiller si cela se reproduit.
-6. **Tests** : lancer `npm test` sans autre commande lourde à côté ; une machine surchargée peut faire dépasser un délai.
-7. **Jamais refait en navigateur** : la tâche 21, prouvée par test seulement.
+1. **Premiers buts** : pendant les 500 ms qui suivent l'affichage de l'écran de jeu, un appui sur une case est ignoré (tâche 26). À essayer sur un
+   vrai téléphone, où rien n'a été fait.
+2. **Tests** : lancer `npm test` sans autre commande lourde à côté ; une machine surchargée peut faire dépasser un délai.
+3. **Jamais refait en navigateur** : la tâche 21, prouvée par test seulement.
