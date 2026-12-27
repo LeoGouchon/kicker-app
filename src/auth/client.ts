@@ -195,6 +195,8 @@ export const logout = async (): Promise<void> => {
         user?.refresh_token ? revokeRefreshToken(user.refresh_token) : undefined,
         closeIdentitySession(),
     ]);
+    // A renewal already on its way may have stored a new user meanwhile
+    await oauthClient.removeUser();
 };
 
 export const handleLogoutCallback = (): Promise<void> => {

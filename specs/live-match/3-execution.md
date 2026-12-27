@@ -27,6 +27,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 18** : faite. Commit `fix(live-match): leave the replacement question unanswered on a double Enter`. Vérification : lint, build, tests (1214 passés, 2 ignorés) ok.
 - **Tâche 19** : faite. Commit `fix(new-match): bring the pending score back after another match`. Vérification : lint, build, tests (1216 passés, 2 ignorés) ok.
 - **Tâche 20** : faite. Commit `fix(new-match): stay on the page when a late abandon is confirmed`. Vérification : lint, build, tests (1217 passés, 2 ignorés) ok.
+- **Tâche 21** : faite. Commit `fix(auth): stay signed out when a renewal ends during the logout`. Vérification : lint, build, tests (1218 passés, 2 ignorés) ok.
 
 ## Décisions
 
@@ -91,6 +92,7 @@ Chaque écart au plan ou ambiguïté tranchée, au moment où elle est prise :
 - **Tâche 18** : corrige la décision « Tâche 13 : aucun bouton n'a le focus », qui était fausse ; antd remplace `autoFocusButton: null` par le bouton principal.
 - **Tâches 18 à 22** : la suite tourne en deux parts simultanées (7 workers au total) : pool rapide `vmThreads`, et pool par défaut pour `AppContent.test.tsx` et `currentSeason.test.ts` ; lint et build passent avant, pas en même temps que les tests.
 - **Tâche 19** : la saisie reprend le score de la partie dans tous les cas où elle est encore gardée avec `isScoreOnly`, donc aussi avant tout envoi du score seul ; c'est ce que fait un rechargement.
+- **Tâche 21** : un renouvellement encore en cours à la fin de `logout` n'est pas attendu ; `AccountMenu` recharge la page aussitôt, ce qui l'interrompt dans cet onglet.
 
 ## Raccourcis
 
