@@ -153,6 +153,20 @@ describe('LiveMatch', () => {
             expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull();
         });
 
+        it('keeps an unreadable match when Enter is pressed twice', async () => {
+            const { user } = renderLiveMatch();
+            screen.getByRole('button', { name: 'Abandonner la partie' }).focus();
+            await user.keyboard('{Enter}');
+            const dialog = await screen.findByRole('dialog');
+            // antd focuses a button only once the dialog is open
+            await waitFor(() => expect(within(dialog).getAllByRole('button')).toContain(document.activeElement));
+
+            await user.keyboard('{Enter}');
+
+            expect(screen.getByText(UNREADABLE_TEXT)).toBeInTheDocument();
+            expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull();
+        });
+
         it('leaves alone a match started in another tab during the confirmation', async () => {
             const { user } = renderLiveMatch();
             await user.click(screen.getByRole('button', { name: 'Abandonner la partie' }));

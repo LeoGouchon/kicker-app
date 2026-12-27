@@ -34,6 +34,7 @@ Une ligne par tâche, ajoutée quand la tâche est faite. Une tâche absente n'e
 - **Tâche 25** : faite. Commit `fix(live-match): keep the cross off the title of the resume dialog`. Vérification : lint, build, tests (1222 passés, 2 ignorés) ok ; navigateur à 360, 412 et 1280 px : aucun des deux titres ne passe sous la croix.
 - **Tâche 26** : faite. Commit `fix(live-match): ignore a double tap that opens the game`. Vérification : lint, build, tests (1225 passés, 2 ignorés) ok ; navigateur, à 360 × 640 et 1280 × 800 : double appui sur « Coup d'envoi » (un puis deux joueurs par équipe), « Annuler le dernier but » (à gauche, au centre, à droite) et « Reprendre », aucun but noté ; un but noté ensuite compte.
 - **Tâche 27** : faite. Commit `fix(live-match): say that the server is unreachable on the summary`. Vérification : lint, build, tests (1228 passés, 2 ignorés) ok ; navigateur, hubscore en pause, bilan rechargé : rien au début, l'alerte ensuite (sans défilement à 360 × 640 et 1280 × 800), puis elle disparaît et « Enregistrer » répond quand hubscore repart.
+- **Tâche 28** : faite. Commit `fix(live-match): keep an unreadable match on a double Enter`. Vérification : lint, build, tests (1229 passés, 2 ignorés) ok ; navigateur, à 360 × 640 et 1280 × 800 : le focus arrive sur « Annuler », le second Entrée garde la partie et rend le focus au bouton ; Tab puis Entrée abandonne.
 
 ## Décisions
 

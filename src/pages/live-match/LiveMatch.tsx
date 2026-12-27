@@ -91,6 +91,8 @@ export const LiveMatch = () => {
                     {buttons}
                 </DialogFooter>
             ),
+            // Otherwise pressing Enter twice would also confirm the loss
+            focusable: { autoFocusButton: 'cancel' },
             onOk: () => {
                 // Another tab may have started a new match meanwhile
                 if (keptLiveMatchStore.get().status === 'unreadable') keptLiveMatchStore.clear();
