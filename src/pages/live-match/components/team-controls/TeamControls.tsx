@@ -1,6 +1,6 @@
 import { faArrowRightArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Grid, Tooltip } from 'antd';
+import { Grid } from 'antd';
 import { useId } from 'react';
 
 import { getPositions } from '../../../../utils/live-match/liveMatch.ts';
@@ -77,13 +77,13 @@ export const TeamControls = ({ match, team, isLocked, ownGoalTeam, onAction, onA
             <TeamControlsPlayers>
                 {attackerPlayer && renderPlayer(attackerPlayer, defenderPlayer && 'Attaquant')}
                 {defenderPlayer && !isGoalDisabled && (
-                    <Tooltip title="Échanger les postes">
-                        <TeamControlsSwapButton
-                            icon={<FontAwesomeIcon icon={faArrowRightArrowLeft} rotation={90} />}
-                            aria-label={`Échanger les postes, équipe ${team}`}
-                            onClick={() => onAction({ type: 'swap', team })}
-                        />
-                    </Tooltip>
+                    <TeamControlsSwapButton
+                        icon={<FontAwesomeIcon icon={faArrowRightArrowLeft} rotation={90} />}
+                        aria-label={`Échanger les postes, équipe ${team}`}
+                        // Not a Tooltip: it stays open after a touch, over the zone above, and takes the next goals
+                        title="Échanger les postes"
+                        onClick={() => onAction({ type: 'swap', team })}
+                    />
                 )}
                 {defenderPlayer && renderPlayer(defenderPlayer, 'Défenseur')}
             </TeamControlsPlayers>

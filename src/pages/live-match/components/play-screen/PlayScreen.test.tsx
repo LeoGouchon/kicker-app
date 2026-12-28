@@ -157,6 +157,17 @@ describe('PlayScreen', () => {
         expect(getKeptEvents()).toMatchObject([{ type: 'POSITION_SWAP', team: 'A' }]);
     });
 
+    it('leaves nothing over the zones after a swap by touch', () => {
+        play();
+        const swapButton = getButton('Échanger les postes, équipe A');
+
+        fireEvent.touchStart(swapButton);
+        fireEvent.click(swapButton);
+
+        expect(getButton('But de Max D, équipe A, attaquant')).toBeInTheDocument();
+        expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    });
+
     it('never nests a button in another', () => {
         play();
 
