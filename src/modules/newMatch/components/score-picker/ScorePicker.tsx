@@ -2,8 +2,8 @@ import { faCheck } from '@fortawesome/free-solid-svg-icons';
 import { Radio } from 'antd';
 import { type FocusEvent, useLayoutEffect, useRef, useState } from 'react';
 
-import type { TeamSide } from '../../NewMatch.type.ts';
-import { SCORES, WINNING_SCORE } from '../../NewMatch.utils.tsx';
+import { type TeamSide, WINNING_SCORE } from '../../../../utils/matchEntry.ts';
+import { SCORES } from '../../NewMatch.utils.tsx';
 import { ScorePickerCheckIcon, ScorePickerRadioGroup, ScorePickerWrapper } from './ScorePicker.style.tsx';
 
 type ScorePickerProps = {

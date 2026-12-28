@@ -14,6 +14,7 @@ import { NewMatch } from '../modules/newMatch/NewMatch.tsx';
 import { NotFound } from '../modules/notFound/NotFound.tsx';
 import { Player } from '../modules/player/Player.tsx';
 import { StatHelper } from '../modules/statHelper/StatHelper.tsx';
+import { LiveMatch } from '../pages/live-match/LiveMatch.tsx';
 import { ROUTES } from './constant.ts';
 
 export type BreadcrumbConfig = {
@@ -41,6 +42,13 @@ export const routes: AppRouteObject[] = [
         breadcrumb: { label: 'Joueur' },
     },
     { path: ROUTES.NEW_MATCH, element: <NewMatch />, breadcrumb: { label: 'Nouveau match' } },
+    // Not wrapped: a match kept on the device stays open without a session, the page protects only the choice of players
+    {
+        path: ROUTES.LIVE_MATCH,
+        element: <LiveMatch />,
+        // The other tab of the same page, for the reader
+        breadcrumb: { label: 'Nouveau match' },
+    },
     // Former address of the entry with an access code, still found in shared links
     { path: ROUTES.PUBLIC_NEW_MATCH, element: <Navigate to={ROUTES.NEW_MATCH} replace /> },
     {

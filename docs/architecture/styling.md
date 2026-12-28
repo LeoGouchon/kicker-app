@@ -30,7 +30,7 @@ graphiques et dates.
   (`h1`-`h5`, modale, tiroir, `Result`) en Unbounded, les titres de carte, de `Statistic` et les en-têtes de tableau en
   étiquette (petites capitales espacées), et les valeurs de `Statistic` en chiffres Unbounded `tabular-nums`.
 - **Variables du projet** : `getKickerCssVariables(mode)` est posé sur `:root` par un `<Global>` emotion
-  (`--kicker-positive`, `--kicker-negative`, `--kicker-rarity-*`, `--kicker-font-display`, `--kicker-font-symbols`…).
+  (`--kicker-positive`, `--kicker-negative`, `--kicker-rarity-*`, `--kicker-player-zone-*`, `--kicker-font-display`, `--kicker-font-symbols`…).
   Sur `:root`, elles atteignent aussi les portails (modales, tiroirs, popovers), rendus hors de `.ant-app`.
 - **Polices** : JetBrains Mono et Unbounded sont auto-hébergées via Fontsource (`@fontsource-variable/*`, licence
   OFL 1.1), importées dans `main.tsx`. chart.js reçoit `FONT_BODY` comme police par défaut.
@@ -63,7 +63,8 @@ Les règles à suivre (nommage, interdiction du style inline, couleurs) sont dan
 
 ## Responsive
 
-- Il n'y a pas de media queries. Les composants lisent le breakpoint antd :
+- Les composants lisent le breakpoint antd, sans media query de largeur sauf `@media (max-width: 359px)`, pour les plus
+  petits téléphones :
     ```ts
     const screens = useBreakpoint();
     const isMobile = !screens.md;

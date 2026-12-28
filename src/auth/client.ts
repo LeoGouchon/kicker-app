@@ -5,6 +5,7 @@ import { isRenewalDue, isRenewalRefusal, RENEWAL_LEAD_SECONDS } from './renewal.
 
 const REQUEST_TIMEOUT_SECONDS = 10;
 const RENEWAL_TIMEOUT_MS = 30_000;
+const LOGOUT_TIMEOUT_MS = 3_000;
 const RENEWAL_LOCK = 'kicker.session-renewal';
 const SESSION_REFUSED_KEY = 'kicker.session-refused';
 
@@ -168,30 +169,34 @@ export const revokeRefreshToken = async (refreshToken: string): Promise<void> =>
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({ token: refreshToken }),
+        signal: AbortSignal.timeout(LOGOUT_TIMEOUT_MS),
     });
     if (!response.ok) {
         throw new Error(`Révocation OAuth refusée (HTTP ${response.status})`);
     }
 };
 
+// Without it, the next sign-in would open the same account without a password: the server ignores `prompt: 'login'`.
+// The answer cannot be read from another origin, and its cookie is only sent when both sites share a domain.
+const closeIdentitySession = async (): Promise<void> => {
+    await fetch(`${identityConfig.issuer}/connect/logout`, {
+        mode: 'no-cors',
+        credentials: 'include',
+        signal: AbortSignal.timeout(LOGOUT_TIMEOUT_MS),
+    });
+};
+
+/** Signs out without leaving the page, even when the identity server does not answer. */
 export const logout = async (): Promise<void> => {
     const user = await getCurrentUser();
-    try {
-        if (user?.refresh_token) {
-            await revokeRefreshToken(user.refresh_token);
-        }
-    } catch {
-        void 0;
-    }
+    await oauthClient.removeUser();
 
-    // oidc-client-ts generates and persists a cryptographically random state,
-    // then removes the local user as part of signoutRedirect. The callback
-    // validates that state before the session is considered fully closed.
-    await oauthClient.signoutRedirect({
-        post_logout_redirect_uri: identityConfig.postLogoutRedirectUri,
-        state: randomNonce(),
-        extraQueryParams: { client_id: oauthClient.settings.client_id },
-    });
+    await Promise.allSettled([
+        user?.refresh_token ? revokeRefreshToken(user.refresh_token) : undefined,
+        closeIdentitySession(),
+    ]);
+    // A renewal already on its way may have stored a new user meanwhile
+    await oauthClient.removeUser();
 };
 
 export const handleLogoutCallback = (): Promise<void> => {

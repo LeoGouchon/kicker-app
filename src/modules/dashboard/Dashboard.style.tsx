@@ -1,6 +1,8 @@
 import styled from '@emotion/styled';
 import { Flex, Typography } from 'antd';
 
+import { NewBadge } from '../../components/new-badge/NewBadge.style.tsx';
+
 // Below this width of its own, the grid cuts the names of the ranking beside the history: the viewport width says nothing
 // about the room left by the sider
 const SINGLE_COLUMN_MAX_WIDTH = '930px';
@@ -23,6 +25,18 @@ export const DashboardGrid = styled.div`
     }
 `;
 
+// The actions share the first row equally, whatever the columns of the cards below
+export const DashboardActions = styled.div`
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ant-margin);
+
+    @container (max-width: ${SINGLE_COLUMN_MAX_WIDTH}) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+`;
+
 export const DashboardCardContent = styled(Flex)`
     min-height: 104px;
 `;
@@ -37,6 +51,15 @@ export const DashboardCardTitle = styled(Typography.Title)`
 export const DashboardPrimaryCardTitle = styled(DashboardCardTitle)`
     && {
         color: var(--ant-color-primary);
+    }
+`;
+
+// Light on the forest card, in both modes
+export const DashboardNewBadge = styled(NewBadge)`
+    && .ant-badge-count {
+        background: var(--ant-color-text);
+        color: var(--ant-color-bg-container);
+        box-shadow: 0 0 0 var(--ant-line-width) var(--ant-color-bg-container);
     }
 `;
 

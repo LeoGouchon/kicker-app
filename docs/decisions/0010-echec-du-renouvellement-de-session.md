@@ -39,15 +39,16 @@ Nous utilisons l'option 2 :
 - **Plusieurs onglets** : un verrou (`navigator.locks`) ne laisse qu'un onglet renouveler à la fois, car le refresh token
   est à usage unique. Avant de conclure à un refus, on vérifie qu'un autre onglet n'a pas déjà renouvelé la session. Un
   navigateur sans cette API n'a que cette vérification.
-- **Redirection vers le logout de l'identity server** : réservée à la déconnexion volontaire.
+- **Redirection vers le logout de l'identity server** : aucune. _Modifié le 2026-12-24_ : la déconnexion volontaire reste aussi
+  sur la page et ferme la session de l'identity server en arrière-plan.
 
 ## Conséquences
 
 - **Positives** : une panne ne déconnecte plus personne et ne fait plus quitter la page.
 - **Négatives / coûts** :
     - une réponse perdue après la rotation du refresh token finit en refus (limite acceptée, cas rare) ;
-    - après un refus, la session de l'identity server n'est pas fermée. `login` demande de toute façon les identifiants
-      (`prompt: 'login'`) ;
+    - après un refus, la session de l'identity server n'est pas fermée. `login` demande les identifiants
+      (`prompt: 'login'`), mais le serveur ignore ce paramètre : la reconnexion peut se faire sans mot de passe ;
     - la reconnaissance d'un refus dépend du libellé que l'identity server met dans `error`. S'il change, un refus sera
       pris pour une panne : l'utilisateur ne sera pas déconnecté à tort, mais les essais continueront.
 - **Suivi** : mettre à jour `architecture/auth.md` et retirer de `tech-debt.md` les dettes résolues (401 non

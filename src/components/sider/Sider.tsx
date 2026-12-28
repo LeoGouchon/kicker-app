@@ -6,6 +6,7 @@ import { useLocation } from 'react-router-dom';
 import { useAntdTheme } from '../../context/ThemeProvider.tsx';
 import { type MenuItem, useGetMenuItemElements } from '../../hooks/useMenuItems.tsx';
 import { ROUTES } from '../../routes/constant.ts';
+import { getMenuPath } from '../../utils/menuPath.ts';
 import { Panel } from '../panel/Panel.tsx';
 import { SiderAccount } from './components/sider-account/SiderAccount.tsx';
 import {
@@ -26,13 +27,12 @@ export const Sider = () => {
     const menuItems: MenuItem[] = useGetMenuItemElements();
     const { isDarkTheme } = useAntdTheme();
 
-    const location = useLocation();
+    const menuPath = getMenuPath(useLocation().pathname);
 
     const selectedKey =
-        location.pathname === ROUTES.HOME
+        menuPath === ROUTES.HOME
             ? ROUTES.HOME
-            : menuItems.find((item) => item?.key !== ROUTES.HOME && location.pathname.startsWith(item?.key as string))
-                  ?.key;
+            : menuItems.find((item) => item?.key !== ROUTES.HOME && menuPath.startsWith(item?.key as string))?.key;
 
     const handleToggleNavLeftBar = () => {
         const newIsNavLeftBarOpen = !isNavLeftBarOpen;

@@ -11,6 +11,7 @@ import {
     PALETTES,
     PANEL_TONES,
     parseThemeMode,
+    PLAYER_ZONE_PALETTES,
     RARITY_GOLD,
     SELECTED_ITEM_TINT,
     SIDER_PALETTES,
@@ -222,6 +223,16 @@ describe('contrast (graphics, >= 3)', () => {
                 expect(ratio).toBeGreaterThan(ratios[index - 1]);
             }
         });
+    });
+});
+
+describe('player zone of a live match', () => {
+    it.each(MODES)('keeps its text and its selected border readable in %s mode', (mode) => {
+        const { bg, on, onSecondary } = PLAYER_ZONE_PALETTES[mode];
+
+        expect(getContrastRatio(on, bg)).toBeGreaterThanOrEqual(4.5);
+        expect(getContrastRatio(onSecondary, bg)).toBeGreaterThanOrEqual(4.5);
+        expect(getContrastRatio(PALETTES[mode].actionFill, bg)).toBeGreaterThanOrEqual(3);
     });
 });
 

@@ -1,16 +1,16 @@
-import { App, Flex, Typography } from 'antd';
 import { useRef, useState } from 'react';
 
-import { formatTimeSince } from '../../../components/matchLine/MatchLine.utils.tsx';
+import { getSaveFailureCause, type SaveOutcome } from '../../../components/save-feedback/SaveFeedback.utils.tsx';
 import { useUser } from '../../../context/UserContext.tsx';
-import { useCreateMatch, useCreatePublicMatch, useFetchLatestMatches } from '../../../hooks/useApiEndPoint/useMatch.ts';
-import type { Match } from '../../../types/Match.type.ts';
-import { getSaveFailureCause, type SaveOutcome } from '../components/save-feedback/SaveFeedback.utils.tsx';
+import { keptLiveMatchStore } from '../../../hooks/keptLiveMatchStore.ts';
+import { useCreateMatch, useCreatePublicMatch } from '../../../hooks/useApiEndPoint/useMatch.ts';
+import { useConfirmSimilarMatch } from '../../../hooks/useConfirmSimilarMatch.tsx';
+import { isCertainRefusal } from '../../../utils/apiError.ts';
+import { settleScoreSend, startScoreSend } from '../../../utils/live-match/keptLiveMatch.ts';
+import type { KeptLiveMatch, LiveMatchDelivery } from '../../../utils/live-match/liveMatch.type.ts';
 import type { MatchFormValues } from '../NewMatch.type.ts';
-import { findSimilarMatch, formatMatchSummary, toCreateMatchPayload } from '../NewMatch.utils.tsx';
-import { SubmitMatchDialogFooter } from './useSubmitMatch.style.tsx';
-
-const { Text } = Typography;
+import { hasSamePlayers, toCreateMatchPayload } from '../NewMatch.utils.tsx';
+import { useAskReplacesLiveMatch } from './useAskReplacesLiveMatch.tsx';
 
 type UseSubmitMatchResult = {
     // Resolves to undefined when nothing was sent
@@ -18,37 +18,24 @@ type UseSubmitMatchResult = {
     isSubmitting: boolean;
 };
 
-export const useSubmitMatch = (labels: Map<string, string>): UseSubmitMatchResult => {
-    const { modal } = App.useApp();
+// The delivery before this attempt, or undefined when the live match can no longer end this way
+const lockLiveMatch = (id: string): LiveMatchDelivery | undefined => {
+    // Read again: another tab may have sent or resumed the match meanwhile
+    const kept = keptLiveMatchStore.get();
+
+    return kept.status === 'kept' && keptLiveMatchStore.update(id, startScoreSend) ? kept.match.delivery : undefined;
+};
+
+// With scoreOnlyMatch, the match ends this live match, unless the user says it is another one
+export const useSubmitMatch = (labels: Map<string, string>, scoreOnlyMatch?: KeptLiveMatch): UseSubmitMatchResult => {
     const { authState } = useUser();
-    const fetchLatestMatches = useFetchLatestMatches();
+    const askReplacesLiveMatch = useAskReplacesLiveMatch();
+    const confirmSimilarMatch = useConfirmSimilarMatch(labels);
     const { mutateAsync: createMatch } = useCreateMatch();
     const { mutateAsync: createPublicMatch } = useCreatePublicMatch();
     // A state would only be up to date at the next render, too late for a double tap
     const isLocked = useRef(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
-
-    // No Link inside: the dialog is rendered outside the router
-    const confirmSimilarMatch = (match: Match) =>
-        modal.confirm({
-            title: 'Ce match est peut-être déjà enregistré',
-            content: (
-                <Flex vertical gap="small">
-                    <Text>Un match entre les mêmes joueurs, avec le même score, a été enregistré récemment :</Text>
-                    <Text strong>{formatMatchSummary(match, labels)}</Text>
-                    <Text>{formatTimeSince(match.createdAt, new Date())}</Text>
-                </Flex>
-            ),
-            okText: 'Enregistrer quand même',
-            cancelText: 'Annuler',
-            footer: (buttons) => (
-                <SubmitMatchDialogFooter wrap gap="small" justify="end">
-                    {buttons}
-                </SubmitMatchDialogFooter>
-            ),
-            // Otherwise pressing Enter twice in the form would also confirm the duplicate
-            focusable: { autoFocusButton: 'cancel' },
-        });
 
     const submit = async (values: MatchFormValues): Promise<SaveOutcome | undefined> => {
         const payload = toCreateMatchPayload(values);
@@ -56,19 +43,39 @@ export const useSubmitMatch = (labels: Map<string, string>): UseSubmitMatchResul
 
         isLocked.current = true;
         setIsSubmitting(true);
+        let scoreOnlyMatchId = scoreOnlyMatch?.id;
+        let previousDelivery: LiveMatchDelivery | undefined;
         try {
-            const similarMatch = await fetchLatestMatches()
-                .then((matches) => findSimilarMatch(payload, matches, new Date()))
-                // A failed check must not prevent saving
-                .catch(() => undefined);
-            if (similarMatch && !(await confirmSimilarMatch(similarMatch))) return undefined;
+            if (scoreOnlyMatch && !hasSamePlayers(scoreOnlyMatch, payload)) {
+                const isReplacing = await askReplacesLiveMatch();
+                if (isReplacing === undefined) return undefined;
+                // An ordinary entry from here on: the live match is neither locked nor erased
+                if (!isReplacing) scoreOnlyMatchId = undefined;
+            }
+            if (!(await confirmSimilarMatch(payload))) return undefined;
+
+            if (scoreOnlyMatchId) {
+                previousDelivery = lockLiveMatch(scoreOnlyMatchId);
+                if (!previousDelivery) return { type: 'error', cause: 'live-match-changed' };
+            }
 
             const match =
                 authState === 'authenticated'
                     ? await createMatch(payload)
                     : await createPublicMatch({ code: values.code ?? '', match: payload });
+            if (scoreOnlyMatchId) {
+                // A proxy can answer 200 with its own page: the live match is only erased on a clear answer
+                if (!match?.id) throw new Error('The response is not a match');
+                keptLiveMatchStore.clear(scoreOnlyMatchId);
+            }
             return { type: 'success', match };
         } catch (error) {
+            if (scoreOnlyMatchId && previousDelivery) {
+                const delivery = previousDelivery;
+                const isRefused = isCertainRefusal(error);
+                keptLiveMatchStore.update(scoreOnlyMatchId, (kept) => settleScoreSend(kept, delivery, isRefused));
+                if (!isRefused) return { type: 'error', cause: 'no-response' };
+            }
             return { type: 'error', cause: getSaveFailureCause(error, authState === 'anonymous') };
         } finally {
             isLocked.current = false;

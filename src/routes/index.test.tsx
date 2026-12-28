@@ -45,7 +45,7 @@ describe('routes', () => {
         }
     );
 
-    it.each([ROUTES.KICKER_MATCH_CODES, ROUTES.CREATE_PLAYER, ROUTES.INVITE])(
+    it.each([ROUTES.KICKER_MATCH_CODES, ROUTES.CREATE_PLAYER, ROUTES.INVITE, ROUTES.LIVE_MATCH])(
         'asks an anonymous visitor to sign in on %s',
         (route) => {
             renderAnonymously(route);

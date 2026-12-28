@@ -4,7 +4,7 @@ import type { ThemeConfig } from 'antd';
 import { expect } from 'vitest';
 
 import type { Player } from '../../types/Player.type.ts';
-import type { TeamSide } from './NewMatch.type.ts';
+import type { TeamSide } from '../../utils/matchEntry.ts';
 
 const buildPlayer = (id: string, firstname: string, lastname: string): Player => ({ id, firstname, lastname });
 

@@ -1,18 +1,28 @@
 import { App, Form, type FormProps, Grid } from 'antd';
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { FlexFullWidth } from '../../App.style.tsx';
 import { login } from '../../auth/client.ts';
+import { LiveMatchReminder } from '../../components/live-match-reminder/LiveMatchReminder.tsx';
+import { MatchModeHeader } from '../../components/match-mode-header/MatchModeHeader.tsx';
 import { PageAlert } from '../../components/page-alert/PageAlert.tsx';
-import { TitleWithoutMargin } from '../../components/typography/Typography.style.tsx';
+import { PlayerPanel } from '../../components/player-panel/PlayerPanel.tsx';
+import { buildPlayerChoices } from '../../components/player-panel/PlayerPanel.utils.tsx';
+import { SaveFeedback } from '../../components/save-feedback/SaveFeedback.tsx';
+import { getSaveOutcomeText, type SaveOutcome } from '../../components/save-feedback/SaveFeedback.utils.tsx';
+import { TeamSizePicker } from '../../components/team-size-picker/TeamSizePicker.tsx';
 import { useUser } from '../../context/UserContext.tsx';
+import { keptLiveMatchStore } from '../../hooks/keptLiveMatchStore.ts';
 import { useGetMatches } from '../../hooks/useApiEndPoint/useMatch.ts';
 import { useGetAllPlayers } from '../../hooks/useApiEndPoint/usePlayer.ts';
-import { PlayerPanel } from './components/player-panel/PlayerPanel.tsx';
-import { buildPlayerChoices } from './components/player-panel/PlayerPanel.utils.tsx';
-import { SaveFeedback } from './components/save-feedback/SaveFeedback.tsx';
-import { getSaveOutcomeText, type SaveOutcome } from './components/save-feedback/SaveFeedback.utils.tsx';
+import { useMatchDraft } from '../../hooks/useMatchDraft.ts';
+import { usePlayerPlacement } from '../../hooks/usePlayerPlacement.ts';
+import { ROUTES } from '../../routes/constant.ts';
+import type { KeptLiveMatch } from '../../utils/live-match/liveMatch.type.ts';
+import { getPlayerSlots, LATEST_MATCHES_PARAMS, type MatchDraft } from '../../utils/matchEntry.ts';
 import { TeamCard } from './components/team-card/TeamCard.tsx';
+import { useDropMissingPlayers } from './hooks/useDropMissingPlayers.ts';
 import { useSubmitMatch } from './hooks/useSubmitMatch.tsx';
 import {
     NewMatchCodeFormItem,
@@ -23,10 +33,9 @@ import {
     NewMatchSubmitBar,
     NewMatchSubmitButton,
     NewMatchTeams,
-    NewMatchTeamSizeSegmented,
 } from './NewMatch.style.tsx';
-import type { MatchFormValues, PlayerSlotName } from './NewMatch.type.ts';
-import { getNextEmptySlot, getPlayerSlots, LATEST_MATCHES_PARAMS } from './NewMatch.utils.tsx';
+import type { MatchFormValues } from './NewMatch.type.ts';
+import { getPrefilledValues } from './NewMatch.utils.tsx';
 
 const { useBreakpoint } = Grid;
 
@@ -34,23 +43,49 @@ const INITIAL_VALUES: MatchFormValues = { teamSize: 2 };
 
 const FIELDS_IN_SCREEN_ORDER = ['playerA1', 'playerA2', 'scoreA', 'playerB1', 'playerB2', 'scoreB', 'code'] as const;
 
+const EMPTY_ENTRY: Partial<MatchFormValues> = {
+    playerA1: undefined,
+    playerA2: undefined,
+    playerB1: undefined,
+    playerB2: undefined,
+    scoreA: undefined,
+    scoreB: undefined,
+};
+
+const readScoreOnlyMatch = (): KeptLiveMatch | undefined => {
+    const kept = keptLiveMatchStore.get();
+
+    return kept.status === 'kept' && kept.match.isScoreOnly ? kept.match : undefined;
+};
+
 export const NewMatch = () => {
     const isMobile = !useBreakpoint().md;
     const { message } = App.useApp();
     const { authState } = useUser();
+    const navigate = useNavigate();
+    const draft = useMatchDraft();
     const [form] = Form.useForm<MatchFormValues>();
-    const values: MatchFormValues = Form.useWatch([], form) ?? INITIAL_VALUES;
+    // Read once: a change made in another tab must not replace what is being entered
+    const [scoreOnlyMatch, setScoreOnlyMatch] = useState(readScoreOnlyMatch);
+    const initialValues = scoreOnlyMatch ? getPrefilledValues(scoreOnlyMatch) : { ...INITIAL_VALUES, ...draft };
+    const values: MatchFormValues = Form.useWatch([], form) ?? initialValues;
     const { teamSize } = values;
-    const [activeSlot, setActiveSlot] = useState<PlayerSlotName>('playerA1');
-    const [isPanelOpen, setIsPanelOpen] = useState(false);
-    const [outcome, setOutcome] = useState<SaveOutcome>();
+    const [outcome, setOutcome] = useState<SaveOutcome | undefined>(() =>
+        // The answer never came, or the page was left before it
+        scoreOnlyMatch?.delivery === 'score-unknown' ? { type: 'error', cause: 'no-response' } : undefined
+    );
     const { data: players = [] } = useGetAllPlayers();
     const { data: latestMatches } = useGetMatches(LATEST_MATCHES_PARAMS);
 
     // Same names as in the panel, players of the latest matches included
     const { latest, others } = buildPlayerChoices(players, latestMatches?.content ?? []);
-    const labels = new Map([...latest, ...others].map(({ id, label }) => [id, label]));
-    const { submit, isSubmitting } = useSubmitMatch(labels);
+    const labels = new Map(
+        // The kept names first: they only serve until the players are loaded
+        [...Object.values(scoreOnlyMatch?.players ?? {}), ...latest, ...others].map(({ id, label }) => [id, label])
+    );
+    const { submit, isSubmitting } = useSubmitMatch(labels, scoreOnlyMatch);
+    // While saving, what is on screen must stay what was sent
+    useDropMissingPlayers(form, !!scoreOnlyMatch && !isSubmitting);
 
     const submitButtonRef = useRef<HTMLButtonElement>(null);
     const isDisplayed = useRef(false);
@@ -64,28 +99,13 @@ export const NewMatch = () => {
     const dismissOutcome = (type: SaveOutcome['type']) =>
         setOutcome((current) => (current?.type === type ? undefined : current));
 
-    const handleOpenSlot = (slot: PlayerSlotName) => {
-        setActiveSlot(slot);
-        setIsPanelOpen(true);
-    };
-
-    const handleSelectPlayer = (playerId: string) => {
-        // Not the watched values, which lag behind the form: a fast second tap would place the same player twice
-        const currentValues = form.getFieldsValue();
-        if (getPlayerSlots(teamSize).some((slot) => currentValues[slot] === playerId)) return;
-
-        form.setFieldValue(activeSlot, playerId);
-        // setFieldValue does not trigger onValuesChange
-        dismissOutcome('success');
-
-        const nextSlot = getNextEmptySlot({ ...currentValues, [activeSlot]: playerId }, teamSize, activeSlot);
-        if (nextSlot) setActiveSlot(nextSlot);
-        else setIsPanelOpen(false);
-    };
+    const { activeSlot, isPanelOpen, openSlot, selectPlayer, removePlayer, closePanel } = usePlayerPlacement(form, () =>
+        dismissOutcome('success')
+    );
 
     const handlePanelClosed = () => {
         const currentValues = form.getFieldsValue();
-        const hasEveryPlayer = getPlayerSlots(teamSize).every((slot) => currentValues[slot]);
+        const hasEveryPlayer = getPlayerSlots(currentValues.teamSize).every((slot) => currentValues[slot]);
         const isOnlyScoreBMissing = currentValues.scoreA !== undefined && currentValues.scoreB === undefined;
 
         if (hasEveryPlayer) form.focusField(isOnlyScoreBMissing ? 'scoreB' : 'scoreA');
@@ -103,6 +123,30 @@ export const NewMatch = () => {
         if (firstField) form.scrollToField(firstField, { focus: true, block: 'center' });
     };
 
+    // With a live match, the entry goes back to its score, as after a reload
+    const restartEntry = (match?: KeptLiveMatch) => {
+        form.resetFields([...getPlayerSlots(2), 'scoreA', 'scoreB']);
+        // The reset alone would bring the players of the live match back
+        form.setFieldsValue({ ...EMPTY_ENTRY, ...(match && getPrefilledValues(match)) });
+        setScoreOnlyMatch(match);
+        // Otherwise a reload would bring back the players chosen on the other tab
+        void navigate(ROUTES.NEW_MATCH, { replace: true, state: null });
+    };
+
+    const handleAbandoned = () => {
+        // The dialog outlives the page: once it is left, emptying the entry would bring the user back to it.
+        // And an ordinary entry has nothing to do with the abandoned match
+        if (!isDisplayed.current || !scoreOnlyMatch) return;
+        setOutcome(undefined);
+        restartEntry();
+    };
+
+    const getDraft = (): MatchDraft => {
+        const { teamSize: draftTeamSize, playerA1, playerA2, playerB1, playerB2 } = form.getFieldsValue();
+
+        return { teamSize: draftTeamSize, playerA1, playerA2, playerB1, playerB2 };
+    };
+
     const handleFinish = async (submittedValues: MatchFormValues) => {
         // Sent with Enter, the focused field is about to be locked and would lose the focus
         submitButtonRef.current?.focus();
@@ -110,19 +154,25 @@ export const NewMatch = () => {
         if (!newOutcome) return;
         // The banner left with the page
         if (!isDisplayed.current) {
+            // Nothing was sent, and there is no page left to reload
+            if (newOutcome.type === 'error' && newOutcome.cause === 'live-match-changed') return;
             message[newOutcome.type](getSaveOutcomeText(newOutcome, labels));
             return;
         }
 
         setOutcome(newOutcome);
-        if (newOutcome.type === 'success') form.resetFields([...getPlayerSlots(2), 'scoreA', 'scoreB']);
-        else if (newOutcome.cause === 'code-refused') {
+        if (newOutcome.type === 'success') {
+            // Still kept when another match was saved: its score is yet to be sent
+            const pendingMatch = readScoreOnlyMatch();
+            restartEntry(pendingMatch?.id === scoreOnlyMatch?.id ? pendingMatch : undefined);
+        } else if (newOutcome.cause === 'code-refused') {
             form.setFields([{ name: 'code', errors: ["Code d'accès non accepté"] }]);
         }
     };
 
     return (
         <>
+            <LiveMatchReminder onAbandoned={handleAbandoned} isAbandonDisabled={!!scoreOnlyMatch && isSubmitting} />
             {outcome && (
                 <PageAlert>
                     <SaveFeedback outcome={outcome} labels={labels} onClose={() => setOutcome(undefined)} />
@@ -132,7 +182,7 @@ export const NewMatch = () => {
                 form={form}
                 name="newMatch"
                 layout="vertical"
-                initialValues={INITIAL_VALUES}
+                initialValues={initialValues}
                 // What is on screen must stay what was sent
                 disabled={isSubmitting}
                 onValuesChange={handleValuesChange}
@@ -140,24 +190,14 @@ export const NewMatch = () => {
                 onFinish={handleFinish}
                 onFinishFailed={handleFinishFailed}
             >
-                <FlexFullWidth vertical gap="middle">
-                    <TitleWithoutMargin>Nouveau match</TitleWithoutMargin>
+                <FlexFullWidth vertical gap="large">
+                    <MatchModeHeader mode="score" getDraft={getDraft} />
                     <Form.Item name="teamSize" noStyle>
-                        <NewMatchTeamSizeSegmented
-                            aria-label="Nombre de joueurs"
-                            // Segmented ignores the disabled state of the form
-                            disabled={isSubmitting}
-                            block={isMobile}
-                            size="large"
-                            options={[
-                                { label: '1 contre 1', value: 1 },
-                                { label: '2 contre 2', value: 2 },
-                            ]}
-                        />
+                        <TeamSizePicker disabled={isSubmitting} />
                     </Form.Item>
                     <NewMatchTeams>
-                        <TeamCard team="A" teamSize={teamSize} labels={labels} onOpenSlot={handleOpenSlot} />
-                        <TeamCard team="B" teamSize={teamSize} labels={labels} onOpenSlot={handleOpenSlot} />
+                        <TeamCard team="A" teamSize={teamSize} labels={labels} onOpenSlot={openSlot} />
+                        <TeamCard team="B" teamSize={teamSize} labels={labels} onOpenSlot={openSlot} />
                     </NewMatchTeams>
                     {authState === 'anonymous' && (
                         <NewMatchCodeFormItem label="Code d'accès" htmlFor="newMatch_code">
@@ -200,8 +240,11 @@ export const NewMatch = () => {
                 isOpen={isPanelOpen}
                 slot={activeSlot}
                 placedPlayers={values}
-                onSelect={handleSelectPlayer}
-                onClose={() => setIsPanelOpen(false)}
+                teamSize={teamSize}
+                onSelect={selectPlayer}
+                onSlotChange={openSlot}
+                onRemove={removePlayer}
+                onClose={closePanel}
                 onClosed={handlePanelClosed}
             />
         </>

@@ -96,7 +96,7 @@ export const useDeleteMatch = () => {
   refetch (voir
   [Invalidations from Mutations](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations)).
   Exception : ne pas la retourner quand l'écran ne montre pas les listes invalidées et doit confirmer tout de suite.
-  `useCreateMatch` et `useCreatePublicMatch` le font : des listes lentes retardaient le bandeau de succès de plusieurs
+  `useCreateMatch`, `useCreatePublicMatch` et `useCreateLiveMatch` le font : des listes lentes retardaient le bandeau de succès de plusieurs
   secondes, et on pouvait croire le match non enregistré.
 - **Données dérivées** : invalider aussi ce qui dépend de la donnée modifiée. Un match créé ou supprimé change les
   stats et les ELO.

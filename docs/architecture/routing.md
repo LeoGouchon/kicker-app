@@ -61,6 +61,9 @@ dans [../tech-debt.md](../tech-debt.md)).
 `NEW_MATCH` n'est pas enveloppée : la page est ouverte à tous et demande elle-même un code d'accès à un visiteur
 `anonymous`.
 
+`LIVE_MATCH` (`/live-match`) n'est pas enveloppée non plus : `LiveMatch` place elle-même `WithProtectionRoute` autour du choix
+des joueurs seulement. Une partie gardée sur l'appareil reste ainsi ouverte sans connexion, même après un rechargement.
+
 Rôles disponibles : `UserRole` dans `src/types/User.type.ts` (`ADMIN`, `MODERATOR`, `USER`). Les permissions du
 frontend sont **indicatives** : l'API vérifie les droits réels.
 
@@ -91,5 +94,10 @@ Les libellés sont dupliqués entre le menu et le breadcrumb : en changer un obl
 Les pages sans Sider, Header et Breadcrumb sont listées en dur dans `AppContent.tsx` (`AUTH_CALLBACK`,
 `AUTH_LOGOUT_CALLBACK`, `INVITE`). Elles utilisent en général `src/components/fullscreenPage/FullscreenPage.tsx`.
 Ajouter une page de ce type demande de compléter cette liste.
+
+`LIVE_MATCH` ne passe en plein écran que **selon la partie gardée sur l'appareil** (`useKeptLiveMatch`) : pendant la partie et
+son bilan, mais ni pendant le choix des joueurs, ni si l'envoi du score seul est resté sans réponse (`score-unknown`).
+`AppContent` retire alors `Sider`, `Header`, `AppBreadcrumb` et `Footer` **dans le même retour JSX** : un autre arbre remonterait
+la page au coup d'envoi et après l'enregistrement, et elle perdrait son état.
 
 Pas-à-pas pour ajouter une page : [../process/add-a-page.md](../process/add-a-page.md).

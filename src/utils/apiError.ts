@@ -10,3 +10,9 @@ export const isTimeoutError = (error: unknown): boolean =>
 
 export const isUnauthorizedError = (error: unknown): boolean =>
     axios.isAxiosError(error) && error.response?.status === 401;
+
+export const isConflictError = (error: unknown): boolean => axios.isAxiosError(error) && error.response?.status === 409;
+
+// Any other failure leaves a doubt: the match may have been saved
+export const isCertainRefusal = (error: unknown): boolean =>
+    axios.isAxiosError(error) && (error.response?.status === 400 || error.response?.status === 401);

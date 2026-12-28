@@ -1,5 +1,5 @@
 import styled from '@emotion/styled';
-import { Button, Flex, Form, Input, Segmented } from 'antd';
+import { Button, Flex, Form, Input } from 'antd';
 
 import type { MatchFormValues } from './NewMatch.type.ts';
 
@@ -8,7 +8,7 @@ const TOUCH_TARGET_SIZE = 44;
 const TEAM_MAX_WIDTH = '640px';
 // Below this width of its own, a card beside the other could not show its 11 scores: the viewport width says nothing
 // about the room left by the sider
-const SIDE_BY_SIDE_MIN_WIDTH = '1112px';
+const SIDE_BY_SIDE_MIN_WIDTH = '1136px';
 
 export const NewMatchForm = styled(Form<MatchFormValues>)`
     container-type: inline-size;
@@ -23,31 +23,13 @@ export const NewMatchTeams = styled.div`
     display: grid;
     // Not auto: a long name would widen the card beyond the screen
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--ant-margin);
+    // More than inside a card, so that each team reads as one block
+    gap: var(--ant-margin-lg);
     max-width: ${TEAM_MAX_WIDTH};
 
     @container (min-width: ${SIDE_BY_SIDE_MIN_WIDTH}) {
         grid-template-columns: repeat(2, minmax(0, ${TEAM_MAX_WIDTH}));
         max-width: none;
-    }
-`;
-
-export const NewMatchTeamSizeSegmented = styled(Segmented)`
-    align-self: flex-start;
-
-    &&.ant-segmented-block {
-        align-self: stretch;
-    }
-
-    // antd's large size stops at 36px, too small for a finger
-    && .ant-segmented-item-label {
-        min-height: ${TOUCH_TARGET_SIZE}px;
-        line-height: ${TOUCH_TARGET_SIZE}px;
-    }
-
-    // antd greys it out as on a plain background: unreadable on the yellow in dark mode
-    && .ant-segmented-item-selected.ant-segmented-item-disabled {
-        color: var(--ant-segmented-item-selected-color);
     }
 `;
 

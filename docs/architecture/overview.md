@@ -44,7 +44,8 @@ Stack, assemblage de l'application au démarrage et rôle de chaque dossier de `
   `AppContent.tsx`) ;
 - **avec shell** pour tout le reste : `Sider` (desktop), `Header`, `AppBreadcrumb`, contenu routé et `Footer`, avec
   une largeur max de 1440 px. Un emplacement vide entre `Header` et contenu reçoit les alertes de la page
-  (`components/page-alert/PageAlert.tsx`, par un portail).
+  (`components/page-alert/PageAlert.tsx`, par un portail). Sur `ROUTES.LIVE_MATCH`, ce même layout masque son shell tant
+  qu'une partie est gardée sur l'appareil (voir [routing.md](routing.md#pages-plein-écran)).
 
 ## Rôle des dossiers de `src/`
 
@@ -55,6 +56,7 @@ Stack, assemblage de l'application au démarrage et rôle de chaque dossier de `
 | `context/`      | Contextes React globaux : thème (`ThemeProvider`), utilisateur (`UserContext`), alertes de page (`PageAlertContext`)                      |
 | `hooks/`        | Hooks partagés. Hooks TanStack Query, un fichier par ressource : `useApiEndPoint/` (existant) et `api/` (nouveaux hooks, structure cible) |
 | `modules/`      | Une page routée par dossier, avec ses sous-composants (cible : `pages/`, voir conventions)                                                |
+| `pages/`        | Pages déjà à l'emplacement cible, un dossier par page (`live-match/`)                                                                     |
 | `routes/`       | `ROUTES` (chemins) et table des routes avec leur breadcrumb                                                                               |
 | `types/`        | Types des DTO de l'API (`<Name>.type.ts`)                                                                                                 |
 | `utils/`        | Fonctions pures partagées (rôles, graphiques, saisons) et mode mock                                                                       |
@@ -73,8 +75,9 @@ Composant de page ──► hook use<Resource> (src/hooks/useApiEndPoint)
                       API Hubscore (VITE_API_URL)
 ```
 
-Le cache TanStack Query est la seule source d'état serveur. Il n'y a pas de store global. Le seul état client partagé
-est le thème et l'utilisateur courant, plus quelques préférences en `localStorage`.
+Le cache TanStack Query est la seule source d'état serveur. L'état client partagé se limite au thème, à
+l'utilisateur courant, à la partie en direct gardée sur l'appareil (`keptLiveMatchStore`, voir
+[live-match.md](live-match.md)) et à quelques préférences en `localStorage`.
 
 ## Pour aller plus loin
 

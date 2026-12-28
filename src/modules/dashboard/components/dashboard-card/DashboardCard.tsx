@@ -41,9 +41,8 @@ export const DashboardCard = ({ tone, disabled = false, onActivate, children }: 
         if (event.target !== event.currentTarget) {
             return;
         }
-        if (event.key === 'Enter') {
-            activate();
-        } else if (event.key === ' ') {
+        if (event.key === 'Enter' || event.key === ' ') {
+            // Space would scroll the page, and Enter would also click the button focused by a dialog that opens
             event.preventDefault();
             activate();
         }
