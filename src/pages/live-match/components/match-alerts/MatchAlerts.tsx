@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { useUser } from '../../../../context/UserContext.tsx';
 import { useKeptLiveMatch } from '../../../../hooks/useKeptLiveMatch.ts';
+import { isMaybeSaved } from '../../../../utils/live-match/liveMatch.ts';
 import type { KeptLiveMatch } from '../../../../utils/live-match/liveMatch.type.ts';
 import { GameAlert } from '../game-alert/GameAlert.tsx';
 import { MatchAlertsWrapper } from './MatchAlerts.style.tsx';
@@ -15,7 +16,6 @@ export const MatchAlerts = ({ match, children }: MatchAlertsProps) => {
     const { user, authState } = useUser();
     const kept = useKeptLiveMatch();
     const isOtherAccount = authState === 'authenticated' && !!user && user.id !== match.starterId;
-    const isMaybeSaved = match.delivery === 'live-unknown' || match.delivery === 'live-refused-after-unknown';
 
     return (
         <MatchAlertsWrapper vertical>
@@ -30,7 +30,7 @@ export const MatchAlerts = ({ match, children }: MatchAlertsProps) => {
                 <GameAlert
                     type="info"
                     title={`Partie commencée avec un autre compte. ${
-                        isMaybeSaved
+                        isMaybeSaved(match.delivery)
                             ? 'Le match est peut-être déjà enregistré au nom du premier compte.'
                             : 'Le match sera enregistré au nom du compte connecté.'
                     }`}

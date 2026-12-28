@@ -15,6 +15,7 @@ import {
     getPositions,
     getTimeLimit,
     getWinner,
+    isMaybeSaved,
     nameLastAction,
     recordAction,
     toLiveMatchPayload,
@@ -243,12 +244,12 @@ describe('undoLastAction', () => {
 });
 
 describe('what each delivery allows', () => {
-    it.each<[LiveMatchDelivery, { record: boolean; undo: boolean; scoreOnly: boolean }]>([
-        ['none', { record: true, undo: true, scoreOnly: true }],
-        ['live-unknown', { record: false, undo: false, scoreOnly: false }],
-        ['live-refused', { record: false, undo: true, scoreOnly: true }],
-        ['live-refused-after-unknown', { record: false, undo: false, scoreOnly: false }],
-        ['score-unknown', { record: false, undo: false, scoreOnly: false }],
+    it.each<[LiveMatchDelivery, { record: boolean; undo: boolean; scoreOnly: boolean; maybeSaved: boolean }]>([
+        ['none', { record: true, undo: true, scoreOnly: true, maybeSaved: false }],
+        ['live-unknown', { record: false, undo: false, scoreOnly: false, maybeSaved: true }],
+        ['live-refused', { record: false, undo: true, scoreOnly: true, maybeSaved: false }],
+        ['live-refused-after-unknown', { record: false, undo: false, scoreOnly: false, maybeSaved: true }],
+        ['score-unknown', { record: false, undo: false, scoreOnly: false, maybeSaved: true }],
     ])('returns the expected values for %s', (delivery, expected) => {
         const match = buildLiveMatch({ events: buildSwaps(1), delivery });
 
@@ -256,6 +257,7 @@ describe('what each delivery allows', () => {
             record: canRecord(match, match.startedAt),
             undo: canUndo(match),
             scoreOnly: canFinishWithScoreOnly(match),
+            maybeSaved: isMaybeSaved(delivery),
         }).toEqual(expected);
     });
 });

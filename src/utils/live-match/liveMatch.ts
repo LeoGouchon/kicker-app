@@ -7,7 +7,7 @@ import {
     type TeamSide,
     WINNING_SCORE,
 } from '../matchEntry.ts';
-import type { KeptLiveMatch, LimitLevel, LiveMatchAction } from './liveMatch.type.ts';
+import type { KeptLiveMatch, LimitLevel, LiveMatchAction, LiveMatchDelivery } from './liveMatch.type.ts';
 
 export const MAX_ACTIONS = 50;
 export const NEAR_ACTIONS = 40;
@@ -110,6 +110,10 @@ export const recordAction = (match: KeptLiveMatch, action: LiveMatchAction, now:
 
 export const canFinishWithScoreOnly = ({ delivery }: KeptLiveMatch): boolean =>
     delivery === 'none' || delivery === 'live-refused';
+
+/** Something was sent without a clear answer: the match may be saved without this device knowing it. */
+export const isMaybeSaved = (delivery: LiveMatchDelivery): boolean =>
+    delivery !== 'none' && delivery !== 'live-refused';
 
 export const canUndo = ({ events, delivery }: KeptLiveMatch): boolean =>
     events.length > 0 && (delivery === 'none' || delivery === 'live-refused');

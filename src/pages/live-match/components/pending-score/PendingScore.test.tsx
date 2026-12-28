@@ -8,7 +8,7 @@ import { ROUTES } from '../../../../routes/constant.ts';
 import { buildLiveMatch } from '../../../../test/buildLiveMatch.ts';
 import type { LiveMatchEvent } from '../../../../types/Match.type.ts';
 import type { KeptLiveMatch } from '../../../../utils/live-match/liveMatch.type.ts';
-import { answerGet, renderWithAccount } from '../../LiveMatch.testHelpers.tsx';
+import { answerGet, renderWithAccount, SIGNED_IN_USER } from '../../LiveMatch.testHelpers.tsx';
 import { LiveMatch } from '../../LiveMatch.tsx';
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }));
@@ -16,6 +16,8 @@ const { get } = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock('../../../../utils/api.ts', () => ({ api: { get } }));
 vi.mock('../../../../auth/client.ts', () => ({ login: vi.fn(), logout: vi.fn() }));
 
+const OTHER_ACCOUNT_TEXT =
+    'Partie commencée avec un autre compte. Le match est peut-être déjà enregistré au nom du premier compte.';
 const TEXT = "Le score final a été envoyé sans réponse claire. Vérifiez l'historique avant de le renvoyer.";
 
 const buildGoals = (count: number): LiveMatchEvent[] =>
@@ -69,6 +71,16 @@ describe('PendingScore', () => {
         );
 
         expect(screen.getByText(TEXT)).toHaveFocus();
+    });
+
+    it.each<[string, AuthState, string, boolean]>([
+        ['another account', 'authenticated', 'someone-else', true],
+        ['the same account', 'authenticated', SIGNED_IN_USER.id, false],
+        ['nobody', 'anonymous', 'someone-else', false],
+    ])('warns only about another account: %s', (_, authState, starterId, isWarned) => {
+        open({ starterId }, authState);
+
+        expect(screen.queryAllByText(OTHER_ACCOUNT_TEXT)).toHaveLength(isWarned ? 1 : 0);
     });
 
     it('goes back to match entry to finish', async () => {
