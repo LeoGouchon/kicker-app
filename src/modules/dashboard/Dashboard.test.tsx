@@ -6,6 +6,7 @@ import { buildLiveMatch } from '../../test/buildLiveMatch.ts';
 import { renderWithProviders } from '../../test/renderWithProviders.tsx';
 import { Dashboard } from './Dashboard.tsx';
 
+vi.mock('../../auth/client.ts', () => ({ login: vi.fn(), logout: vi.fn() }));
 vi.mock('../../utils/api.ts', () => ({ api: { get: () => new Promise(() => undefined) } }));
 
 describe('Dashboard', () => {
