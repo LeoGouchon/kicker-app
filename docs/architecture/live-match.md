@@ -152,7 +152,7 @@ envoie une saisie ordinaire : la partie n'est ni verrouillée ni effacée, quell
 enregistré, la saisie reprend les joueurs et le score de la partie, comme après un rechargement. Fermer la fenêtre n'envoie rien.
 
 « Reprendre » (`resumeLiveMatch`), noter ou annuler remet `isScoreOnly` à `false`. En `score-unknown`, il ne reste qu'à vérifier
-l'historique, renvoyer le score ou abandonner.
+l'historique, renvoyer le score ou abandonner ; « Nouveau match » l'affiche dès l'ouverture, avec le lien « Historique ».
 
 ## Limites connues
 

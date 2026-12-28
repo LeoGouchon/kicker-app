@@ -70,7 +70,10 @@ export const NewMatch = () => {
     const initialValues = scoreOnlyMatch ? getPrefilledValues(scoreOnlyMatch) : { ...INITIAL_VALUES, ...draft };
     const values: MatchFormValues = Form.useWatch([], form) ?? initialValues;
     const { teamSize } = values;
-    const [outcome, setOutcome] = useState<SaveOutcome>();
+    const [outcome, setOutcome] = useState<SaveOutcome | undefined>(() =>
+        // The answer never came, or the page was left before it
+        scoreOnlyMatch?.delivery === 'score-unknown' ? { type: 'error', cause: 'no-response' } : undefined
+    );
     const { data: players = [] } = useGetAllPlayers();
     const { data: latestMatches } = useGetMatches(LATEST_MATCHES_PARAMS);
 

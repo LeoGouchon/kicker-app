@@ -317,6 +317,8 @@ describe('NewMatch with the score of a live match', () => {
             renderPage();
             expect(getKept()).toEqual({ ...DUEL, delivery: 'score-unknown' });
             expect(getSlot('A', 1, 'Léa M')).toBeInTheDocument();
+            expect(screen.getByText(SAVE_FAILURE_MESSAGES['no-response'])).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Historique' })).toBeInTheDocument();
             expect(screen.queryByText('Reprendre')).not.toBeInTheDocument();
             expect(screen.getByRole('button', { name: ABANDON })).toBeEnabled();
         });
